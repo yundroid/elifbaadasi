@@ -1,0 +1,402 @@
+import 'dart:async';
+
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+
+import '../../models/lesson_unit_model.dart';
+import '../../models/surah_model.dart';
+import 'asset_registry.dart';
+
+/// Kısa efekt sesleri. Dosyalar: `assets/audio/sfx/<ad>.mp3`
+enum Sfx { tap, correct, wrong, pop, star, flip, unlock, whoosh }
+
+/// Uygulamanın tek ses merkezi.
+///
+/// * Efekt sesleri düşük gecikmeli oynatıcılara önceden yüklenir (pre-cache).
+/// * Harf, hece, kelime, ayet ve maskot sesleri için önce kayıtlı ses dosyası
+///   aranır; yoksa cihazın metin okuma motoruna (TTS: ar-SA / tr-TR) düşülür.
+/// * Hiçbiri yoksa sessizce devam edilir; uygulama asla kırılmaz.
+class AudioService {
+  AudioService();
+
+  static const _sfxDir = 'assets/audio/sfx';
+  static const _lettersDir = 'assets/audio/letters';
+  static const _guideDir = 'assets/audio/guide';
+  static const _harakatDir = 'assets/audio/harakat';
+  static const _wordsDir = 'assets/audio/words';
+  static const _surahsDir = 'assets/audio/surahs';
+
+  final Map<Sfx, AudioPlayer> _sfxPlayers = {};
+  AudioPlayer? _voicePlayer;
+  FlutterTts? _tts;
+
+  bool soundEffects = true;
+  bool voiceGuidance = true;
+
+  bool _arabicTts = false;
+  bool _turkishTts = false;
+  bool _initialized = false;
+
+  /// Her yeni konuşma bir öncekini iptal eder.
+  int _voiceToken = 0;
+  Completer<void>? _pending;
+  void Function(int start, int end)? _ttsProgress;
+
+  Future<void> init() async {
+    if (_initialized) return;
+    _initialized = true;
+    await AssetRegistry.load();
+    await _preloadSfx();
+    await _initTts();
+  }
+
+  Future<void> _preloadSfx() async {
+    for (final sfx in Sfx.values) {
+      final path = '$_sfxDir/${sfx.name}.mp3';
+      if (!AssetRegistry.has(path)) continue;
+      try {
+        final player = AudioPlayer(playerId: 'sfx_${sfx.name}');
+        await player.setPlayerMode(PlayerMode.lowLatency);
+        await player.setReleaseMode(ReleaseMode.stop);
+        await player.setSource(AssetSource(_relative(path)));
+        _sfxPlayers[sfx] = player;
+      } catch (e) {
+        debugPrint('SFX yüklenemedi ($path): $e');
+      }
+    }
+  }
+
+  Future<void> _initTts() async {
+    try {
+      final tts = FlutterTts();
+      await tts.awaitSpeakCompletion(true);
+      await tts.setVolume(1.0);
+      await tts.setPitch(1.1);
+      _arabicTts =
+          await _isAvailable(tts, 'ar-SA') || await _isAvailable(tts, 'ar');
+      _turkishTts =
+          await _isAvailable(tts, 'tr-TR') || await _isAvailable(tts, 'tr');
+      tts.setProgressHandler((text, start, end, word) {
+        _ttsProgress?.call(start, end);
+      });
+      _tts = tts;
+    } catch (e) {
+      debugPrint('TTS başlatılamadı: $e');
+    }
+  }
+
+  Future<bool> _isAvailable(FlutterTts tts, String lang) async {
+    try {
+      final r = await tts.isLanguageAvailable(lang);
+      return r == true || r == 1;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// audioplayers AssetSource yolları "assets/" önekini kendisi ekler.
+  static String _relative(String path) =>
+      path.startsWith('assets/') ? path.substring('assets/'.length) : path;
+
+  // ---------------------------------------------------------------------------
+  // Efektler
+  // ---------------------------------------------------------------------------
+
+  Future<void> playSfx(Sfx sfx) async {
+    if (!soundEffects) return;
+    final player = _sfxPlayers[sfx];
+    if (player == null) {
+      // Yedek: sistem tıklaması + dokunsal geri bildirim.
+      switch (sfx) {
+        case Sfx.wrong:
+          unawaited(HapticFeedback.heavyImpact());
+        case Sfx.correct || Sfx.star || Sfx.unlock:
+          unawaited(HapticFeedback.mediumImpact());
+        default:
+          unawaited(HapticFeedback.selectionClick());
+      }
+      unawaited(SystemSound.play(SystemSoundType.click));
+      return;
+    }
+    try {
+      await player.stop();
+      await player.resume();
+    } catch (e) {
+      debugPrint('SFX çalınamadı: $e');
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Konuşma / içerik sesleri
+  // ---------------------------------------------------------------------------
+
+  Future<void> playLetter(LetterModel letter) => _playOrSpeak(
+    assetPath: '$_lettersDir/${letter.id}.mp3',
+    text: letter.arabicName,
+    arabic: true,
+  );
+
+  Future<void> playSyllable(SyllableExample example) => _playOrSpeak(
+    assetPath: '$_harakatDir/${example.id}.mp3',
+    text: example.arabic,
+    arabic: true,
+  );
+
+  Future<void> playWord(WordModel word) => _playOrSpeak(
+    assetPath: '$_wordsDir/${word.id}.mp3',
+    text: word.arabic,
+    arabic: true,
+  );
+
+  /// Bilge Baykuş'un Türkçe yönlendirmesi.
+  Future<void> speakGuide(String text, {String? key}) {
+    if (!voiceGuidance) return Future.value();
+    return _playOrSpeak(
+      assetPath: key == null ? null : '$_guideDir/$key.mp3',
+      text: text,
+      arabic: false,
+    );
+  }
+
+  /// Bir ayeti çalar; karaoke için okunan kelimenin sırasını [onWord] ile bildirir.
+  Future<void> playAyah(
+    SurahModel surah,
+    AyahModel ayah, {
+    ValueChanged<int>? onWord,
+    double rate = 1.0,
+  }) async {
+    final token = await _beginVoice();
+    final words = ayah.words;
+    final path = '$_surahsDir/${surah.id}_${ayah.number}.mp3';
+
+    if (AssetRegistry.has(path)) {
+      await _playAssetWithKaraoke(path, words, token, onWord);
+      return;
+    }
+
+    if (_tts != null && _arabicTts) {
+      await _speakWithKaraoke(ayah.arabic, words, token, onWord, rate);
+      return;
+    }
+
+    // Hiç ses yoksa: tahmini sürelerle sadece vurguyu yürüt.
+    await _runEstimatedKaraoke(words, token, onWord, perWordMs: 650);
+  }
+
+  Future<void> stopVoice() async {
+    _voiceToken++;
+    _ttsProgress = null;
+    _completePending();
+    try {
+      await _voicePlayer?.stop();
+    } catch (_) {}
+    try {
+      await _tts?.stop();
+    } catch (_) {}
+  }
+
+  Future<void> dispose() async {
+    await stopVoice();
+    for (final p in _sfxPlayers.values) {
+      await p.dispose();
+    }
+    await _voicePlayer?.dispose();
+  }
+
+  // ---------------------------------------------------------------------------
+  // İç yardımcılar
+  // ---------------------------------------------------------------------------
+
+  Future<int> _beginVoice() async {
+    await stopVoice();
+    return _voiceToken;
+  }
+
+  bool _alive(int token) => token == _voiceToken;
+
+  void _completePending() {
+    final p = _pending;
+    _pending = null;
+    if (p != null && !p.isCompleted) p.complete();
+  }
+
+  Future<void> _playOrSpeak({
+    required String? assetPath,
+    required String text,
+    required bool arabic,
+  }) async {
+    final token = await _beginVoice();
+    if (assetPath != null && AssetRegistry.has(assetPath)) {
+      await _playAsset(assetPath, token);
+      return;
+    }
+    await _speak(text, arabic: arabic, token: token);
+  }
+
+  AudioPlayer get _voice => _voicePlayer ??= AudioPlayer(playerId: 'voice');
+
+  Future<void> _playAsset(String path, int token) async {
+    final completer = Completer<void>();
+    _pending = completer;
+    StreamSubscription<void>? sub;
+    try {
+      final player = _voice;
+      sub = player.onPlayerComplete.listen((_) => _completePending());
+      await player.play(AssetSource(_relative(path)));
+      if (!_alive(token)) return;
+      await completer.future.timeout(
+        const Duration(seconds: 30),
+        onTimeout: () {},
+      );
+    } catch (e) {
+      debugPrint('Ses çalınamadı ($path): $e');
+    } finally {
+      await sub?.cancel();
+    }
+  }
+
+  Future<void> _speak(
+    String text, {
+    required bool arabic,
+    required int token,
+  }) async {
+    final tts = _tts;
+    final available = arabic ? _arabicTts : _turkishTts;
+    if (tts == null || !available || !_alive(token)) return;
+    try {
+      await tts.setLanguage(arabic ? 'ar-SA' : 'tr-TR');
+      await tts.setSpeechRate(arabic ? 0.35 : 0.48);
+      if (!_alive(token)) return;
+      await tts.speak(text);
+    } catch (e) {
+      debugPrint('TTS konuşamadı: $e');
+    }
+  }
+
+  /// Kelime uzunluğuna göre ağırlıklı zaman çizelgesi (0..1 aralığında
+  /// her kelimenin bitiş oranı).
+  static List<double> wordTimeline(List<String> words) {
+    final weights = words.map((w) => w.runes.length + 2).toList();
+    final total = weights.fold<int>(0, (a, b) => a + b);
+    var acc = 0;
+    return [for (final w in weights) (acc += w) / (total == 0 ? 1 : total)];
+  }
+
+  static int wordIndexAt(List<double> timeline, double progress) {
+    for (var i = 0; i < timeline.length; i++) {
+      if (progress <= timeline[i]) return i;
+    }
+    return timeline.length - 1;
+  }
+
+  Future<void> _playAssetWithKaraoke(
+    String path,
+    List<String> words,
+    int token,
+    ValueChanged<int>? onWord,
+  ) async {
+    final timeline = wordTimeline(words);
+    final player = _voice;
+    StreamSubscription<Duration>? posSub;
+    Duration? duration;
+    var last = -1;
+    try {
+      posSub = player.onPositionChanged.listen((pos) async {
+        duration ??= await player.getDuration();
+        final d = duration;
+        if (d == null || d.inMilliseconds == 0 || !_alive(token)) return;
+        final idx = wordIndexAt(
+          timeline,
+          pos.inMilliseconds / d.inMilliseconds,
+        );
+        if (idx != last) {
+          last = idx;
+          onWord?.call(idx);
+        }
+      });
+      onWord?.call(0);
+      await _playAsset(path, token);
+    } finally {
+      await posSub?.cancel();
+    }
+  }
+
+  Future<void> _speakWithKaraoke(
+    String text,
+    List<String> words,
+    int token,
+    ValueChanged<int>? onWord,
+    double rate,
+  ) async {
+    // Kelimelerin metindeki başlangıç konumları.
+    final starts = <int>[];
+    var cursor = 0;
+    for (final w in words) {
+      final i = text.indexOf(w, cursor);
+      starts.add(i < 0 ? cursor : i);
+      cursor = (i < 0 ? cursor : i) + w.length;
+    }
+
+    var gotProgress = false;
+    var last = -1;
+    _ttsProgress = (start, end) {
+      if (!_alive(token)) return;
+      gotProgress = true;
+      var idx = 0;
+      for (var i = 0; i < starts.length; i++) {
+        if (start >= starts[i]) idx = i;
+      }
+      if (idx != last) {
+        last = idx;
+        onWord?.call(idx);
+      }
+    };
+
+    // Bazı cihazlar kelime ilerlemesi bildirmez: tahmini zamanlayıcıyla yedekle.
+    onWord?.call(0);
+    final timeline = wordTimeline(words);
+    final estimatedMs = (words.join(' ').runes.length * 110 / rate).round();
+    final sw = Stopwatch()..start();
+    final timer = Timer.periodic(const Duration(milliseconds: 120), (t) {
+      if (!_alive(token) || gotProgress) {
+        t.cancel();
+        return;
+      }
+      final idx = wordIndexAt(
+        timeline,
+        (sw.elapsedMilliseconds / estimatedMs).clamp(0.0, 1.0),
+      );
+      if (idx != last) {
+        last = idx;
+        onWord?.call(idx);
+      }
+    });
+
+    try {
+      final tts = _tts!;
+      await tts.setLanguage('ar-SA');
+      await tts.setSpeechRate(0.38 * rate);
+      if (_alive(token)) await tts.speak(text);
+    } catch (e) {
+      debugPrint('TTS ayet okuyamadı: $e');
+    } finally {
+      timer.cancel();
+      if (_alive(token)) _ttsProgress = null;
+    }
+  }
+
+  Future<void> _runEstimatedKaraoke(
+    List<String> words,
+    int token,
+    ValueChanged<int>? onWord, {
+    required int perWordMs,
+  }) async {
+    for (var i = 0; i < words.length; i++) {
+      if (!_alive(token)) return;
+      onWord?.call(i);
+      await Future<void>.delayed(Duration(milliseconds: perWordMs));
+    }
+  }
+}

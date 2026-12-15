@@ -1,0 +1,186 @@
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/curriculum_data.dart';
+import '../../models/island_model.dart';
+import '../../models/user_progress_model.dart';
+import '../services/audio_service.dart';
+import '../services/storage_service.dart';
+
+/// main() içinde gerçek örnekle override edilir.
+final storageServiceProvider = Provider<StorageService>(
+  (ref) => throw UnimplementedError('StorageService main() içinde verilmeli'),
+);
+
+final audioServiceProvider = Provider<AudioService>((ref) {
+  final audio = AudioService();
+  audio.init();
+  ref.listen<UserProgress>(progressProvider, (_, next) {
+    audio
+      ..soundEffects = next.soundEffects
+      ..voiceGuidance = next.voiceGuidance;
+  }, fireImmediately: true);
+  ref.onDispose(audio.dispose);
+  return audio;
+});
+
+final progressProvider = NotifierProvider<ProgressNotifier, UserProgress>(
+  ProgressNotifier.new,
+);
+
+/// Ders/oyun sonucunu kaydettikten sonra arayüze dönen bilgi.
+class RecordResult {
+  const RecordResult({required this.islandJustCompleted, this.island});
+  final bool islandJustCompleted;
+  final IslandModel? island;
+}
+
+class ProgressNotifier extends Notifier<UserProgress> {
+  StorageService get _storage => ref.read(storageServiceProvider);
+
+  @override
+  UserProgress build() => _storage.loadProgress();
+
+  void _commit(UserProgress next) {
+    state = next.copyWith(lastPlayedAt: DateTime.now());
+    _storage.saveProgress(state);
+  }
+
+  // --- Profil ----------------------------------------------------------------
+
+  void completeOnboarding(ExplorerAvatar avatar, AgeMode mode) =>
+      _commit(state.copyWith(avatar: avatar, ageMode: mode));
+
+  void setAvatar(ExplorerAvatar avatar) =>
+      _commit(state.copyWith(avatar: avatar));
+
+  void setAgeMode(AgeMode mode) => _commit(state.copyWith(ageMode: mode));
+
+  void setShowTransliteration(bool v) =>
+      _commit(state.copyWith(showTransliteration: v));
+
+  void setSoundEffects(bool v) => _commit(state.copyWith(soundEffects: v));
+
+  void setVoiceGuidance(bool v) => _commit(state.copyWith(voiceGuidance: v));
+
+  void setUnlockAll(bool v) => _commit(state.copyWith(unlockAll: v));
+
+  void addMinutes(int minutes) =>
+      _commit(state.copyWith(minutesPlayed: state.minutesPlayed + minutes));
+
+  Future<void> resetProgress() async {
+    final keep = UserProgress(
+      avatar: state.avatar,
+      ageMode: state.ageMode,
+      soundEffects: state.soundEffects,
+      voiceGuidance: state.voiceGuidance,
+      showTransliteration: state.showTransliteration,
+    );
+    _commit(keep);
+  }
+
+  // --- Cevap istatistikleri ----------------------------------------------------
+
+  void recordAnswer({required bool correct, String? unitId}) {
+    if (correct) {
+      _commit(state.copyWith(correctAnswers: state.correctAnswers + 1));
+    } else {
+      final mistakes = Map<String, int>.of(state.mistakesByUnit);
+      if (unitId != null) mistakes[unitId] = (mistakes[unitId] ?? 0) + 1;
+      _commit(
+        state.copyWith(
+          wrongAnswers: state.wrongAnswers + 1,
+          mistakesByUnit: mistakes,
+        ),
+      );
+    }
+  }
+
+  // --- Yıldızlar ---------------------------------------------------------------
+
+  /// Harf, hareke dersi, kelime veya sure için yıldız kaydı (en iyisi saklanır).
+  RecordResult recordUnit(String unitId, int stars) {
+    final map = Map<String, int>.of(state.unitStars);
+    map[unitId] = math.max(map[unitId] ?? 0, stars.clamp(1, 3));
+    _commit(state.copyWith(unitStars: map));
+    return _checkCompletion(_islandOfUnit(unitId));
+  }
+
+  RecordResult recordGame(String islandId, String gameId, int stars) {
+    final map = Map<String, int>.of(state.gameStars);
+    final key = '$islandId:$gameId';
+    map[key] = math.max(map[key] ?? 0, stars.clamp(1, 3));
+    _commit(state.copyWith(gameStars: map));
+    return _checkCompletion(CurriculumRepository.island(islandId));
+  }
+
+  IslandModel? _islandOfUnit(String unitId) {
+    for (final island in CurriculumRepository.islands) {
+      if (island.unitIds.contains(unitId)) return island;
+    }
+    return null;
+  }
+
+  RecordResult _checkCompletion(IslandModel? island) {
+    if (island == null || state.completedIslands.contains(island.id)) {
+      return const RecordResult(islandJustCompleted: false);
+    }
+    if (!IslandRules.isComplete(state, island)) {
+      return const RecordResult(islandJustCompleted: false);
+    }
+    _commit(
+      state.copyWith(completedIslands: {...state.completedIslands, island.id}),
+    );
+    return RecordResult(islandJustCompleted: true, island: island);
+  }
+}
+
+/// Ada kilit/tamamlanma kuralları (saf fonksiyonlar, test edilebilir).
+abstract final class IslandRules {
+  static bool isUnlocked(UserProgress p, IslandModel island) {
+    if (p.unlockAll || island.index == 0) return true;
+    final prev = CurriculumRepository.islands[island.index - 1];
+    return p.completedIslands.contains(prev.id);
+  }
+
+  static bool isComplete(UserProgress p, IslandModel island) {
+    final unitsDone = island.unitIds.every((u) => p.starsFor(u) > 0);
+    if (island.section == IslandSection.letters) {
+      return unitsDone &&
+          CurriculumRepository.miniGames.every(
+            (g) => p.gameStarsFor(island.id, g) > 0,
+          );
+    }
+    return unitsDone;
+  }
+
+  /// Harf adasındaki tüm harfler bitti mi? (mini oyunların kilidi)
+  static bool lettersDone(UserProgress p, IslandModel island) =>
+      p.unlockAll || island.unitIds.every((u) => p.starsFor(u) > 0);
+
+  /// Adadaki harfler sırayla açılır.
+  static bool isUnitUnlocked(UserProgress p, IslandModel island, int i) =>
+      p.unlockAll || i == 0 || p.starsFor(island.unitIds[i - 1]) > 0;
+
+  /// Haritada gösterilecek 0..3 ada yıldızı.
+  static int islandStars(UserProgress p, IslandModel island) {
+    final values = <int>[
+      ...island.unitIds.map(p.starsFor),
+      if (island.section == IslandSection.letters)
+        ...CurriculumRepository.miniGames.map(
+          (g) => p.gameStarsFor(island.id, g),
+        ),
+    ];
+    if (values.isEmpty || values.every((v) => v == 0)) return 0;
+    final avg = values.fold<int>(0, (a, b) => a + b) / values.length;
+    return avg.round().clamp(0, 3);
+  }
+
+  /// Hata sayısına göre yıldız.
+  static int starsForMistakes(int mistakes) => mistakes == 0
+      ? 3
+      : mistakes <= 2
+      ? 2
+      : 1;
+}

@@ -1,0 +1,440 @@
+import 'dart:math' as math;
+
+import 'package:flutter/scheduler.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/providers/app_providers.dart';
+import '../../core/services/audio_service.dart';
+import '../../core/theme/app_theme.dart';
+import '../../data/curriculum_data.dart';
+import '../../models/lesson_unit_model.dart';
+import '../../models/user_progress_model.dart';
+import '../../shared/widgets/adventure_scaffold.dart';
+import '../../shared/widgets/arabic_text.dart';
+import '../../shared/widgets/mascot_guide_widget.dart';
+import 'mini_games_hub_screen.dart';
+
+class _Balloon {
+  _Balloon({
+    required this.id,
+    required this.letter,
+    required this.x,
+    required this.color,
+    required this.speed,
+    required this.wobblePhase,
+  });
+
+  final int id;
+  final LetterModel letter;
+
+  /// 0..1 yatay konum.
+  final double x;
+  final Color color;
+
+  /// ekran yüksekliği / saniye
+  final double speed;
+  final double wobblePhase;
+
+  /// 0 = ekranın altı, 1 = üstü
+  double y = -0.15;
+  double popT = -1; // >=0 patlama animasyonu
+  double shakeT = -1; // >=0 yanlış seçim sallantısı
+
+  bool get popping => popT >= 0;
+}
+
+/// Ses Balonları: yukarı süzülen balonlardan okunan harfi bul ve patlat.
+class SoundBalloonsGame extends ConsumerStatefulWidget {
+  const SoundBalloonsGame({super.key, required this.islandId});
+  final String islandId;
+
+  @override
+  ConsumerState<SoundBalloonsGame> createState() => _SoundBalloonsGameState();
+}
+
+class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
+    with SingleTickerProviderStateMixin {
+  static const _colors = [
+    Color(0xFFEF4444),
+    Color(0xFFF59E0B),
+    Color(0xFF10B981),
+    Color(0xFF3B82F6),
+    Color(0xFFA855F7),
+    Color(0xFFEC4899),
+  ];
+
+  final _rnd = math.Random();
+  late final Ticker _ticker;
+  late final AudioService _audio;
+  late final List<LetterModel> _pool;
+  late final AgeMode _mode;
+
+  final List<_Balloon> _balloons = [];
+  Duration _lastTick = Duration.zero;
+  double _spawnTimer = 0;
+  int _nextId = 0;
+  int _sinceTarget = 0;
+
+  late LetterModel _target;
+  int _score = 0;
+  int _mistakes = 0;
+  bool _finished = false;
+  MascotMood _mood = MascotMood.idle;
+
+  int get _goal => _mode == AgeMode.little ? 5 : 7;
+  double get _spawnEvery => _mode == AgeMode.little ? 1.3 : 0.85;
+
+  @override
+  void initState() {
+    super.initState();
+    _audio = ref.read(audioServiceProvider);
+    _mode = ref.read(progressProvider).ageMode;
+    final island = CurriculumRepository.island(widget.islandId);
+    _pool = CurriculumRepository.lettersOf(island);
+    _target = _pool[_rnd.nextInt(_pool.length)];
+    _ticker = createTicker(_tick)..start();
+    Future.delayed(const Duration(milliseconds: 2800), _announce);
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _audio.stopVoice();
+    super.dispose();
+  }
+
+  void _announce() {
+    if (!mounted || _finished) return;
+    _audio.playLetter(_target);
+  }
+
+  void _tick(Duration elapsed) {
+    final dt = ((elapsed - _lastTick).inMicroseconds / 1e6).clamp(0.0, 0.05);
+    _lastTick = elapsed;
+    if (_finished) return;
+
+    _spawnTimer += dt;
+    if (_spawnTimer >= _spawnEvery) {
+      _spawnTimer = 0;
+      _spawn();
+    }
+
+    for (final b in _balloons) {
+      if (b.popping) {
+        b.popT += dt * 3;
+      } else {
+        b.y += b.speed * dt;
+      }
+      if (b.shakeT >= 0) {
+        b.shakeT += dt * 2.5;
+        if (b.shakeT > 1) b.shakeT = -1;
+      }
+    }
+    _balloons.removeWhere((b) => b.y > 1.2 || b.popT > 1);
+    setState(() {});
+  }
+
+  void _spawn() {
+    final mustTarget = _sinceTarget >= 2;
+    final isTarget = mustTarget || _rnd.nextDouble() < 0.35;
+    LetterModel letter;
+    if (isTarget) {
+      letter = _target;
+      _sinceTarget = 0;
+    } else {
+      final others = _pool.where((l) => l.id != _target.id).toList();
+      letter = others[_rnd.nextInt(others.length)];
+      _sinceTarget++;
+    }
+    // Üst üste binmesin diye son balonlardan uzak bir x seç.
+    var x = 0.12 + _rnd.nextDouble() * 0.76;
+    for (var tries = 0; tries < 6; tries++) {
+      final clash = _balloons.any((b) => b.y < 0.25 && (b.x - x).abs() < 0.2);
+      if (!clash) break;
+      x = 0.12 + _rnd.nextDouble() * 0.76;
+    }
+    _balloons.add(
+      _Balloon(
+        id: _nextId++,
+        letter: letter,
+        x: x,
+        color: _colors[_rnd.nextInt(_colors.length)],
+        speed: _mode.balloonSpeed * (0.85 + _rnd.nextDouble() * 0.3),
+        wobblePhase: _rnd.nextDouble() * math.pi * 2,
+      ),
+    );
+  }
+
+  void _tap(_Balloon b) {
+    if (b.popping || _finished) return;
+    if (b.letter.id == _target.id) {
+      b.popT = 0;
+      _audio.playSfx(Sfx.pop);
+      ref.read(progressProvider.notifier).recordAnswer(correct: true);
+      _score++;
+      _mood = MascotMood.happy;
+      if (_score >= _goal) {
+        _finish();
+        return;
+      }
+      // Yeni hedef
+      final others = _pool.where((l) => l.id != _target.id).toList();
+      _target = others[_rnd.nextInt(others.length)];
+      _sinceTarget = 2; // bir sonraki balon hedef olsun
+      Future.delayed(const Duration(milliseconds: 500), _announce);
+    } else {
+      b.shakeT = 0;
+      _audio.playSfx(Sfx.wrong);
+      ref
+          .read(progressProvider.notifier)
+          .recordAnswer(correct: false, unitId: b.letter.id);
+      _mistakes++;
+      _mood = MascotMood.oops;
+    }
+  }
+
+  Future<void> _finish() async {
+    _finished = true;
+    _audio.playSfx(Sfx.correct);
+    final stars = _mistakes <= 1 ? 3 : (_mistakes <= 4 ? 2 : 1);
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    if (!mounted) return;
+    await finishMiniGame(
+      context,
+      ref,
+      islandId: widget.islandId,
+      gameId: CurriculumRepository.gameBalloons,
+      stars: stars,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AdventureScaffold(
+      title: 'Ses Balonları',
+      trailing: _ScoreBadge(score: _score, goal: _goal),
+      bottom: Row(
+        children: [
+          Expanded(
+            child: MascotGuide(
+              message: 'Duyduğun harfin balonunu patlat!',
+              audioKey: 'balloons_intro',
+              mood: _mood,
+              size: 80,
+            ),
+          ),
+          // Hedef harfi tekrar dinle
+          GestureDetector(
+            onTap: _announce,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.sand,
+                borderRadius: AppRadii.cardRadius,
+                border: Border.all(color: AppColors.woodLight, width: 4),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.volume_up_rounded,
+                    color: AppColors.oceanDeep,
+                    size: 34,
+                  ),
+                  if (_mode == AgeMode.big) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      _target.name,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: LayoutBuilder(
+        builder: (context, box) {
+          const bw = 92.0;
+          const bh = 116.0;
+          return Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              for (final b in _balloons)
+                Positioned(
+                  key: ValueKey(b.id),
+                  left:
+                      b.x * box.maxWidth -
+                      bw / 2 +
+                      math.sin(b.y * 8 + b.wobblePhase) * 10 +
+                      (b.shakeT >= 0
+                          ? math.sin(b.shakeT * math.pi * 8) * 10
+                          : 0),
+                  top: box.maxHeight * (1 - b.y) - bh / 2,
+                  width: bw,
+                  height: bh + 40,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: (_) => _tap(b),
+                    child: b.popping
+                        ? CustomPaint(painter: _PopPainter(b.popT, b.color))
+                        : _BalloonView(balloon: b),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ScoreBadge extends StatelessWidget {
+  const _ScoreBadge({required this.score, required this.goal});
+  final int score;
+  final int goal;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    decoration: BoxDecoration(
+      color: AppColors.woodLight,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: AppColors.wood, width: 3),
+    ),
+    child: Text(
+      '🎈 $score / $goal',
+      style: const TextStyle(
+        color: AppColors.sand,
+        fontWeight: FontWeight.w900,
+        fontSize: 18,
+      ),
+    ),
+  );
+}
+
+class _BalloonView extends StatelessWidget {
+  const _BalloonView({required this.balloon});
+  final _Balloon balloon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: '${balloon.letter.name} balonu',
+      child: CustomPaint(
+        painter: _BalloonPainter(balloon.color),
+        child: Align(
+          alignment: const Alignment(0, -0.45),
+          child: ArabicText(
+            balloon.letter.arabic,
+            fontSize: 44,
+            height: 1.4,
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+            shadows: const [
+              Shadow(color: Color(0x66000000), offset: Offset(0, 2)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BalloonPainter extends CustomPainter {
+  _BalloonPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final bodyH = size.height * 0.72;
+    final body = Rect.fromLTWH(0, 0, w, bodyH);
+    canvas.drawOval(
+      body,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-0.35, -0.4),
+          radius: 0.9,
+          colors: [
+            Color.lerp(color, Colors.white, 0.45)!,
+            color,
+            Color.lerp(color, Colors.black, 0.2)!,
+          ],
+        ).createShader(body),
+    );
+    // Düğüm
+    final knot = Path()
+      ..moveTo(w / 2 - 6, bodyH - 1)
+      ..lineTo(w / 2 + 6, bodyH - 1)
+      ..lineTo(w / 2, bodyH + 8)
+      ..close();
+    canvas.drawPath(
+      knot,
+      Paint()..color = Color.lerp(color, Colors.black, 0.2)!,
+    );
+    // İp
+    final string = Path()..moveTo(w / 2, bodyH + 8);
+    string.cubicTo(
+      w / 2 - 10,
+      bodyH + 20,
+      w / 2 + 10,
+      bodyH + 32,
+      w / 2,
+      size.height,
+    );
+    canvas.drawPath(
+      string,
+      Paint()
+        ..color = const Color(0xAAFFFFFF)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
+    // Parlama
+    canvas.drawOval(
+      Rect.fromLTWH(w * 0.2, bodyH * 0.12, w * 0.18, bodyH * 0.2),
+      Paint()..color = const Color(0x88FFFFFF),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BalloonPainter old) => old.color != color;
+}
+
+class _PopPainter extends CustomPainter {
+  _PopPainter(this.t, this.color);
+  final double t;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height * 0.36);
+    final paint = Paint()
+      ..color = color.withValues(alpha: (1 - t).clamp(0.0, 1.0));
+    for (var i = 0; i < 10; i++) {
+      final a = i / 10 * math.pi * 2;
+      final r = 10 + t * 60;
+      canvas.drawCircle(
+        c + Offset(math.cos(a) * r, math.sin(a) * r),
+        6 * (1 - t) + 1,
+        paint,
+      );
+    }
+    canvas.drawCircle(
+      c,
+      20 + t * 30,
+      Paint()
+        ..color = AppColors.goldLight.withValues(alpha: (1 - t) * 0.6)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PopPainter old) => old.t != t;
+}

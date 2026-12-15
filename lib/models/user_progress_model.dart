@@ -1,0 +1,184 @@
+/// Kaşif çocuk avatarı.
+enum ExplorerAvatar { elif, kerem }
+
+extension ExplorerAvatarInfo on ExplorerAvatar {
+  String get displayName => switch (this) {
+    ExplorerAvatar.elif => 'Elif',
+    ExplorerAvatar.kerem => 'Kerem',
+  };
+}
+
+/// Yaş modu.
+enum AgeMode {
+  /// 4–6 yaş: sesli yönlendirme, geniş çizim toleransı, 6 kartlı hafıza oyunu.
+  little,
+
+  /// 7–10 yaş: hızlı geçiş, hassas çizim, 8 kartlı hafıza oyunu, bulmacalar.
+  big,
+}
+
+extension AgeModeRules on AgeMode {
+  String get label => switch (this) {
+    AgeMode.little => '4–6 Yaş · Minik Kaşif',
+    AgeMode.big => '7–10 Yaş · Usta Kaşif',
+  };
+
+  /// Harf çiziminde tamamlanma için gereken kontrol noktası oranı.
+  double get tracingThreshold => this == AgeMode.little ? 0.80 : 0.90;
+
+  /// Parmağın kontrol noktasına "değmiş" sayılacağı yarıçap (tuval boyutuna oran).
+  double get tracingTolerance => this == AgeMode.little ? 0.085 : 0.06;
+
+  int get memoryCardCount => this == AgeMode.little ? 6 : 8;
+
+  /// Metinleri gizle, sesli yönlendirmeye güven.
+  bool get minimalText => this == AgeMode.little;
+
+  /// Balonların süzülme hızı (ekran yüksekliği / saniye).
+  double get balloonSpeed => this == AgeMode.little ? 0.09 : 0.15;
+}
+
+/// Cihazda kalıcı tutulan tüm çocuk ilerlemesi ve ayarlar.
+class UserProgress {
+  const UserProgress({
+    this.avatar,
+    this.ageMode = AgeMode.little,
+    this.unitStars = const {},
+    this.gameStars = const {},
+    this.completedIslands = const {},
+    this.correctAnswers = 0,
+    this.wrongAnswers = 0,
+    this.mistakesByUnit = const {},
+    this.minutesPlayed = 0,
+    this.lastPlayedAt,
+    this.showTransliteration = true,
+    this.soundEffects = true,
+    this.voiceGuidance = true,
+    this.unlockAll = false,
+  });
+
+  final ExplorerAvatar? avatar;
+  final AgeMode ageMode;
+
+  /// Birim kimliği -> 0..3 yıldız (harf, hareke dersi, kelime, sure).
+  final Map<String, int> unitStars;
+
+  /// "`adaId:oyunId`" -> 0..3 yıldız.
+  final Map<String, int> gameStars;
+  final Set<String> completedIslands;
+
+  final int correctAnswers;
+  final int wrongAnswers;
+
+  /// Ebeveyn raporu için: hangi birimde kaç hata yapıldı.
+  final Map<String, int> mistakesByUnit;
+  final int minutesPlayed;
+  final DateTime? lastPlayedAt;
+
+  final bool showTransliteration;
+  final bool soundEffects;
+  final bool voiceGuidance;
+
+  /// Ebeveyn ayarı: tüm adaları kilitsiz aç.
+  final bool unlockAll;
+
+  bool get hasProfile => avatar != null;
+
+  int get totalStars =>
+      unitStars.values.fold(0, (a, b) => a + b) +
+      gameStars.values.fold(0, (a, b) => a + b);
+
+  double get accuracy {
+    final total = correctAnswers + wrongAnswers;
+    return total == 0 ? 0 : correctAnswers / total;
+  }
+
+  int starsFor(String unitId) => unitStars[unitId] ?? 0;
+  int gameStarsFor(String islandId, String gameId) =>
+      gameStars['$islandId:$gameId'] ?? 0;
+
+  UserProgress copyWith({
+    ExplorerAvatar? avatar,
+    AgeMode? ageMode,
+    Map<String, int>? unitStars,
+    Map<String, int>? gameStars,
+    Set<String>? completedIslands,
+    int? correctAnswers,
+    int? wrongAnswers,
+    Map<String, int>? mistakesByUnit,
+    int? minutesPlayed,
+    DateTime? lastPlayedAt,
+    bool? showTransliteration,
+    bool? soundEffects,
+    bool? voiceGuidance,
+    bool? unlockAll,
+  }) {
+    return UserProgress(
+      avatar: avatar ?? this.avatar,
+      ageMode: ageMode ?? this.ageMode,
+      unitStars: unitStars ?? this.unitStars,
+      gameStars: gameStars ?? this.gameStars,
+      completedIslands: completedIslands ?? this.completedIslands,
+      correctAnswers: correctAnswers ?? this.correctAnswers,
+      wrongAnswers: wrongAnswers ?? this.wrongAnswers,
+      mistakesByUnit: mistakesByUnit ?? this.mistakesByUnit,
+      minutesPlayed: minutesPlayed ?? this.minutesPlayed,
+      lastPlayedAt: lastPlayedAt ?? this.lastPlayedAt,
+      showTransliteration: showTransliteration ?? this.showTransliteration,
+      soundEffects: soundEffects ?? this.soundEffects,
+      voiceGuidance: voiceGuidance ?? this.voiceGuidance,
+      unlockAll: unlockAll ?? this.unlockAll,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'version': 1,
+    'avatar': avatar?.name,
+    'ageMode': ageMode.name,
+    'unitStars': unitStars,
+    'gameStars': gameStars,
+    'completedIslands': completedIslands.toList(),
+    'correctAnswers': correctAnswers,
+    'wrongAnswers': wrongAnswers,
+    'mistakesByUnit': mistakesByUnit,
+    'minutesPlayed': minutesPlayed,
+    'lastPlayedAt': lastPlayedAt?.toIso8601String(),
+    'showTransliteration': showTransliteration,
+    'soundEffects': soundEffects,
+    'voiceGuidance': voiceGuidance,
+    'unlockAll': unlockAll,
+  };
+
+  factory UserProgress.fromJson(Map<String, dynamic> json) {
+    Map<String, int> intMap(Object? raw) => raw is Map
+        ? raw.map((k, v) => MapEntry(k.toString(), (v as num).toInt()))
+        : const {};
+
+    T? byName<T extends Enum>(List<T> values, Object? name) {
+      for (final v in values) {
+        if (v.name == name) return v;
+      }
+      return null;
+    }
+
+    return UserProgress(
+      avatar: byName(ExplorerAvatar.values, json['avatar']),
+      ageMode: byName(AgeMode.values, json['ageMode']) ?? AgeMode.little,
+      unitStars: intMap(json['unitStars']),
+      gameStars: intMap(json['gameStars']),
+      completedIslands: {
+        for (final e in (json['completedIslands'] as List? ?? const []))
+          e.toString(),
+      },
+      correctAnswers: (json['correctAnswers'] as num?)?.toInt() ?? 0,
+      wrongAnswers: (json['wrongAnswers'] as num?)?.toInt() ?? 0,
+      mistakesByUnit: intMap(json['mistakesByUnit']),
+      minutesPlayed: (json['minutesPlayed'] as num?)?.toInt() ?? 0,
+      lastPlayedAt: DateTime.tryParse(json['lastPlayedAt'] as String? ?? ''),
+      showTransliteration: json['showTransliteration'] as bool? ?? true,
+      soundEffects: json['soundEffects'] as bool? ?? true,
+      voiceGuidance: json['voiceGuidance'] as bool? ?? true,
+      unlockAll: json['unlockAll'] as bool? ?? false,
+    );
+  }
+}
