@@ -1,0 +1,1814 @@
+[
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/balloons_intro.mp3",
+    "lang": "tr",
+    "text": "Duyduğun harfin balonunu patlat!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_ayn.mp3",
+    "lang": "tr",
+    "text": "Ayn harfini yap! Dikkat, bu harfin noktası yok!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_be.mp3",
+    "lang": "tr",
+    "text": "Be harfini yap! Kaç nokta, nereye?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_cim.mp3",
+    "lang": "tr",
+    "text": "Cim harfini yap! Kaç nokta, nereye?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_dad.mp3",
+    "lang": "tr",
+    "text": "Dad harfini yap! Kaç nokta, nereye?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_dal.mp3",
+    "lang": "tr",
+    "text": "Dal harfini yap! Dikkat, bu harfin noktası yok!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_fe.mp3",
+    "lang": "tr",
+    "text": "Fe harfini yap! Kaç nokta, nereye?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_gayn.mp3",
+    "lang": "tr",
+    "text": "Ğayn harfini yap! Kaç nokta, nereye?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_ha.mp3",
+    "lang": "tr",
+    "text": "Ha harfini yap! Dikkat, bu harfin noktası yok!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_hi.mp3",
+    "lang": "tr",
+    "text": "Hı harfini yap! Kaç nokta, nereye?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_kaf.mp3",
+    "lang": "tr",
+    "text": "Kaf harfini yap! Kaç nokta, nereye?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_nun.mp3",
+    "lang": "tr",
+    "text": "Nun harfini yap! Kaç nokta, nereye?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_ra.mp3",
+    "lang": "tr",
+    "text": "Ra harfini yap! Dikkat, bu harfin noktası yok!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_sad.mp3",
+    "lang": "tr",
+    "text": "Sad harfini yap! Dikkat, bu harfin noktası yok!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_se.mp3",
+    "lang": "tr",
+    "text": "Se harfini yap! Kaç nokta, nereye?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_sin.mp3",
+    "lang": "tr",
+    "text": "Sin harfini yap! Dikkat, bu harfin noktası yok!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_sin2.mp3",
+    "lang": "tr",
+    "text": "Şın harfini yap! Kaç nokta, nereye?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_te.mp3",
+    "lang": "tr",
+    "text": "Te harfini yap! Kaç nokta, nereye?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_ti.mp3",
+    "lang": "tr",
+    "text": "Tı harfini yap! Dikkat, bu harfin noktası yok!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_ye.mp3",
+    "lang": "tr",
+    "text": "Ye harfini yap! Kaç nokta, nereye?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_ze.mp3",
+    "lang": "tr",
+    "text": "Ze harfini yap! Kaç nokta, nereye?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_zel.mp3",
+    "lang": "tr",
+    "text": "Zel harfini yap! Kaç nokta, nereye?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/dots_zi.mp3",
+    "lang": "tr",
+    "text": "Zı harfini yap! Kaç nokta, nereye?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/games_done.mp3",
+    "lang": "tr",
+    "text": "Tebrikler! Bu adanın köprüsünü açtın. İstersen tekrar oyna!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/games_intro.mp3",
+    "lang": "tr",
+    "text": "Köprüyü açmak için üç oyunu sırayla oyna!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/harakat_7_page_0.mp3",
+    "lang": "tr",
+    "text": "Harekeler harflere ses veren küçük işaretlerdir. Harfler onlar olmadan konuşamaz! Bu Üstün. Harfin üstüne eğik bir çizgi. Harfi \"e\" ya da \"a\" sesiyle okuturuz."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/harakat_7_page_1.mp3",
+    "lang": "tr",
+    "text": "Bu Esre. Harfin altına eğik bir çizgi. Harfi \"i\" ya da \"ı\" sesiyle okuturuz."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/harakat_7_page_2.mp3",
+    "lang": "tr",
+    "text": "Bu Ötre. Harfin üstüne küçük bir vav. Harfi \"u\" ya da \"ü\" sesiyle okuturuz."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/harakat_7_page_3.mp3",
+    "lang": "tr",
+    "text": "Şimdi dinle ve doğru heceyi seç!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/harakat_8_page_0.mp3",
+    "lang": "tr",
+    "text": "Cezm sesi durdurur, şedde ise harfi iki kere okutur. Harfleri birbirine bağlayalım! Bu Cezm. Harfin üstünde küçük bir halka. Cezmli harf kendinden önceki harfe bağlanır ve sesi orada durur."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/harakat_8_page_1.mp3",
+    "lang": "tr",
+    "text": "Bu Şedde. Harfin üstünde küçük bir \"w\". Şeddeli harfi iki kere okuruz: önce durur, sonra harekesiyle okuruz."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/harakat_8_page_2.mp3",
+    "lang": "tr",
+    "text": "Şimdi dinle ve doğru heceyi seç!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/harakat_9_page_0.mp3",
+    "lang": "tr",
+    "text": "Elif, Vav ve Ye bazen sesi uzatır. Bunlara med harfleri denir. Kısa mı, uzun mu? Dinleyelim! Bu Üstün + Elif. Üstünlü harften sonra Elif gelirse \"aa\" diye uzatırız."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/harakat_9_page_1.mp3",
+    "lang": "tr",
+    "text": "Bu Esre + Ye. Esreli harften sonra cezmli Ye gelirse \"ii\" diye uzatırız."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/harakat_9_page_2.mp3",
+    "lang": "tr",
+    "text": "Bu Ötre + Vav. Ötreli harften sonra cezmli Vav gelirse \"uu\" diye uzatırız."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/harakat_9_page_3.mp3",
+    "lang": "tr",
+    "text": "Şimdi dinle ve doğru heceyi seç!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ayn_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Ayn. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ayn_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Ayn harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ayn_2.mp3",
+    "lang": "tr",
+    "text": "Ayn harfini kendi gölgesine sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ayn_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Ayn? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_be_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Be. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_be_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Be harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_be_2.mp3",
+    "lang": "tr",
+    "text": "Be harfinin noktaları nerede? Noktaları doğru yere sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_be_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Be? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_cim_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Cim. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_cim_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Cim harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_cim_2.mp3",
+    "lang": "tr",
+    "text": "Cim harfinin noktaları nerede? Noktaları doğru yere sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_cim_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Cim? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_dad_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Dad. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_dad_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Dad harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_dad_2.mp3",
+    "lang": "tr",
+    "text": "Dad harfinin noktaları nerede? Noktaları doğru yere sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_dad_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Dad? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_dal_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Dal. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_dal_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Dal harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_dal_2.mp3",
+    "lang": "tr",
+    "text": "Dal harfini kendi gölgesine sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_dal_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Dal? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_elif_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Elif. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_elif_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Elif harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_elif_2.mp3",
+    "lang": "tr",
+    "text": "Elif harfini kendi gölgesine sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_elif_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Elif? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_fe_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Fe. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_fe_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Fe harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_fe_2.mp3",
+    "lang": "tr",
+    "text": "Fe harfinin noktaları nerede? Noktaları doğru yere sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_fe_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Fe? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_gayn_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Ğayn. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_gayn_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Ğayn harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_gayn_2.mp3",
+    "lang": "tr",
+    "text": "Ğayn harfinin noktaları nerede? Noktaları doğru yere sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_gayn_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Ğayn? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ha_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Ha. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ha_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Ha harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ha_2.mp3",
+    "lang": "tr",
+    "text": "Ha harfini kendi gölgesine sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ha_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Ha? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_he_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı He. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_he_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla He harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_he_2.mp3",
+    "lang": "tr",
+    "text": "He harfini kendi gölgesine sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_he_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi He? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_hemze_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Hemze. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_hemze_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Hemze harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_hemze_2.mp3",
+    "lang": "tr",
+    "text": "Hemze harfini kendi gölgesine sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_hemze_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Hemze? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_hi_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Hı. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_hi_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Hı harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_hi_2.mp3",
+    "lang": "tr",
+    "text": "Hı harfinin noktaları nerede? Noktaları doğru yere sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_hi_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Hı? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_kaf_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Kaf. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_kaf_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Kaf harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_kaf_2.mp3",
+    "lang": "tr",
+    "text": "Kaf harfinin noktaları nerede? Noktaları doğru yere sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_kaf_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Kaf? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_kef_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Kef. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_kef_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Kef harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_kef_2.mp3",
+    "lang": "tr",
+    "text": "Kef harfini kendi gölgesine sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_kef_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Kef? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_lam_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Lam. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_lam_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Lam harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_lam_2.mp3",
+    "lang": "tr",
+    "text": "Lam harfini kendi gölgesine sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_lam_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Lam? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_lamelif_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Lamelif. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_lamelif_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Lamelif harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_lamelif_2.mp3",
+    "lang": "tr",
+    "text": "Lamelif harfini kendi gölgesine sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_lamelif_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Lamelif? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_mim_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Mim. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_mim_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Mim harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_mim_2.mp3",
+    "lang": "tr",
+    "text": "Mim harfini kendi gölgesine sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_mim_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Mim? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_nun_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Nun. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_nun_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Nun harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_nun_2.mp3",
+    "lang": "tr",
+    "text": "Nun harfinin noktaları nerede? Noktaları doğru yere sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_nun_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Nun? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ra_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Ra. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ra_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Ra harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ra_2.mp3",
+    "lang": "tr",
+    "text": "Ra harfini kendi gölgesine sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ra_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Ra? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_sad_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Sad. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_sad_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Sad harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_sad_2.mp3",
+    "lang": "tr",
+    "text": "Sad harfini kendi gölgesine sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_sad_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Sad? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_se_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Se. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_se_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Se harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_se_2.mp3",
+    "lang": "tr",
+    "text": "Se harfinin noktaları nerede? Noktaları doğru yere sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_se_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Se? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_sin2_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Şın. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_sin2_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Şın harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_sin2_2.mp3",
+    "lang": "tr",
+    "text": "Şın harfinin noktaları nerede? Noktaları doğru yere sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_sin2_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Şın? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_sin_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Sin. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_sin_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Sin harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_sin_2.mp3",
+    "lang": "tr",
+    "text": "Sin harfini kendi gölgesine sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_sin_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Sin? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_te_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Te. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_te_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Te harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_te_2.mp3",
+    "lang": "tr",
+    "text": "Te harfinin noktaları nerede? Noktaları doğru yere sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_te_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Te? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ti_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Tı. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ti_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Tı harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ti_2.mp3",
+    "lang": "tr",
+    "text": "Tı harfini kendi gölgesine sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ti_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Tı? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_vav_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Vav. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_vav_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Vav harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_vav_2.mp3",
+    "lang": "tr",
+    "text": "Vav harfini kendi gölgesine sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_vav_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Vav? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ye_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Ye. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ye_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Ye harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ye_2.mp3",
+    "lang": "tr",
+    "text": "Ye harfinin noktaları nerede? Noktaları doğru yere sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ye_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Ye? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ze_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Ze. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ze_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Ze harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ze_2.mp3",
+    "lang": "tr",
+    "text": "Ze harfinin noktaları nerede? Noktaları doğru yere sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_ze_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Ze? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_zel_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Zel. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_zel_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Zel harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_zel_2.mp3",
+    "lang": "tr",
+    "text": "Zel harfinin noktaları nerede? Noktaları doğru yere sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_zel_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Zel? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_zi_0.mp3",
+    "lang": "tr",
+    "text": "Bu harfin adı Zı. Harfe dokun, sesini dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_zi_1.mp3",
+    "lang": "tr",
+    "text": "Şimdi parmağınla Zı harfini çiz. Yeşil noktadan başla, okları takip et!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_zi_2.mp3",
+    "lang": "tr",
+    "text": "Zı harfinin noktaları nerede? Noktaları doğru yere sürükle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/lesson_zi_3.mp3",
+    "lang": "tr",
+    "text": "Hangisi Zı? Doğru taşa dokun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/map_intro.mp3",
+    "lang": "tr",
+    "text": "Bir adaya dokun ve keşfe başla!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/map_locked_island_10.mp3",
+    "lang": "tr",
+    "text": "Kelimeler Adası henüz sisli. Önceki adayı tamamla, köprü açılsın!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/map_locked_island_11.mp3",
+    "lang": "tr",
+    "text": "Deniz Feneri henüz sisli. Önceki adayı tamamla, köprü açılsın!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/map_locked_island_2.mp3",
+    "lang": "tr",
+    "text": "Nokta Mağarası henüz sisli. Önceki adayı tamamla, köprü açılsın!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/map_locked_island_3.mp3",
+    "lang": "tr",
+    "text": "Dalga Koyu henüz sisli. Önceki adayı tamamla, köprü açılsın!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/map_locked_island_4.mp3",
+    "lang": "tr",
+    "text": "Rüzgar Tepesi henüz sisli. Önceki adayı tamamla, köprü açılsın!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/map_locked_island_5.mp3",
+    "lang": "tr",
+    "text": "Hazine Ormanı henüz sisli. Önceki adayı tamamla, köprü açılsın!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/map_locked_island_6.mp3",
+    "lang": "tr",
+    "text": "Zirve Limanı henüz sisli. Önceki adayı tamamla, köprü açılsın!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/map_locked_island_7.mp3",
+    "lang": "tr",
+    "text": "Üstün · Esre · Ötre henüz sisli. Önceki adayı tamamla, köprü açılsın!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/map_locked_island_8.mp3",
+    "lang": "tr",
+    "text": "Cezm ve Şedde henüz sisli. Önceki adayı tamamla, köprü açılsın!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/map_locked_island_9.mp3",
+    "lang": "tr",
+    "text": "Med Harfleri henüz sisli. Önceki adayı tamamla, köprü açılsın!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/memory_intro_big.mp3",
+    "lang": "tr",
+    "text": "Harfi ve adını eşleştir! Kartlar açılınca sesini dinle."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/memory_intro_little.mp3",
+    "lang": "tr",
+    "text": "Kartları çevir, aynı harfleri bul!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/onboarding_0.mp3",
+    "lang": "tr",
+    "text": "Merhaba! Ben Bilge Baykuş. Elif-Ba Adası’na hoş geldin!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/onboarding_1.mp3",
+    "lang": "tr",
+    "text": "Seninle birlikte keşfe çıkacak kaşifi seç!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/onboarding_2.mp3",
+    "lang": "tr",
+    "text": "Kaç yaşındasın? Sana uygun macerayı seçelim."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/word_word_ceale_meaning.mp3",
+    "lang": "tr",
+    "text": "Ce‘ale! Anlamı: Kıldı, yaptı."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/word_word_ebter_meaning.mp3",
+    "lang": "tr",
+    "text": "Ebter! Anlamı: Soyu kesik."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/word_word_ehad_meaning.mp3",
+    "lang": "tr",
+    "text": "Ehadün! Anlamı: Bir, tek."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/word_word_halaka_meaning.mp3",
+    "lang": "tr",
+    "text": "Halaka! Anlamı: Yarattı."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/word_word_hasede_meaning.mp3",
+    "lang": "tr",
+    "text": "Hasede! Anlamı: Kıskandı."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/word_word_huve_meaning.mp3",
+    "lang": "tr",
+    "text": "Hüve! Anlamı: O."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/word_word_ketebe_meaning.mp3",
+    "lang": "tr",
+    "text": "Ketebe! Anlamı: Yazdı."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/word_word_kevser_meaning.mp3",
+    "lang": "tr",
+    "text": "Kevser! Anlamı: Bol nimet, cennetteki ırmak."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/word_word_kul_meaning.mp3",
+    "lang": "tr",
+    "text": "Kul! Anlamı: De ki."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/word_word_lem_meaning.mp3",
+    "lang": "tr",
+    "text": "Lem! Anlamı: Değil, olmadı."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/word_word_men_meaning.mp3",
+    "lang": "tr",
+    "text": "Men! Anlamı: Kim."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/word_word_vesvese_meaning.mp3",
+    "lang": "tr",
+    "text": "Vesvese! Anlamı: Kötü düşünce fısıldadı."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/words_intro.mp3",
+    "lang": "tr",
+    "text": "Harf parçalarını sağdan sola doğru kutulara yerleştir!"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/ba.mp3",
+    "lang": "ar",
+    "text": "بَا"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/be_e.mp3",
+    "lang": "ar",
+    "text": "بَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/be_i.mp3",
+    "lang": "ar",
+    "text": "بِ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/be_u.mp3",
+    "lang": "ar",
+    "text": "بُ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/bi_uzun.mp3",
+    "lang": "ar",
+    "text": "بِي"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/bu_uzun.mp3",
+    "lang": "ar",
+    "text": "بُو"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/din.mp3",
+    "lang": "ar",
+    "text": "دِينِ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/e_ayri.mp3",
+    "lang": "ar",
+    "text": "اَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/eb.mp3",
+    "lang": "ar",
+    "text": "اَبْ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/fi.mp3",
+    "lang": "ar",
+    "text": "فِي"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/hakka.mp3",
+    "lang": "ar",
+    "text": "حَقَّ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/ib.mp3",
+    "lang": "ar",
+    "text": "اِبْ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/inne.mp3",
+    "lang": "ar",
+    "text": "اِنَّ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/kale.mp3",
+    "lang": "ar",
+    "text": "قَالَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/ke_e.mp3",
+    "lang": "ar",
+    "text": "كَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/ke_i.mp3",
+    "lang": "ar",
+    "text": "كِ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/ke_u.mp3",
+    "lang": "ar",
+    "text": "كُ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/ku_ayri.mp3",
+    "lang": "ar",
+    "text": "قُ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/kul.mp3",
+    "lang": "ar",
+    "text": "قُلْ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/lem.mp3",
+    "lang": "ar",
+    "text": "لَمْ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/ma.mp3",
+    "lang": "ar",
+    "text": "مَا"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/me_e.mp3",
+    "lang": "ar",
+    "text": "مَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/me_i.mp3",
+    "lang": "ar",
+    "text": "مِ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/me_u.mp3",
+    "lang": "ar",
+    "text": "مُ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/min.mp3",
+    "lang": "ar",
+    "text": "مِنْ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/ne_e.mp3",
+    "lang": "ar",
+    "text": "نَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/ne_i.mp3",
+    "lang": "ar",
+    "text": "نِ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/ne_u.mp3",
+    "lang": "ar",
+    "text": "نُ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/nur.mp3",
+    "lang": "ar",
+    "text": "نُورٌ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/rabbe.mp3",
+    "lang": "ar",
+    "text": "رَبَّ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/rabebe.mp3",
+    "lang": "ar",
+    "text": "رَبْ بَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/sa_a.mp3",
+    "lang": "ar",
+    "text": "صَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/sa_i.mp3",
+    "lang": "ar",
+    "text": "صِ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/sa_u.mp3",
+    "lang": "ar",
+    "text": "صُ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/summe.mp3",
+    "lang": "ar",
+    "text": "ثُمَّ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/te_e.mp3",
+    "lang": "ar",
+    "text": "تَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/te_i.mp3",
+    "lang": "ar",
+    "text": "تِ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/te_u.mp3",
+    "lang": "ar",
+    "text": "تُ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/ub.mp3",
+    "lang": "ar",
+    "text": "اُبْ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_ceale_0.mp3",
+    "lang": "ar",
+    "text": "جَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_ceale_1.mp3",
+    "lang": "ar",
+    "text": "عَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_ceale_2.mp3",
+    "lang": "ar",
+    "text": "لَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_ebter_0.mp3",
+    "lang": "ar",
+    "text": "اَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_ebter_1.mp3",
+    "lang": "ar",
+    "text": "بْ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_ebter_2.mp3",
+    "lang": "ar",
+    "text": "تَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_ebter_3.mp3",
+    "lang": "ar",
+    "text": "رْ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_ehad_0.mp3",
+    "lang": "ar",
+    "text": "اَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_ehad_1.mp3",
+    "lang": "ar",
+    "text": "حَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_ehad_2.mp3",
+    "lang": "ar",
+    "text": "دٌ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_halaka_0.mp3",
+    "lang": "ar",
+    "text": "خَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_halaka_1.mp3",
+    "lang": "ar",
+    "text": "لَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_halaka_2.mp3",
+    "lang": "ar",
+    "text": "قَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_hasede_0.mp3",
+    "lang": "ar",
+    "text": "حَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_hasede_1.mp3",
+    "lang": "ar",
+    "text": "سَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_hasede_2.mp3",
+    "lang": "ar",
+    "text": "دَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_huve_0.mp3",
+    "lang": "ar",
+    "text": "هُ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_huve_1.mp3",
+    "lang": "ar",
+    "text": "وَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_ketebe_0.mp3",
+    "lang": "ar",
+    "text": "كَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_ketebe_1.mp3",
+    "lang": "ar",
+    "text": "تَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_ketebe_2.mp3",
+    "lang": "ar",
+    "text": "بَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_kevser_0.mp3",
+    "lang": "ar",
+    "text": "كَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_kevser_1.mp3",
+    "lang": "ar",
+    "text": "وْ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_kevser_2.mp3",
+    "lang": "ar",
+    "text": "ثَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_kevser_3.mp3",
+    "lang": "ar",
+    "text": "رْ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_kul_0.mp3",
+    "lang": "ar",
+    "text": "قُ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_kul_1.mp3",
+    "lang": "ar",
+    "text": "لْ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_lem_0.mp3",
+    "lang": "ar",
+    "text": "لَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_lem_1.mp3",
+    "lang": "ar",
+    "text": "مْ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_men_0.mp3",
+    "lang": "ar",
+    "text": "مَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_men_1.mp3",
+    "lang": "ar",
+    "text": "نْ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_vesvese_0.mp3",
+    "lang": "ar",
+    "text": "وَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_vesvese_1.mp3",
+    "lang": "ar",
+    "text": "سْ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_vesvese_2.mp3",
+    "lang": "ar",
+    "text": "وَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/word_vesvese_3.mp3",
+    "lang": "ar",
+    "text": "سَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/yekulu.mp3",
+    "lang": "ar",
+    "text": "يَقُولُ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/ayn.mp3",
+    "lang": "ar",
+    "text": "عَيْنْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/be.mp3",
+    "lang": "ar",
+    "text": "بَاءْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/cim.mp3",
+    "lang": "ar",
+    "text": "جِيمْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/dad.mp3",
+    "lang": "ar",
+    "text": "ضَادْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/dal.mp3",
+    "lang": "ar",
+    "text": "دَالْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/elif.mp3",
+    "lang": "ar",
+    "text": "أَلِفْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/fe.mp3",
+    "lang": "ar",
+    "text": "فَاءْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/gayn.mp3",
+    "lang": "ar",
+    "text": "غَيْنْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/ha.mp3",
+    "lang": "ar",
+    "text": "حَاءْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/he.mp3",
+    "lang": "ar",
+    "text": "هَاءْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/hemze.mp3",
+    "lang": "ar",
+    "text": "هَمْزَةْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/hi.mp3",
+    "lang": "ar",
+    "text": "خَاءْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/kaf.mp3",
+    "lang": "ar",
+    "text": "قَافْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/kef.mp3",
+    "lang": "ar",
+    "text": "كَافْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/lam.mp3",
+    "lang": "ar",
+    "text": "لَامْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/lamelif.mp3",
+    "lang": "ar",
+    "text": "لَامْ أَلِفْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/mim.mp3",
+    "lang": "ar",
+    "text": "مِيمْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/nun.mp3",
+    "lang": "ar",
+    "text": "نُونْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/ra.mp3",
+    "lang": "ar",
+    "text": "رَاءْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/sad.mp3",
+    "lang": "ar",
+    "text": "صَادْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/se.mp3",
+    "lang": "ar",
+    "text": "ثَاءْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/sin.mp3",
+    "lang": "ar",
+    "text": "سِينْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/sin2.mp3",
+    "lang": "ar",
+    "text": "شِينْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/te.mp3",
+    "lang": "ar",
+    "text": "تَاءْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/ti.mp3",
+    "lang": "ar",
+    "text": "طَاءْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/vav.mp3",
+    "lang": "ar",
+    "text": "وَاوْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/ye.mp3",
+    "lang": "ar",
+    "text": "يَاءْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/ze.mp3",
+    "lang": "ar",
+    "text": "زَايْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/zel.mp3",
+    "lang": "ar",
+    "text": "ذَالْ"
+  },
+  {
+    "category": "letters",
+    "path": "assets/audio/letters/zi.mp3",
+    "lang": "ar",
+    "text": "ظَاءْ"
+  },
+  {
+    "category": "words",
+    "path": "assets/audio/words/word_ceale.mp3",
+    "lang": "ar",
+    "text": "جَعَلَ"
+  },
+  {
+    "category": "words",
+    "path": "assets/audio/words/word_ebter.mp3",
+    "lang": "ar",
+    "text": "اَبْتَرْ"
+  },
+  {
+    "category": "words",
+    "path": "assets/audio/words/word_ehad.mp3",
+    "lang": "ar",
+    "text": "اَحَدٌ"
+  },
+  {
+    "category": "words",
+    "path": "assets/audio/words/word_halaka.mp3",
+    "lang": "ar",
+    "text": "خَلَقَ"
+  },
+  {
+    "category": "words",
+    "path": "assets/audio/words/word_hasede.mp3",
+    "lang": "ar",
+    "text": "حَسَدَ"
+  },
+  {
+    "category": "words",
+    "path": "assets/audio/words/word_huve.mp3",
+    "lang": "ar",
+    "text": "هُوَ"
+  },
+  {
+    "category": "words",
+    "path": "assets/audio/words/word_ketebe.mp3",
+    "lang": "ar",
+    "text": "كَتَبَ"
+  },
+  {
+    "category": "words",
+    "path": "assets/audio/words/word_kevser.mp3",
+    "lang": "ar",
+    "text": "كَوْثَرْ"
+  },
+  {
+    "category": "words",
+    "path": "assets/audio/words/word_kul.mp3",
+    "lang": "ar",
+    "text": "قُلْ"
+  },
+  {
+    "category": "words",
+    "path": "assets/audio/words/word_lem.mp3",
+    "lang": "ar",
+    "text": "لَمْ"
+  },
+  {
+    "category": "words",
+    "path": "assets/audio/words/word_men.mp3",
+    "lang": "ar",
+    "text": "مَنْ"
+  },
+  {
+    "category": "words",
+    "path": "assets/audio/words/word_vesvese.mp3",
+    "lang": "ar",
+    "text": "وَسْوَسَ"
+  }
+]

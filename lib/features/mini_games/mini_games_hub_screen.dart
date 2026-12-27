@@ -6,6 +6,7 @@ import '../../core/providers/app_providers.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/curriculum_data.dart';
+import '../../data/voice_lines.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
 import '../../shared/widgets/confetti_overlay.dart';
 import '../../shared/widgets/mascot_guide_widget.dart';
@@ -79,10 +80,10 @@ class MiniGamesHubScreen extends ConsumerWidget {
       bottom: Align(
         alignment: Alignment.centerLeft,
         child: MascotGuide(
-          message: completed
-              ? 'Tebrikler! Bu adanın köprüsünü açtın. İstersen tekrar oyna!'
-              : 'Köprüyü açmak için üç oyunu sırayla oyna!',
-          audioKey: completed ? 'games_done' : 'games_intro',
+          message:
+              (completed ? VoiceLines.gamesDone : VoiceLines.gamesIntro).text,
+          audioKey:
+              (completed ? VoiceLines.gamesDone : VoiceLines.gamesIntro).key,
         ),
       ),
       body: ListView(

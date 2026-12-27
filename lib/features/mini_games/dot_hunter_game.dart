@@ -7,6 +7,7 @@ import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/curriculum_data.dart';
+import '../../data/voice_lines.dart';
 import '../../models/lesson_unit_model.dart';
 import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
@@ -115,9 +116,7 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
   @override
   Widget build(BuildContext context) {
     final target = _target;
-    final message = target.hasDots
-        ? '${target.name} harfini yap! Kaç nokta, nereye?'
-        : '${target.name} harfini yap! Dikkat, bu harfin noktası yok!';
+    final line = VoiceLines.dotHunter(target);
     return AdventureScaffold(
       title: 'Nokta Avı',
       trailing: Text(
@@ -133,7 +132,8 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
           Expanded(
             child: MascotGuide(
               key: ValueKey(_round),
-              message: message,
+              message: line.text,
+              audioKey: line.key,
               autoSpeak: _round == 0,
               mood: _mood,
               size: 80,

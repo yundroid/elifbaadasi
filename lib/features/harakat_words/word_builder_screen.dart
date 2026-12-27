@@ -8,6 +8,7 @@ import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/curriculum_data.dart';
+import '../../data/voice_lines.dart';
 import '../../models/lesson_unit_model.dart';
 import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
@@ -169,10 +170,12 @@ class _WordBuilderScreenState extends ConsumerState<WordBuilderScreen>
         alignment: Alignment.centerLeft,
         child: MascotGuide(
           key: ValueKey('w_${_index}_$_merged'),
-          message: _merged
-              ? '${word.reading}! Anlamı: ${word.meaning}.'
-              : 'Harf parçalarını sağdan sola doğru kutulara yerleştir!',
-          audioKey: _merged ? null : 'words_intro',
+          message:
+              (_merged ? VoiceLines.wordMeaning(word) : VoiceLines.wordsIntro)
+                  .text,
+          audioKey:
+              (_merged ? VoiceLines.wordMeaning(word) : VoiceLines.wordsIntro)
+                  .key,
           mood: _mood,
           size: 80,
         ),

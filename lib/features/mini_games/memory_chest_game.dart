@@ -7,6 +7,7 @@ import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/curriculum_data.dart';
+import '../../data/voice_lines.dart';
 import '../../models/lesson_unit_model.dart';
 import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
@@ -153,10 +154,8 @@ class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
       bottom: Align(
         alignment: Alignment.centerLeft,
         child: MascotGuide(
-          message: _mode == AgeMode.big
-              ? 'Harfi ve adını eşleştir! Kartlar açılınca sesini dinle.'
-              : 'Kartları çevir, aynı harfleri bul!',
-          audioKey: 'memory_intro_${_mode.name}',
+          message: VoiceLines.memoryIntro(_mode).text,
+          audioKey: VoiceLines.memoryIntro(_mode).key,
           mood: _mood,
           size: 80,
         ),

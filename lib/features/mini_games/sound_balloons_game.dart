@@ -8,6 +8,7 @@ import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/curriculum_data.dart';
+import '../../data/voice_lines.dart';
 import '../../models/lesson_unit_model.dart';
 import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
@@ -218,8 +219,8 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
         children: [
           Expanded(
             child: MascotGuide(
-              message: 'Duyduğun harfin balonunu patlat!',
-              audioKey: 'balloons_intro',
+              message: VoiceLines.balloonsIntro.text,
+              audioKey: VoiceLines.balloonsIntro.key,
               mood: _mood,
               size: 80,
             ),

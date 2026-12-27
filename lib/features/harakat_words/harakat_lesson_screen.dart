@@ -8,6 +8,7 @@ import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/curriculum_data.dart';
+import '../../data/voice_lines.dart';
 import '../../models/lesson_unit_model.dart';
 import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
@@ -36,7 +37,6 @@ class _HarakatLessonScreenState extends ConsumerState<HarakatLessonScreen> {
   MascotMood _mood = MascotMood.idle;
 
   int get _pageCount => _lesson.concepts.length + 1;
-  bool get _onQuiz => _page == _lesson.concepts.length;
 
   @override
   void initState() {
@@ -63,13 +63,7 @@ class _HarakatLessonScreenState extends ConsumerState<HarakatLessonScreen> {
     );
   }
 
-  String get _message {
-    if (_onQuiz) return 'Şimdi dinle ve doğru heceyi seç!';
-    final c = _lesson.concepts[_page];
-    return _page == 0
-        ? '${_lesson.intro} Bu ${c.name}. ${c.description}'
-        : 'Bu ${c.name}. ${c.description}';
-  }
+  VoiceLine get _line => VoiceLines.harakatPage(_lesson, _page);
 
   Future<void> _finishQuiz(int mistakes) async {
     final stars = IslandRules.starsForMistakes(mistakes);
@@ -102,8 +96,8 @@ class _HarakatLessonScreenState extends ConsumerState<HarakatLessonScreen> {
         alignment: Alignment.centerLeft,
         child: MascotGuide(
           key: ValueKey('h_$_page'),
-          message: _message,
-          audioKey: '${_lesson.id}_page_$_page',
+          message: _line.text,
+          audioKey: _line.key,
           mood: _mood,
           size: 80,
         ),

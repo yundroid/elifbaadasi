@@ -91,9 +91,59 @@ Dosyaları aşağıdaki adlarla eklemek yeterlidir; kod değişikliği gerekmez:
 | `assets/audio/sfx/` | `tap`, `correct`, `wrong`, `pop`, `star`, `flip`, `unlock`, `whoosh` `.mp3` | |
 | `assets/animations/` | `owl.json`, `confetti.json` (Lottie) | |
 
-Kimlikler `lib/data/curriculum_data.dart` içindedir. Ayet ses dosyası varsa karaoke vurgusu
+Harf, hece ve kelime kimlikleri `lib/data/curriculum_data.dart`, baykuş cümleleri ve
+anahtarları `lib/data/voice_lines.dart` içindedir. Ayet ses dosyası varsa karaoke vurgusu
 ses süresine ve kelime uzunluklarına göre zamanlanır. TTS kullanılıyorsa motorun kelime
 ilerleme bildirimleri kullanılır, bildirim gelmezse tahmini zamanlamaya geçilir.
+
+### Seslendirmeyi yapay zekâ ile üretmek
+
+`tool/voice/generate_voice.py`, `tool/voice/voice_manifest.json` içindeki 302 satırın
+(baykuş cümleleri, harf adları, heceler, kelimeler) her biri için MP3 üretir ve doğru
+klasöre yazar. ElevenLabs ve Google Cloud Text-to-Speech desteklenir; yalnızca Python 3
+gerekir. Sureler bilerek üretilmez, onlar için bir hafızın kaydını kullanın.
+
+1. API anahtarını ortam değişkenine koyun:
+
+```bash
+export ELEVENLABS_API_KEY=...
+```
+
+2. Hesabınızdaki sesleri listeleyip baykuş için neşeli bir Türkçe, harfler için net bir
+   Arapça ses seçin:
+
+```bash
+python3 tool/voice/generate_voice.py --provider elevenlabs --list-voices
+```
+
+3. Önce birkaç dosyayla deneyip dinleyin:
+
+```bash
+python3 tool/voice/generate_voice.py --provider elevenlabs --voice-tr SES_ID --voice-ar SES_ID --limit 5
+```
+
+4. Beğendiyseniz hepsini üretin (var olan dosyalar atlanır, yeniden üretmek için `--force`):
+
+```bash
+python3 tool/voice/generate_voice.py --provider elevenlabs --voice-tr SES_ID --voice-ar SES_ID
+```
+
+Google için `--provider google` ve `GOOGLE_TTS_API_KEY` kullanın; sesleri
+`--list-voices tr` ile görebilirsiniz. Faydalı seçenekler: `--dry-run` (istek atmadan
+liste ve karakter sayısı), `--only guide letters harakat words`, `--match lesson_be_`,
+`--stability`, `--style`, `--speed`, `--pitch`.
+
+Bir kelime yanlış okunursa `tool/voice/overrides.json` dosyasına
+`{"assets/audio/letters/be.mp3": "بَاءْ"}` biçiminde düzeltilmiş metni yazıp o dosyayı
+`--force --match` ile yeniden üretin. Arapça harf ve hecelerin yayından önce bir hoca
+tarafından dinlenmesi önerilir.
+
+Müfredat veya baykuş cümleleri değişince manifesti yenileyin (aksi halde `flutter test`
+eski manifest uyarısı verir):
+
+```bash
+UPDATE_VOICE_MANIFEST=1 flutter test test/voice_manifest_test.dart
+```
 
 ## İçerik notları
 

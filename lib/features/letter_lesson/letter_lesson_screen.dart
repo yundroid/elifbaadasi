@@ -9,6 +9,7 @@ import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/curriculum_data.dart';
+import '../../data/voice_lines.dart';
 import '../../models/lesson_unit_model.dart';
 import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
@@ -50,16 +51,7 @@ class _LetterLessonScreenState extends ConsumerState<LetterLessonScreen> {
     super.dispose();
   }
 
-  String get _message => switch (_step) {
-    0 => 'Bu harfin adı ${_letter.name}. Harfe dokun, sesini dinle!',
-    1 =>
-      'Şimdi parmağınla ${_letter.name} harfini çiz. Yeşil noktadan başla, okları takip et!',
-    2 =>
-      _letter.hasDots
-          ? '${_letter.name} harfinin noktaları nerede? Noktaları doğru yere sürükle!'
-          : '${_letter.name} harfini kendi gölgesine sürükle!',
-    _ => 'Hangisi ${_letter.name}? Doğru taşa dokun!',
-  };
+  VoiceLine get _line => VoiceLines.lessonStep(_letter, _step);
 
   void _next() {
     if (_step >= 3) return;
@@ -123,8 +115,8 @@ class _LetterLessonScreenState extends ConsumerState<LetterLessonScreen> {
         alignment: Alignment.centerLeft,
         child: MascotGuide(
           key: ValueKey('guide_$_step'),
-          message: _message,
-          audioKey: 'lesson_step_$_step',
+          message: _line.text,
+          audioKey: _line.key,
           mood: _mood,
         ),
       ),

@@ -1,0 +1,139 @@
+import '../models/island_model.dart';
+import '../models/lesson_unit_model.dart';
+import '../models/user_progress_model.dart';
+import 'curriculum_data.dart';
+
+/// Bilge Baykuş'un söylediği tek bir cümle.
+///
+/// [key] ses dosyasının adıdır: `assets/audio/guide/<key>.mp3`. Dosya varsa
+/// o çalınır, yoksa [text] cihazın Türkçe TTS motoruyla okunur. Aynı anahtar
+/// her zaman aynı metni taşır; böylece kayıtlı ses ile ekrandaki yazı uyuşur.
+class VoiceLine {
+  const VoiceLine(this.key, this.text);
+  final String key;
+  final String text;
+}
+
+/// Uygulamadaki bütün baykuş cümleleri. Ekranlar metinleri buradan alır;
+/// `tool/voice/voice_manifest.json` da bu listeden üretilir.
+abstract final class VoiceLines {
+  // --- Karşılama --------------------------------------------------------------
+
+  static const onboarding = [
+    VoiceLine(
+      'onboarding_0',
+      'Merhaba! Ben Bilge Baykuş. Elif-Ba Adası’na hoş geldin!',
+    ),
+    VoiceLine('onboarding_1', 'Seninle birlikte keşfe çıkacak kaşifi seç!'),
+    VoiceLine('onboarding_2', 'Kaç yaşındasın? Sana uygun macerayı seçelim.'),
+  ];
+
+  // --- Harita -----------------------------------------------------------------
+
+  static const mapIntro = VoiceLine(
+    'map_intro',
+    'Bir adaya dokun ve keşfe başla!',
+  );
+
+  static VoiceLine mapLocked(IslandModel island) => VoiceLine(
+    'map_locked_${island.id}',
+    '${island.title} henüz sisli. Önceki adayı tamamla, köprü açılsın!',
+  );
+
+  // --- Harf dersi -------------------------------------------------------------
+
+  static VoiceLine lessonStep(
+    LetterModel l,
+    int step,
+  ) => VoiceLine('lesson_${l.id}_$step', switch (step) {
+    0 => 'Bu harfin adı ${l.name}. Harfe dokun, sesini dinle!',
+    1 =>
+      'Şimdi parmağınla ${l.name} harfini çiz. Yeşil noktadan başla, okları takip et!',
+    2 =>
+      l.hasDots
+          ? '${l.name} harfinin noktaları nerede? Noktaları doğru yere sürükle!'
+          : '${l.name} harfini kendi gölgesine sürükle!',
+    _ => 'Hangisi ${l.name}? Doğru taşa dokun!',
+  });
+
+  // --- Mini oyunlar -----------------------------------------------------------
+
+  static const gamesIntro = VoiceLine(
+    'games_intro',
+    'Köprüyü açmak için üç oyunu sırayla oyna!',
+  );
+  static const gamesDone = VoiceLine(
+    'games_done',
+    'Tebrikler! Bu adanın köprüsünü açtın. İstersen tekrar oyna!',
+  );
+  static const balloonsIntro = VoiceLine(
+    'balloons_intro',
+    'Duyduğun harfin balonunu patlat!',
+  );
+
+  static VoiceLine dotHunter(LetterModel l) => VoiceLine(
+    'dots_${l.id}',
+    l.hasDots
+        ? '${l.name} harfini yap! Kaç nokta, nereye?'
+        : '${l.name} harfini yap! Dikkat, bu harfin noktası yok!',
+  );
+
+  static VoiceLine memoryIntro(AgeMode mode) => mode == AgeMode.big
+      ? const VoiceLine(
+          'memory_intro_big',
+          'Harfi ve adını eşleştir! Kartlar açılınca sesini dinle.',
+        )
+      : const VoiceLine(
+          'memory_intro_little',
+          'Kartları çevir, aynı harfleri bul!',
+        );
+
+  // --- Harekeler --------------------------------------------------------------
+
+  /// [page] kavram sayısına eşitse alıştırma sayfasıdır.
+  static VoiceLine harakatPage(HarakatLessonData lesson, int page) {
+    final key = '${lesson.id}_page_$page';
+    if (page >= lesson.concepts.length) {
+      return VoiceLine(key, 'Şimdi dinle ve doğru heceyi seç!');
+    }
+    final c = lesson.concepts[page];
+    return VoiceLine(
+      key,
+      page == 0
+          ? '${lesson.intro} Bu ${c.name}. ${c.description}'
+          : 'Bu ${c.name}. ${c.description}',
+    );
+  }
+
+  // --- Kelimeler --------------------------------------------------------------
+
+  static const wordsIntro = VoiceLine(
+    'words_intro',
+    'Harf parçalarını sağdan sola doğru kutulara yerleştir!',
+  );
+
+  static VoiceLine wordMeaning(WordModel w) =>
+      VoiceLine('word_${w.id}_meaning', '${w.reading}! Anlamı: ${w.meaning}.');
+
+  // --- Hepsi ------------------------------------------------------------------
+
+  /// Ses üretimi için tüm cümleler (anahtarlar benzersizdir).
+  static List<VoiceLine> all() => [
+    ...onboarding,
+    mapIntro,
+    // İlk ada hiç kilitli olmaz.
+    for (final i in CurriculumRepository.islands.skip(1)) mapLocked(i),
+    for (final l in CurriculumRepository.letters)
+      for (var s = 0; s < 4; s++) lessonStep(l, s),
+    gamesIntro,
+    gamesDone,
+    balloonsIntro,
+    for (final l in CurriculumRepository.letters)
+      if (l.dotlessBody != null) dotHunter(l),
+    for (final m in AgeMode.values) memoryIntro(m),
+    for (final h in CurriculumRepository.harakatLessons)
+      for (var p = 0; p <= h.concepts.length; p++) harakatPage(h, p),
+    wordsIntro,
+    for (final w in CurriculumRepository.words) wordMeaning(w),
+  ];
+}

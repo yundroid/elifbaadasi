@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/providers/app_providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/voice_lines.dart';
 import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
 import '../../shared/widgets/explorer_avatar.dart';
@@ -22,12 +23,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _page = 0;
   ExplorerAvatar? _avatar;
   AgeMode? _mode;
-
-  static const _messages = [
-    'Merhaba! Ben Bilge Baykuş. Elif-Ba Adası’na hoş geldin!',
-    'Seninle birlikte keşfe çıkacak kaşifi seç!',
-    'Kaç yaşındasın? Sana uygun macerayı seçelim.',
-  ];
 
   void _go(int page) {
     setState(() => _page = page);
@@ -83,8 +78,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   alignment: Alignment.centerLeft,
                   child: MascotGuide(
                     key: ValueKey(_page),
-                    message: _messages[_page],
-                    audioKey: 'onboarding_$_page',
+                    message: VoiceLines.onboarding[_page].text,
+                    audioKey: VoiceLines.onboarding[_page].key,
                   ),
                 ),
               ),

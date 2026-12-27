@@ -9,6 +9,7 @@ import '../../core/router/app_router.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/curriculum_data.dart';
+import '../../data/voice_lines.dart';
 import '../../models/island_model.dart';
 import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
@@ -34,7 +35,7 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
   static const double _tileSize = 150;
 
   final _scroll = ScrollController();
-  String _guide = 'Bir adaya dokun ve keşfe başla!';
+  VoiceLine _guide = VoiceLines.mapIntro;
   MascotMood _mood = MascotMood.idle;
 
   @override
@@ -80,8 +81,7 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
     if (!IslandRules.isUnlocked(p, island)) {
       audio.playSfx(Sfx.wrong);
       setState(() {
-        _guide =
-            '${island.title} henüz sisli. Önceki adayı tamamla, köprü açılsın!';
+        _guide = VoiceLines.mapLocked(island);
         _mood = MascotMood.oops;
       });
       return;
@@ -205,10 +205,8 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
                 child: Align(
                   alignment: Alignment.bottomLeft,
                   child: MascotGuide(
-                    message: _guide,
-                    audioKey: _guide.startsWith('Bir adaya')
-                        ? 'map_intro'
-                        : null,
+                    message: _guide.text,
+                    audioKey: _guide.key,
                     mood: _mood,
                   ),
                 ),
