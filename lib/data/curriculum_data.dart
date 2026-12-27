@@ -677,8 +677,17 @@ class CurriculumRepository {
       unitIds: ['harakat_7'],
     ),
     IslandModel(
-      id: 'island_8',
+      id: 'island_13',
       index: 7,
+      title: 'Tenvin Adası',
+      emoji: '✨',
+      section: IslandSection.harakat,
+      color: Color(0xFFFB923C),
+      unitIds: ['harakat_tenvin'],
+    ),
+    IslandModel(
+      id: 'island_8',
+      index: 8,
       title: 'Cezm ve Şedde',
       emoji: '🔗',
       section: IslandSection.harakat,
@@ -687,7 +696,7 @@ class CurriculumRepository {
     ),
     IslandModel(
       id: 'island_9',
-      index: 8,
+      index: 9,
       title: 'Med Harfleri',
       emoji: '〰️',
       section: IslandSection.harakat,
@@ -696,7 +705,7 @@ class CurriculumRepository {
     ),
     IslandModel(
       id: 'island_10',
-      index: 9,
+      index: 10,
       title: 'Kelimeler Adası',
       emoji: '🧩',
       section: IslandSection.words,
@@ -718,7 +727,7 @@ class CurriculumRepository {
     ),
     IslandModel(
       id: 'island_11',
-      index: 10,
+      index: 11,
       title: 'Deniz Feneri',
       emoji: '🗼',
       section: IslandSection.surahs,
@@ -735,7 +744,7 @@ class CurriculumRepository {
     ),
     IslandModel(
       id: 'island_12',
-      index: 11,
+      index: 12,
       title: 'Eğlence Adası',
       emoji: '🎡',
       section: IslandSection.funfair,
@@ -744,6 +753,38 @@ class CurriculumRepository {
   ];
 
   static IslandModel island(String id) => islands.firstWhere((i) => i.id == id);
+
+  /// Haritanın tepesinde sisler içinde bekleyen, yakında gelecek adalar.
+  static const List<ComingSoonIsland> comingSoon = [
+    ComingSoonIsland(
+      id: 'soon_dua',
+      title: 'Dualar Bahçesi',
+      emoji: '🤲',
+      description: 'Yemek, uyku ve yolculuk duaları burada seni bekleyecek.',
+      color: Color(0xFF34D399),
+    ),
+    ComingSoonIsland(
+      id: 'soon_esma',
+      title: 'Güzel İsimler Vadisi',
+      emoji: '🌙',
+      description: 'Allah\'ın güzel isimlerini oyunlarla öğreneceğiz.',
+      color: Color(0xFF818CF8),
+    ),
+    ComingSoonIsland(
+      id: 'soon_kissa',
+      title: 'Hikâye Ormanı',
+      emoji: '📖',
+      description: 'Peygamberlerin güzel hikâyelerini dinleyeceğiz.',
+      color: Color(0xFFF59E0B),
+    ),
+    ComingSoonIsland(
+      id: 'soon_tecvid',
+      title: 'Yıldız Rasathanesi',
+      emoji: '🔭',
+      description: 'Güzel okuma kurallarını yıldız toplayarak keşfedeceğiz.',
+      color: Color(0xFF38BDF8),
+    ),
+  ];
 
   /// Harf adasının harfleri; diğer adalar için boş liste.
   static List<LetterModel> lettersOf(IslandModel island) =>
@@ -776,6 +817,8 @@ class CurriculumRepository {
   static const String gameFish = 'fish';
   static const List<String> miniGames = [
     gameBalloons,
+    'race',
+    'match',
     gameDots,
     gameFish,
     gameMemory,
@@ -801,6 +844,21 @@ class CurriculumRepository {
   static const _be = SyllableExample(id: 'be_e', arabic: 'بَ', reading: 'Be');
   static const _bi = SyllableExample(id: 'be_i', arabic: 'بِ', reading: 'Bi');
   static const _bu = SyllableExample(id: 'be_u', arabic: 'بُ', reading: 'Bu');
+  static const _ben = SyllableExample(
+    id: 'be_en',
+    arabic: 'بً',
+    reading: 'Ben',
+  );
+  static const _bin = SyllableExample(
+    id: 'be_in',
+    arabic: 'بٍ',
+    reading: 'Bin',
+  );
+  static const _bun = SyllableExample(
+    id: 'be_un',
+    arabic: 'بٌ',
+    reading: 'Bun',
+  );
 
   static const List<HarakatLessonData> harakatLessons = [
     HarakatLessonData(
@@ -869,6 +927,77 @@ class CurriculumRepository {
         HarakatQuiz(
           answer: SyllableExample(id: 'te_i', arabic: 'تِ', reading: 'Ti'),
           options: ['تُ', 'تَ', 'تِ'],
+        ),
+      ],
+    ),
+    HarakatLessonData(
+      id: 'harakat_tenvin',
+      islandId: 'island_13',
+      title: 'Tenvin',
+      intro: 'Bazen harekeler ikiz olur! İki üstün, iki esre ya da iki ötre. Bunlara tenvin denir; sonuna "n" sesi ekleriz.',
+      concepts: [
+        HarakatConcept(
+          id: 'tenvin_ustun',
+          symbol: 'ـً',
+          name: 'İki Üstün',
+          description: 'Harfin üstünde iki üstün varsa "en" diye okuruz.',
+          examples: [
+            _ben,
+            SyllableExample(id: 'te_en', arabic: 'تً', reading: 'Ten'),
+            SyllableExample(id: 'me_en', arabic: 'مً', reading: 'Men'),
+            SyllableExample(id: 'de_en', arabic: 'دً', reading: 'Den'),
+            SyllableExample(id: 'ke_en', arabic: 'كً', reading: 'Ken'),
+          ],
+          comparePairs: [ComparePair(first: _be, second: _ben)],
+        ),
+        HarakatConcept(
+          id: 'tenvin_esre',
+          symbol: 'ـٍ',
+          name: 'İki Esre',
+          description: 'Harfin altında iki esre varsa "in" diye okuruz.',
+          examples: [
+            _bin,
+            SyllableExample(id: 'te_in', arabic: 'تٍ', reading: 'Tin'),
+            SyllableExample(id: 'me_in', arabic: 'مٍ', reading: 'Min'),
+            SyllableExample(id: 'de_in', arabic: 'دٍ', reading: 'Din'),
+            SyllableExample(
+              id: 'hasedin',
+              arabic: 'حَسَدٍ',
+              reading: 'Hasedin',
+            ),
+          ],
+          comparePairs: [ComparePair(first: _bi, second: _bin)],
+        ),
+        HarakatConcept(
+          id: 'tenvin_otre',
+          symbol: 'ـٌ',
+          name: 'İki Ötre',
+          description: 'Harfin üstünde iki ötre varsa "un" diye okuruz.',
+          examples: [
+            _bun,
+            SyllableExample(id: 'te_un', arabic: 'تٌ', reading: 'Tun'),
+            SyllableExample(id: 'me_un', arabic: 'مٌ', reading: 'Mun'),
+            SyllableExample(id: 'de_un', arabic: 'دٌ', reading: 'Dun'),
+            SyllableExample(id: 'ehadun', arabic: 'اَحَدٌ', reading: 'Ehadun'),
+          ],
+          comparePairs: [ComparePair(first: _bu, second: _bun)],
+        ),
+      ],
+      quiz: [
+        HarakatQuiz(answer: _ben, options: ['بَ', 'بً']),
+        HarakatQuiz(answer: _bin, options: ['بٍ', 'بِ']),
+        HarakatQuiz(answer: _bun, options: ['بُ', 'بٌ']),
+        HarakatQuiz(
+          answer: SyllableExample(id: 'me_en', arabic: 'مً', reading: 'Men'),
+          options: ['مٌ', 'مً', 'مٍ'],
+        ),
+        HarakatQuiz(
+          answer: SyllableExample(id: 'de_in', arabic: 'دٍ', reading: 'Din'),
+          options: ['دً', 'دٌ', 'دٍ'],
+        ),
+        HarakatQuiz(
+          answer: SyllableExample(id: 'te_un', arabic: 'تٌ', reading: 'Tun'),
+          options: ['تٌ', 'تُ', 'تً'],
         ),
       ],
     ),

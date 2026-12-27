@@ -29,7 +29,7 @@ void main() {
       }
       expect(
         islands.where((i) => i.section == IslandSection.harakat),
-        hasLength(3),
+        hasLength(4),
       );
       expect(
         islands.where((i) => i.section == IslandSection.words),
@@ -85,7 +85,7 @@ void main() {
     });
 
     test('hareke dersleri: cevap her zaman seçenekler arasında', () {
-      expect(CurriculumRepository.harakatLessons, hasLength(3));
+      expect(CurriculumRepository.harakatLessons, hasLength(4));
       for (final h in CurriculumRepository.harakatLessons) {
         for (final q in h.quiz) {
           expect(

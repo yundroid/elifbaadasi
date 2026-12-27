@@ -151,23 +151,28 @@ abstract final class IslandRules {
 
   static bool isComplete(UserProgress p, IslandModel island) {
     final unitsDone = island.unitIds.every((u) => p.starsFor(u) > 0);
-    return unitsDone &&
-        GamePools.gamesFor(island)
-            .every((g) => p.gameStarsFor(island.id, g) > 0);
+    return unitsDone && gamesDone(p, island) >= requiredGames(island);
   }
+
+  /// Köprüyü açmak için bitirilmesi gereken oyun sayısı: adada birçok oyun
+  /// var, çocuk sevdiği herhangi üçünü bitirince köprü açılır.
+  static int requiredGames(IslandModel island) =>
+      math.min(3, GamePools.gamesFor(island).length);
+
+  static int gamesDone(UserProgress p, IslandModel island) =>
+      GamePools.gamesFor(island)
+          .where((g) => p.gameStarsFor(island.id, g) > 0)
+          .length;
 
   /// Adanın dersleri bitti mi? (ada sonu oyunlarının kilidi)
   static bool lettersDone(UserProgress p, IslandModel island) =>
       p.unlockAll || island.unitIds.every((u) => p.starsFor(u) > 0);
 
-  /// Oyun sırası: Eğlence Adası'nda hepsi açık, diğerlerinde sırayla.
-  static bool isGameUnlocked(UserProgress p, IslandModel island, int i) {
-    if (p.unlockAll || i == 0 || island.section == IslandSection.funfair) {
-      return true;
-    }
-    final games = GamePools.gamesFor(island);
-    return p.gameStarsFor(island.id, games[i - 1]) > 0;
-  }
+  /// Ada dersleri bitince bütün oyunlar açıktır; çocuk istediğini seçer.
+  static bool isGameUnlocked(UserProgress p, IslandModel island, int i) =>
+      p.unlockAll ||
+      island.section == IslandSection.funfair ||
+      lettersDone(p, island);
 
   /// Adadaki harfler sırayla açılır.
   static bool isUnitUnlocked(UserProgress p, IslandModel island, int i) =>

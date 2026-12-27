@@ -12,6 +12,7 @@ import '../../data/game_pools.dart';
 import '../../data/voice_lines.dart';
 import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
+import '../../shared/widgets/game_fx.dart';
 import '../../shared/widgets/arabic_text.dart';
 import '../../shared/widgets/mascot_guide_widget.dart';
 import 'mini_games_hub_screen.dart';
@@ -75,6 +76,8 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
   final _rnd = math.Random();
   late final Ticker _ticker;
   late final AudioService _audio;
+  final _fx = GameFx();
+  int _fxStreak = 0;
   late final List<GameItem> _pool;
   late final AgeMode _mode;
 
@@ -131,6 +134,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
   void dispose() {
     _ticker.dispose();
     _frame.dispose();
+    _fx.dispose();
     _audio.stopVoice();
     super.dispose();
   }
@@ -225,12 +229,13 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
     );
   }
 
-  void _tap(_Balloon b) {
+  void _tap(_Balloon b, [Offset? at]) {
     if (b.popping || _finished || _paused) return;
     if (b.item == _target) {
       b.popT = 0;
       _audio.playSfx(Sfx.pop);
       ref.read(progressProvider.notifier).recordAnswer(correct: true);
+      _fx.celebrate(global: at, streak: ++_fxStreak);
       setState(() {
         _score++;
         _mood = MascotMood.happy;
@@ -246,6 +251,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
       ref
           .read(progressProvider.notifier)
           .recordAnswer(correct: false, unitId: _target.id);
+      _fxStreak = 0;
       setState(() {
         _mistakes++;
         _mood = MascotMood.oops;
@@ -299,6 +305,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
   @override
   Widget build(BuildContext context) {
     return AdventureScaffold(
+      fx: _fx,
       title: 'Ses Balonları',
       trailing: LevelBadge(level: _level + 1, progress: _score, goal: _goal),
       bottom: Row(
@@ -369,7 +376,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
                     height: bh + 40,
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTapDown: (_) => _tap(b),
+                      onTapDown: (d) => _tap(b, d.globalPosition),
                       child: b.popping
                           ? CustomPaint(painter: _PopPainter(b.popT, b.color))
                           : b.view,

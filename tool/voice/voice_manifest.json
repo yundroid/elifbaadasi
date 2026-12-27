@@ -159,7 +159,7 @@
     "category": "guide",
     "path": "assets/audio/guide/games_intro.mp3",
     "lang": "tr",
-    "text": "Köprüyü açmak için oyunları sırayla oyna!"
+    "text": "Köprüyü açmak için istediğin üç oyunu bitir!"
   },
   {
     "category": "guide",
@@ -224,6 +224,30 @@
   {
     "category": "guide",
     "path": "assets/audio/guide/harakat_9_page_3.mp3",
+    "lang": "tr",
+    "text": "Şimdi dinle ve doğru heceyi seç!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/harakat_tenvin_page_0.mp3",
+    "lang": "tr",
+    "text": "Bazen harekeler ikiz olur! İki üstün, iki esre ya da iki ötre. Bunlara tenvin denir; sonuna \"n\" sesi ekleriz. Bu İki Üstün. Harfin üstünde iki üstün varsa \"en\" diye okuruz."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/harakat_tenvin_page_1.mp3",
+    "lang": "tr",
+    "text": "Bu İki Esre. Harfin altında iki esre varsa \"in\" diye okuruz."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/harakat_tenvin_page_2.mp3",
+    "lang": "tr",
+    "text": "Bu İki Ötre. Harfin üstünde iki ötre varsa \"un\" diye okuruz."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/harakat_tenvin_page_3.mp3",
     "lang": "tr",
     "text": "Şimdi dinle ve doğru heceyi seç!"
   },
@@ -973,6 +997,12 @@
   },
   {
     "category": "guide",
+    "path": "assets/audio/guide/map_locked_island_13.mp3",
+    "lang": "tr",
+    "text": "Tenvin Adası henüz sisli. Önceki adayı tamamla, köprü açılsın!"
+  },
+  {
+    "category": "guide",
     "path": "assets/audio/guide/map_locked_island_2.mp3",
     "lang": "tr",
     "text": "Nokta Mağarası henüz sisli. Önceki adayı tamamla, köprü açılsın!"
@@ -1024,6 +1054,12 @@
     "path": "assets/audio/guide/marks_intro.mp3",
     "lang": "tr",
     "text": "Heceyi dinle! Doğru işareti harfin üstüne sürükle."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/match_intro.mp3",
+    "lang": "tr",
+    "text": "Aynı harften üç tanesini yan yana getir ve patlat! Yukarıdaki harfi topla."
   },
   {
     "category": "guide",
@@ -1291,6 +1327,42 @@
   },
   {
     "category": "guide",
+    "path": "assets/audio/guide/quiz_tenvin.mp3",
+    "lang": "tr",
+    "text": "Hangisinde tenvin var? İki hareke ara!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/race_intro.mp3",
+    "lang": "tr",
+    "text": "Arabana bin! Duyduğun harfe doğru sür, yanlış levhalardan kaç."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/soon_soon_dua.mp3",
+    "lang": "tr",
+    "text": "Dualar Bahçesi yapım aşamasında, çok yakında açılacak! Yemek, uyku ve yolculuk duaları burada seni bekleyecek."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/soon_soon_esma.mp3",
+    "lang": "tr",
+    "text": "Güzel İsimler Vadisi yapım aşamasında, çok yakında açılacak! Allah'ın güzel isimlerini oyunlarla öğreneceğiz."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/soon_soon_kissa.mp3",
+    "lang": "tr",
+    "text": "Hikâye Ormanı yapım aşamasında, çok yakında açılacak! Peygamberlerin güzel hikâyelerini dinleyeceğiz."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/soon_soon_tecvid.mp3",
+    "lang": "tr",
+    "text": "Yıldız Rasathanesi yapım aşamasında, çok yakında açılacak! Güzel okuma kurallarını yıldız toplayarak keşfedeceğiz."
+  },
+  {
+    "category": "guide",
     "path": "assets/audio/guide/word_word_ceale_meaning.mp3",
     "lang": "tr",
     "text": "Ce‘ale! Anlamı: Kıldı, yaptı."
@@ -1381,15 +1453,33 @@
   },
   {
     "category": "harakat",
+    "path": "assets/audio/harakat/be_en.mp3",
+    "lang": "ar",
+    "text": "بً"
+  },
+  {
+    "category": "harakat",
     "path": "assets/audio/harakat/be_i.mp3",
     "lang": "ar",
     "text": "بِ"
   },
   {
     "category": "harakat",
+    "path": "assets/audio/harakat/be_in.mp3",
+    "lang": "ar",
+    "text": "بٍ"
+  },
+  {
+    "category": "harakat",
     "path": "assets/audio/harakat/be_u.mp3",
     "lang": "ar",
     "text": "بُ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/be_un.mp3",
+    "lang": "ar",
+    "text": "بٌ"
   },
   {
     "category": "harakat",
@@ -1402,6 +1492,24 @@
     "path": "assets/audio/harakat/bu_uzun.mp3",
     "lang": "ar",
     "text": "بُو"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/de_en.mp3",
+    "lang": "ar",
+    "text": "دً"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/de_in.mp3",
+    "lang": "ar",
+    "text": "دٍ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/de_un.mp3",
+    "lang": "ar",
+    "text": "دٌ"
   },
   {
     "category": "harakat",
@@ -1423,6 +1531,12 @@
   },
   {
     "category": "harakat",
+    "path": "assets/audio/harakat/ehadun.mp3",
+    "lang": "ar",
+    "text": "اَحَدٌ"
+  },
+  {
+    "category": "harakat",
     "path": "assets/audio/harakat/fi.mp3",
     "lang": "ar",
     "text": "فِي"
@@ -1432,6 +1546,12 @@
     "path": "assets/audio/harakat/hakka.mp3",
     "lang": "ar",
     "text": "حَقَّ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/hasedin.mp3",
+    "lang": "ar",
+    "text": "حَسَدٍ"
   },
   {
     "category": "harakat",
@@ -1456,6 +1576,12 @@
     "path": "assets/audio/harakat/ke_e.mp3",
     "lang": "ar",
     "text": "كَ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/ke_en.mp3",
+    "lang": "ar",
+    "text": "كً"
   },
   {
     "category": "harakat",
@@ -1501,15 +1627,33 @@
   },
   {
     "category": "harakat",
+    "path": "assets/audio/harakat/me_en.mp3",
+    "lang": "ar",
+    "text": "مً"
+  },
+  {
+    "category": "harakat",
     "path": "assets/audio/harakat/me_i.mp3",
     "lang": "ar",
     "text": "مِ"
   },
   {
     "category": "harakat",
+    "path": "assets/audio/harakat/me_in.mp3",
+    "lang": "ar",
+    "text": "مٍ"
+  },
+  {
+    "category": "harakat",
     "path": "assets/audio/harakat/me_u.mp3",
     "lang": "ar",
     "text": "مُ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/me_un.mp3",
+    "lang": "ar",
+    "text": "مٌ"
   },
   {
     "category": "harakat",
@@ -1585,15 +1729,33 @@
   },
   {
     "category": "harakat",
+    "path": "assets/audio/harakat/te_en.mp3",
+    "lang": "ar",
+    "text": "تً"
+  },
+  {
+    "category": "harakat",
     "path": "assets/audio/harakat/te_i.mp3",
     "lang": "ar",
     "text": "تِ"
   },
   {
     "category": "harakat",
+    "path": "assets/audio/harakat/te_in.mp3",
+    "lang": "ar",
+    "text": "تٍ"
+  },
+  {
+    "category": "harakat",
     "path": "assets/audio/harakat/te_u.mp3",
     "lang": "ar",
     "text": "تُ"
+  },
+  {
+    "category": "harakat",
+    "path": "assets/audio/harakat/te_un.mp3",
+    "lang": "ar",
+    "text": "تٌ"
   },
   {
     "category": "harakat",

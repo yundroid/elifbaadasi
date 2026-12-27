@@ -10,6 +10,7 @@ import '../../data/game_pools.dart';
 import '../../data/voice_lines.dart';
 import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
+import '../../shared/widgets/game_fx.dart';
 import '../../shared/widgets/arabic_text.dart';
 import '../../shared/widgets/mascot_guide_widget.dart';
 import 'mini_games_hub_screen.dart';
@@ -27,6 +28,8 @@ class MissingPieceGame extends ConsumerStatefulWidget {
 
 class _MissingPieceGameState extends ConsumerState<MissingPieceGame> {
   late final AudioService _audio;
+  final _fx = GameFx();
+  int _fxStreak = 0;
   late final AgeMode _mode;
   late final List<MissingRound> _rounds;
 
@@ -65,6 +68,7 @@ class _MissingPieceGameState extends ConsumerState<MissingPieceGame> {
 
   @override
   void dispose() {
+    _fx.dispose();
     _audio.stopVoice();
     super.dispose();
   }
@@ -80,6 +84,7 @@ class _MissingPieceGameState extends ConsumerState<MissingPieceGame> {
     if (_current.options[i] != _current.answer) {
       _audio.playSfx(Sfx.wrong);
       notifier.recordAnswer(correct: false, unitId: _current.word.id);
+      _fxStreak = 0;
       setState(() {
         _wrong.add(i);
         _mistakes++;
@@ -88,6 +93,7 @@ class _MissingPieceGameState extends ConsumerState<MissingPieceGame> {
       return;
     }
     notifier.recordAnswer(correct: true);
+    _fx.celebrate(streak: ++_fxStreak);
     setState(() {
       _solved = true;
       _mood = MascotMood.happy;
@@ -125,6 +131,7 @@ class _MissingPieceGameState extends ConsumerState<MissingPieceGame> {
   Widget build(BuildContext context) {
     final r = _current;
     return AdventureScaffold(
+      fx: _fx,
       title: 'Eksik Parça',
       trailing: LevelBadge(
         level: _level + 1,

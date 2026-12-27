@@ -17,6 +17,7 @@ import '../../shared/widgets/confetti_overlay.dart';
 import '../../shared/widgets/explorer_avatar.dart';
 import '../../shared/widgets/mascot_guide_widget.dart';
 import '../../shared/widgets/parental_gate.dart';
+import '../../shared/widgets/wooden_button.dart';
 import 'widgets/island_sheet.dart';
 import 'widgets/island_tile.dart';
 import 'widgets/ocean_life.dart';
@@ -101,6 +102,66 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
     }
   }
 
+  void _openComingSoon(ComingSoonIsland island) {
+    ref.read(audioServiceProvider).playSfx(Sfx.tap);
+    setState(() {
+      _guide = VoiceLines.comingSoon(island);
+      _mood = MascotMood.talking;
+    });
+    showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: AppColors.sand,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+          side: const BorderSide(color: AppColors.gold, width: 5),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(island.emoji, style: const TextStyle(fontSize: 64)),
+              Text(
+                island.title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.wood,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                '🚧 Çok yakında açılıyor! 🚧',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.oceanDeep,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                island.description,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 18),
+              WoodenButton(
+                label: 'Sabırsızlanıyorum!',
+                icon: Icons.favorite_rounded,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _openParent() async {
     if (await showParentalGate(context) && mounted) {
       context.push(AppRoutes.parent);
@@ -111,9 +172,10 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
   Widget build(BuildContext context) {
     final p = ref.watch(progressProvider);
     final islands = CurriculumRepository.islands;
+    final soon = CurriculumRepository.comingSoon;
+    final total = islands.length + soon.length;
     final current = _currentIndex(p);
-    final height =
-        _bottomPad + (islands.length - 1) * _spacing + _topPad + _tileSize;
+    final height = _bottomPad + (total - 1) * _spacing + _topPad + _tileSize;
 
     return Scaffold(
       body: OceanBackground(
@@ -139,8 +201,7 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
                         Positioned.fill(
                           child: OceanLife(
                             islandCenters: [
-                              for (var i = 0; i < islands.length; i++)
-                                center(i),
+                              for (var i = 0; i < total; i++) center(i),
                             ],
                           ),
                         ),
@@ -148,13 +209,14 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
                           child: CustomPaint(
                             painter: BridgesPainter(
                               centers: [
-                                for (var i = 0; i < islands.length; i++)
-                                  center(i),
+                                for (var i = 0; i < total; i++) center(i),
                               ],
                               open: [
                                 for (final island in islands)
                                   p.unlockAll ||
                                       p.completedIslands.contains(island.id),
+                                // Yakında adalarına giden köprüler yapımda.
+                                for (var k = 0; k < soon.length; k++) false,
                               ],
                             ),
                           ),
@@ -172,6 +234,17 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
                               isCurrent: island.index == current,
                               stars: IslandRules.islandStars(p, island),
                               onTap: () => _openIsland(island, p),
+                            ),
+                          ),
+                        for (var k = 0; k < soon.length; k++)
+                          Positioned(
+                            left: center(islands.length + k).dx - _tileSize / 2,
+                            top: center(islands.length + k).dy - _tileSize / 2,
+                            width: _tileSize,
+                            height: _tileSize + 40,
+                            child: ComingSoonTile(
+                              island: soon[k],
+                              onTap: () => _openComingSoon(soon[k]),
                             ),
                           ),
                         // Kaşif, şu anki adanın yanında bekler.

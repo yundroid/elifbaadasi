@@ -13,6 +13,7 @@ import '../../data/voice_lines.dart';
 import '../../models/lesson_unit_model.dart';
 import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
+import '../../shared/widgets/game_fx.dart';
 import '../../shared/widgets/mascot_guide_widget.dart';
 import 'mini_games_hub_screen.dart';
 import 'widgets/game_widgets.dart';
@@ -23,6 +24,7 @@ enum QuizKind {
   hearSyllable,
   sedde,
   cezm,
+  tenvin,
   med,
   hearWord,
 }
@@ -72,6 +74,11 @@ List<QuizQuestion> buildQuiz(
     ..._concept('otre'),
   ].where((s) => stripMarks(s.arabic).runes.length == 1).toList();
   final sedde = _concept('sedde');
+  final tenvin = [
+    ..._concept('tenvin_ustun'),
+    ..._concept('tenvin_esre'),
+    ..._concept('tenvin_otre'),
+  ];
   final cezm = _concept('cezm');
   final med = [
     ..._concept('med_elif'),
@@ -87,6 +94,7 @@ List<QuizQuestion> buildQuiz(
     QuizKind.hearSyllable,
     QuizKind.sedde,
     QuizKind.cezm,
+    QuizKind.tenvin,
     QuizKind.med,
     QuizKind.hearWord,
   ];
@@ -142,6 +150,18 @@ List<QuizQuestion> buildQuiz(
           const [],
           plainSyllables.where((s) => !s.arabic.contains('ْ')).toList(),
         );
+      case QuizKind.tenvin:
+        answer = pick(tenvin);
+        options = pickOptions(
+          answer,
+          // En zor çeldirici: aynı harfin tek harekelisi (بَ ↔ بً).
+          GamePools.similar(answer, short),
+          plainSyllables
+              .where(
+                (s) => !s.arabic.runes.any((r) => r >= 0x064B && r <= 0x064D),
+              )
+              .toList(),
+        );
       case QuizKind.med:
         answer = pick(med);
         options = pickOptions(answer, const [], short);
@@ -155,6 +175,7 @@ List<QuizQuestion> buildQuiz(
       QuizKind.hearSyllable => VoiceLines.quizHearSyllable,
       QuizKind.sedde => VoiceLines.quizSedde,
       QuizKind.cezm => VoiceLines.quizCezm,
+      QuizKind.tenvin => VoiceLines.quizTenvin,
       QuizKind.med => VoiceLines.quizMed,
       QuizKind.hearWord => VoiceLines.quizHearWord,
     };
@@ -194,6 +215,7 @@ class _GrandQuizGameState extends ConsumerState<GrandQuizGame>
   static const _maxLives = 3;
 
   late final AudioService _audio;
+  final _fx = GameFx();
   late final AgeMode _mode;
   final _rnd = math.Random();
   late List<QuizQuestion> _questions;
@@ -261,6 +283,7 @@ class _GrandQuizGameState extends ConsumerState<GrandQuizGame>
   void dispose() {
     _askGen++;
     _timer.dispose();
+    _fx.dispose();
     _audio.stopVoice();
     super.dispose();
   }
@@ -332,6 +355,7 @@ class _GrandQuizGameState extends ConsumerState<GrandQuizGame>
     });
     notifier.recordAnswer(correct: ok, unitId: ok ? null : _q.answer.id);
     _audio.playSfx(ok ? Sfx.correct : Sfx.wrong);
+    if (ok) _fx.celebrate(streak: _streak);
     if (ok && _streak >= 3) _audio.playSfx(Sfx.star);
     if (!ok) {
       // Doğru cevabı duyur.
@@ -391,6 +415,7 @@ class _GrandQuizGameState extends ConsumerState<GrandQuizGame>
   @override
   Widget build(BuildContext context) {
     return AdventureScaffold(
+      fx: _fx,
       title: 'Büyük Yarışma',
       trailing: HeartsRow(lives: _lives, max: _maxLives),
       bottom: Align(

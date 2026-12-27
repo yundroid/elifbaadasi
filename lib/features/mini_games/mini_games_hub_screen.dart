@@ -76,6 +76,18 @@ const _gameInfo = {
     '🧩',
     'Kelimenin kayıp parçasını bul!',
   ),
+  GamePools.race: _GameInfo(
+    GamePools.race,
+    'Harf Rallisi',
+    '🏎️',
+    'Arabanı sür, duyduğun harfe ulaş!',
+  ),
+  GamePools.match: _GameInfo(
+    GamePools.match,
+    'Üçle Patlat',
+    '🍬',
+    'Aynı harften üçünü yan yana getir, patlat!',
+  ),
   GamePools.fish: _GameInfo(
     GamePools.fish,
     'Balık Avı',

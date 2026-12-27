@@ -10,6 +10,8 @@ import '../../features/mini_games/dot_hunter_game.dart';
 import '../../features/mini_games/fish_catch_game.dart';
 import '../../features/mini_games/grand_quiz_game.dart';
 import '../../features/mini_games/harakat_master_game.dart';
+import '../../features/mini_games/letter_match_game.dart';
+import '../../features/mini_games/letter_race_game.dart';
 import '../../features/mini_games/missing_piece_game.dart';
 import '../../features/mini_games/memory_chest_game.dart';
 import '../../features/mini_games/mini_games_hub_screen.dart';
@@ -97,6 +99,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'missing',
                 builder: (_, s) =>
                     MissingPieceGame(islandId: s.pathParameters['islandId']!),
+              ),
+              GoRoute(
+                path: 'race',
+                builder: (_, s) =>
+                    LetterRaceGame(islandId: s.pathParameters['islandId']!),
+              ),
+              GoRoute(
+                path: 'match',
+                builder: (_, s) =>
+                    LetterMatchGame(islandId: s.pathParameters['islandId']!),
               ),
               GoRoute(
                 path: 'fish',

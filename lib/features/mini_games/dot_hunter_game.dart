@@ -10,6 +10,7 @@ import '../../data/voice_lines.dart';
 import '../../models/lesson_unit_model.dart';
 import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
+import '../../shared/widgets/game_fx.dart';
 import '../../shared/widgets/mascot_guide_widget.dart';
 import '../letter_lesson/widgets/dot_placement_board.dart';
 import 'mini_games_hub_screen.dart';
@@ -27,6 +28,8 @@ class DotHunterGame extends ConsumerStatefulWidget {
 
 class _DotHunterGameState extends ConsumerState<DotHunterGame> {
   late final AudioService _audio;
+  final _fx = GameFx();
+  int _fxStreak = 0;
   late final AgeMode _mode;
   late final List<LetterModel> _rounds;
   int _round = 0;
@@ -45,6 +48,7 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
 
   @override
   void dispose() {
+    _fx.dispose();
     _audio.stopVoice();
     super.dispose();
   }
@@ -103,6 +107,7 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
     if (!ok) {
       _audio.playSfx(Sfx.wrong);
       notifier.recordAnswer(correct: false, unitId: _target.id);
+      _fxStreak = 0;
       setState(() {
         _mistakes++;
         _mood = MascotMood.oops;
@@ -112,6 +117,7 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
     _busy = true;
     _audio.playSfx(Sfx.correct);
     notifier.recordAnswer(correct: true);
+    _fx.celebrate(streak: ++_fxStreak);
     setState(() => _mood = MascotMood.happy);
     await Future<void>.delayed(const Duration(milliseconds: 1300));
     if (!mounted) return;
@@ -145,6 +151,7 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
     final target = _target;
     final line = VoiceLines.dotHunter(target);
     return AdventureScaffold(
+      fx: _fx,
       title: 'Nokta Avı',
       trailing: LevelBadge(
         level: _level + 1,

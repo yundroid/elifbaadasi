@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../ambient_clock.dart';
+import 'game_fx.dart';
 
 /// Tüm macera ekranlarının ortak iskeleti: okyanus arka planı, ahşap geri
 /// butonu, başlık ve isteğe bağlı alt bölüm (genelde Bilge Baykuş).
@@ -17,6 +18,7 @@ class AdventureScaffold extends StatelessWidget {
     this.trailing,
     this.onBack,
     this.background = OceanBackgroundStyle.ocean,
+    this.fx,
   });
 
   final String title;
@@ -26,63 +28,67 @@ class AdventureScaffold extends StatelessWidget {
   final VoidCallback? onBack;
   final OceanBackgroundStyle background;
 
+  /// Verilirse oyun efektleri (parçacık, övgü) bütün ekranın üstünde çizilir.
+  final GameFx? fx;
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: OceanBackground(
-        style: background,
-        child: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-                child: Row(
-                  children: [
-                    RoundWoodIcon(
-                      icon: Icons.arrow_back_rounded,
-                      semanticLabel: 'Geri',
-                      onTap:
-                          onBack ??
-                          () => context.canPop()
-                              ? context.pop()
-                              : context.go('/'),
+    final fx = this.fx;
+    final content = OceanBackground(
+      style: background,
+      child: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+              child: Row(
+                children: [
+                  RoundWoodIcon(
+                    icon: Icons.arrow_back_rounded,
+                    semanticLabel: 'Geri',
+                    onTap:
+                        onBack ??
+                        () =>
+                            context.canPop() ? context.pop() : context.go('/'),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).appBarTheme.titleTextStyle
+                          ?.copyWith(
+                            color: background == OceanBackgroundStyle.sand
+                                ? AppColors.wood
+                                : AppColors.white,
+                            shadows: background == OceanBackgroundStyle.sand
+                                ? const []
+                                : const [
+                                    Shadow(
+                                      color: Color(0x66000000),
+                                      offset: Offset(0, 2),
+                                    ),
+                                  ],
+                          ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).appBarTheme.titleTextStyle
-                            ?.copyWith(
-                              color: background == OceanBackgroundStyle.sand
-                                  ? AppColors.wood
-                                  : AppColors.white,
-                              shadows: background == OceanBackgroundStyle.sand
-                                  ? const []
-                                  : const [
-                                      Shadow(
-                                        color: Color(0x66000000),
-                                        offset: Offset(0, 2),
-                                      ),
-                                    ],
-                            ),
-                      ),
-                    ),
-                    ?trailing,
-                  ],
-                ),
+                  ),
+                  ?trailing,
+                ],
               ),
-              Expanded(child: body),
-              if (bottom != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                  child: bottom!,
-                ),
-            ],
-          ),
+            ),
+            Expanded(child: body),
+            if (bottom != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                child: bottom!,
+              ),
+          ],
         ),
       ),
+    );
+    return Scaffold(
+      body: fx == null ? content : GameFxLayer(fx: fx, child: content),
     );
   }
 }

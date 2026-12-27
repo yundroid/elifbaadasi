@@ -35,6 +35,7 @@ class IslandSheet extends ConsumerWidget {
     final gamesDone = games
         .where((g) => p.gameStarsFor(island.id, g) > 0)
         .length;
+    final required = IslandRules.requiredGames(island);
     final isLetters = island.section == IslandSection.letters;
     final lessonDone = island.unitIds.every((u) => p.starsFor(u) > 0);
 
@@ -127,7 +128,9 @@ class IslandSheet extends ConsumerWidget {
             const SizedBox(height: 20),
             WoodenButton(
               label: gamesOpen
-                  ? 'Ada Sonu Oyunları ($gamesDone/${games.length})'
+                  ? (gamesDone >= required
+                        ? 'Ada Oyunları ✓ ($gamesDone/${games.length})'
+                        : 'Ada Oyunları ($gamesDone/$required)')
                   : isLetters
                   ? 'Önce 5 harfi öğren'
                   : 'Önce dersi bitir',

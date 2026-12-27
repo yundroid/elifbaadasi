@@ -142,15 +142,19 @@ abstract final class GamePools {
   static const missing = 'missing';
   static const quiz = 'quiz';
   static const fish = 'fish';
+  static const match = 'match';
+  static const race = 'race';
 
   /// Adada oynanan oyunlar (sırasıyla).
   static List<String> gamesFor(IslandModel island) => switch (island.section) {
-    IslandSection.letters => const [balloons, dots, fish, memory],
-    IslandSection.harakat => const [balloons, marks, fish, memory],
-    IslandSection.words => const [balloons, missing, fish, memory],
+    IslandSection.letters => const [balloons, race, match, dots, fish, memory],
+    IslandSection.harakat => const [balloons, marks, race, match, fish, memory],
+    IslandSection.words => const [balloons, missing, race, match, fish, memory],
     IslandSection.surahs => const [],
     IslandSection.funfair => const [
       quiz,
+      race,
+      match,
       balloons,
       fish,
       marks,
@@ -237,6 +241,9 @@ abstract final class GamePools {
   static const _esre = MarkOption('ِ', 'Esre');
   static const _otre = MarkOption('ُ', 'Ötre');
   static const _cezm = MarkOption('ْ', 'Cezm');
+  static const _ustunTenvin = MarkOption('ً', 'İki Üstün');
+  static const _esreTenvin = MarkOption('ٍ', 'İki Esre');
+  static const _otreTenvin = MarkOption('ٌ', 'İki Ötre');
   static const _elif = MarkOption('ا', 'Elif');
   static const _ye = MarkOption('ي', 'Ye');
   static const _vav = MarkOption('و', 'Vav');
@@ -291,8 +298,20 @@ abstract final class GamePools {
         correct: 0,
       );
     }
-    // Tek hareke (tenvinli ya da birden çok harfli olanları atla).
+    // Tek harfli hece (birden çok harfli olanları atla).
     if (stripMarks(text).runes.length != 1) return null;
+    final tenvin = [_ustunTenvin, _esreTenvin, _otreTenvin];
+    final ti = tenvin.indexWhere((o) => o.mark == trailing);
+    if (ti >= 0) {
+      // Zorluk: tek hareke ile tenvin karıştırılır.
+      final single = [_ustun, _esre, _otre][ti];
+      return MarkRound(
+        base: base,
+        answer: s,
+        options: [tenvin[ti], single, tenvin[(ti + 1) % 3]],
+        correct: 0,
+      );
+    }
     final opts = [_ustun, _esre, _otre];
     final i = opts.indexWhere((o) => o.mark == trailing);
     if (i < 0) return null;
@@ -351,6 +370,7 @@ abstract final class GamePools {
   /// Haritada adanın üstünde gösterilen, o adada öğretilen yazılar.
   static List<String> badges(IslandModel island) => switch (island.id) {
     'island_7' => const ['بَ', 'بِ', 'بُ'],
+    'island_13' => const ['بً', 'بٍ', 'بٌ'],
     'island_8' => const ['اَبْ', 'رَبَّ'],
     'island_9' => const ['بَا', 'بِي', 'بُو'],
     'island_10' => const ['قُلْ', 'هُوَ'],

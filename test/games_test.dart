@@ -1,3 +1,5 @@
+import 'package:elif_ba_adasi/features/mini_games/letter_match_game.dart';
+
 import 'dart:math' as math;
 
 import 'package:elif_ba_adasi/core/providers/app_providers.dart';
@@ -26,14 +28,14 @@ void main() {
     }
   });
 
-  test('Eğlence Adası deniz fenerinden sonra ve 5 oyunlu', () {
+  test('Eğlence Adası deniz fenerinden sonra ve 8 oyunlu', () {
     final last = CurriculumRepository.islands.last;
     expect(last.section, IslandSection.funfair);
     expect(
       CurriculumRepository.islands[last.index - 1].section,
       IslandSection.surahs,
     );
-    expect(GamePools.gamesFor(last), hasLength(6));
+    expect(GamePools.gamesFor(last), hasLength(8));
   });
 
   test('hareke ustası turları: doğru seçenek cevabı oluşturur', () {
@@ -104,11 +106,20 @@ void main() {
 
   test('hareke adası oyunlar bitmeden tamamlanmaz', () {
     final island = CurriculumRepository.island('island_7');
-    var p = UserProgress(unitStars: const {'harakat_7': 3});
-    expect(IslandRules.isComplete(p, island), isFalse);
+    var p = const UserProgress();
     expect(IslandRules.isGameUnlocked(p, island, 1), isFalse);
+    p = UserProgress(unitStars: const {'harakat_7': 3});
+    expect(IslandRules.isComplete(p, island), isFalse);
+    // Ders bitince bütün oyunlar açılır.
+    expect(IslandRules.isGameUnlocked(p, island, 3), isTrue);
+    final games = GamePools.gamesFor(island);
     p = p.copyWith(
-      gameStars: {for (final g in GamePools.gamesFor(island)) 'island_7:$g': 2},
+      gameStars: {for (final g in games.take(2)) 'island_7:$g': 2},
+    );
+    expect(IslandRules.isComplete(p, island), isFalse);
+    // Herhangi üç oyun köprüyü açar.
+    p = p.copyWith(
+      gameStars: {for (final g in games.skip(1).take(3)) 'island_7:$g': 2},
     );
     expect(IslandRules.isComplete(p, island), isTrue);
   });
@@ -136,5 +147,45 @@ void main() {
     expect(starsForRun(0, 20), 3);
     expect(starsForRun(5, 20), 2);
     expect(starsForRun(10, 20), 1);
+  });
+
+  test('Üçle Patlat tahtası: başta eşleşme yok, hamle var, düşme doğru', () {
+    for (var seed = 0; seed < 20; seed++) {
+      final b = MatchBoard(7, 6, 5, math.Random(seed));
+      expect(b.findMatches(), isEmpty);
+      expect(b.findMoves(), isNotEmpty);
+      final move = b.findMoves().first;
+      b.swap(move.$1, move.$2);
+      final m = b.findMatches();
+      expect(m.length, greaterThanOrEqualTo(3));
+      b.collapse(m);
+      for (final row in b.grid) {
+        expect(row.every((t) => t != null), isTrue);
+      }
+    }
+  });
+
+  test('tenvin adası: hareke ustası turları ve yarışma soruları', () {
+    final island = CurriculumRepository.island('island_13');
+    expect(island.section, IslandSection.harakat);
+    final rounds = GamePools.markRoundsFor(island);
+    expect(rounds, isNotEmpty);
+    for (final r in rounds) {
+      expect(r.compose(r.options[r.correct]), r.answer.arabic);
+    }
+    final quiz = buildQuiz(
+      math.Random(1),
+      count: 40,
+      optionCount: 4,
+      hard: true,
+    );
+    final tenvin = quiz.where((q) => q.kind == QuizKind.tenvin).toList();
+    expect(tenvin, isNotEmpty);
+    for (final q in tenvin) {
+      final withTenvin = q.options.where(
+        (o) => o.arabic.runes.any((r) => r >= 0x064B && r <= 0x064D),
+      );
+      expect(withTenvin, hasLength(1));
+    }
   });
 }

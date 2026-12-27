@@ -18,6 +18,7 @@ enum HolderStyle {
   squirrel,
   balloon,
   book,
+  butterfly,
 }
 
 /// Bir harfi (ya da heceyi) temalı bir taşıyıcının üstünde gösterir.
@@ -45,6 +46,7 @@ class LetterHolder extends StatelessWidget {
     HolderStyle.sunflower => const Offset(0.5, 0.36),
     HolderStyle.flower => const Offset(0.5, 0.42),
     HolderStyle.book => const Offset(0.5, 0.48),
+    HolderStyle.butterfly => const Offset(0.5, 0.5),
     _ => const Offset(0.5, 0.5),
   };
 
@@ -56,6 +58,7 @@ class LetterHolder extends StatelessWidget {
     HolderStyle.pinwheel ||
     HolderStyle.sunflower => Size(size, size * 1.4),
     HolderStyle.book => Size(size * 1.3, size * 0.95),
+    HolderStyle.butterfly => Size(size * 1.5, size * 1.05),
     _ => Size(size, size),
   };
 
@@ -63,7 +66,9 @@ class LetterHolder extends StatelessWidget {
   Widget build(BuildContext context) {
     final box = _box;
     final animated =
-        style == HolderStyle.pinwheel || style == HolderStyle.balloon;
+        style == HolderStyle.pinwheel ||
+        style == HolderStyle.balloon ||
+        style == HolderStyle.butterfly;
     Widget paint(double t) =>
         CustomPaint(size: box, painter: _HolderPainter(style, color, t));
     final label = ArabicText(
@@ -121,6 +126,48 @@ class _HolderPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     switch (style) {
+      case HolderStyle.butterfly:
+        // Kanat çırpma: kanatlar yatayda hafifçe daralıp genişler.
+        final flap = 0.75 + 0.25 * math.cos(t * 7 + color.toARGB32() % 7);
+        final c = Offset(w / 2, h / 2);
+        final wing = Paint()..color = color;
+        final wingLight = Paint()
+          ..color = Color.lerp(color, Colors.white, 0.45)!;
+        for (final side in [-1.0, 1.0]) {
+          canvas.save();
+          canvas.translate(c.dx, c.dy);
+          canvas.scale(side * flap, 1);
+          canvas.drawOval(
+            Rect.fromLTWH(w * 0.08, -h * 0.5, w * 0.42, h * 0.62),
+            wing,
+          );
+          canvas.drawOval(
+            Rect.fromLTWH(w * 0.1, h * 0.02, w * 0.3, h * 0.44),
+            wingLight,
+          );
+          canvas.restore();
+        }
+        // Gövde, antenler ve yazı için yuvarlak alan
+        final body = Paint()..color = const Color(0xFF3F2A1D);
+        canvas.drawLine(
+          c.translate(-3, -h * 0.34),
+          c.translate(-9, -h * 0.5),
+          body..strokeWidth = 1.6,
+        );
+        canvas.drawLine(
+          c.translate(3, -h * 0.34),
+          c.translate(9, -h * 0.5),
+          body,
+        );
+        canvas.drawCircle(c, h * 0.36, Paint()..color = Colors.white);
+        canvas.drawCircle(
+          c,
+          h * 0.36,
+          Paint()
+            ..color = const Color(0xFF3F2A1D)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
       case HolderStyle.flower:
         _petals(canvas, Offset(w / 2, h * 0.42), w * 0.48, color, 6);
         canvas.drawCircle(

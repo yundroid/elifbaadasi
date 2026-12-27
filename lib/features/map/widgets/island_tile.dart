@@ -142,6 +142,178 @@ class IslandTile extends StatelessWidget {
   }
 }
 
+/// Henüz yapılmamış, sisler içindeki "yakında" adası.
+class ComingSoonTile extends StatelessWidget {
+  const ComingSoonTile({super.key, required this.island, required this.onTap});
+
+  final ComingSoonIsland island;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final model = IslandModel(
+      id: island.id,
+      index: 20,
+      title: island.title,
+      emoji: island.emoji,
+      section: IslandSection.funfair,
+      color: island.color,
+    );
+    return Semantics(
+      button: true,
+      label: '${island.title}, yakında',
+      child: GestureDetector(
+        onTap: onTap,
+        child: Column(
+          children: [
+            const SizedBox(height: 28),
+            Expanded(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Positioned.fill(
+                    child: ColorFiltered(
+                      colorFilter: const ColorFilter.matrix([
+                        0.6, 0.3, 0.1, 0, 30, //
+                        0.2, 0.7, 0.1, 0, 30, //
+                        0.2, 0.3, 0.5, 0, 40, //
+                        0, 0, 0, 0.9, 0,
+                      ]),
+                      child: CustomPaint(painter: IslandPainter(island: model)),
+                    ),
+                  ),
+                  // İnşaat iskelesi
+                  const Positioned.fill(
+                    child: CustomPaint(painter: _ScaffoldPainter()),
+                  ),
+                  const Positioned.fill(
+                    child: CustomPaint(painter: FogPainter()),
+                  ),
+                  Align(
+                    alignment: const Alignment(0, 0.08),
+                    child: Opacity(
+                      opacity: 0.85,
+                      child: Text(
+                        island.emoji,
+                        style: const TextStyle(fontSize: 46),
+                      ),
+                    ),
+                  ),
+                  // Hafifçe zıplayan "yakında" tabelası
+                  Align(
+                    alignment: const Alignment(0, -0.62),
+                    child: AmbientBuilder(
+                      builder: (_, t) => Transform.translate(
+                        offset: Offset(0, math.sin(t * 2.2) * 4),
+                        child: Transform.rotate(angle: -0.06, child: child),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            _Sign(text: island.title, dimmed: true),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static const child = DecoratedBox(
+    decoration: BoxDecoration(
+      color: Color(0xFFFACC15),
+      borderRadius: BorderRadius.all(Radius.circular(10)),
+      border: Border.fromBorderSide(
+        BorderSide(color: Color(0xFF1F2937), width: 2.5),
+      ),
+    ),
+    child: Padding(
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      child: Text(
+        '🚧 YAKINDA',
+        style: TextStyle(
+          fontWeight: FontWeight.w900,
+          fontSize: 14,
+          color: Color(0xFF1F2937),
+        ),
+      ),
+    ),
+  );
+}
+
+class _ScaffoldPainter extends CustomPainter {
+  const _ScaffoldPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final wood = Paint()
+      ..color = const Color(0xFFB45309)
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    final left = w * 0.28;
+    final right = w * 0.72;
+    final top = h * 0.3;
+    final bottom = h * 0.62;
+    canvas.drawLine(Offset(left, top), Offset(left, bottom), wood);
+    canvas.drawLine(Offset(right, top), Offset(right, bottom), wood);
+    for (var k = 0; k < 3; k++) {
+      final y = top + (bottom - top) * k / 2;
+      canvas.drawLine(Offset(left, y), Offset(right, y), wood);
+    }
+    canvas.drawLine(
+      Offset(left, top),
+      Offset(right, bottom),
+      wood..strokeWidth = 2,
+    );
+    // Vinç
+    final crane = Paint()
+      ..color = const Color(0xFFF59E0B)
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(
+      Offset(w * 0.82, bottom),
+      Offset(w * 0.82, h * 0.12),
+      crane,
+    );
+    canvas.drawLine(
+      Offset(w * 0.55, h * 0.14),
+      Offset(w * 0.9, h * 0.14),
+      crane,
+    );
+    canvas.drawLine(
+      Offset(w * 0.6, h * 0.14),
+      Offset(w * 0.6, h * 0.24),
+      Paint()
+        ..color = const Color(0xFF475569)
+        ..strokeWidth = 1.5,
+    );
+    // Trafik konileri
+    for (final x in [0.22, 0.78]) {
+      final base = Offset(w * x, h * 0.72);
+      canvas.drawPath(
+        Path()
+          ..moveTo(base.dx - 7, base.dy)
+          ..lineTo(base.dx, base.dy - 16)
+          ..lineTo(base.dx + 7, base.dy)
+          ..close(),
+        Paint()..color = const Color(0xFFF97316),
+      );
+      canvas.drawLine(
+        base.translate(-4, -7),
+        base.translate(4, -7),
+        Paint()
+          ..color = Colors.white
+          ..strokeWidth = 2.5,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ScaffoldPainter old) => false;
+}
+
 /// Adanın harf taşıyıcısı ve taşıyıcıların yerleri.
 class IslandTheme {
   const IslandTheme(
@@ -184,6 +356,11 @@ class IslandTheme {
     'island_7' => const IslandTheme(
       HolderStyle.sunflower,
       holderSize: 40,
+      layout: IslandLayout.tall,
+    ),
+    'island_13' => const IslandTheme(
+      HolderStyle.butterfly,
+      holderSize: 34,
       layout: IslandLayout.tall,
     ),
     'island_8' => const IslandTheme(HolderStyle.squirrel, holderSize: 40),
@@ -372,6 +549,26 @@ class IslandPainter extends CustomPainter {
       case 'island_7': // Üstün · Esre · Ötre: ayçiçeği tarlası
         _flowers(canvas, c, w, h, 12);
         _butterflies(canvas, c, w, h);
+      case 'island_13': // Tenvin: mantarlı kelebek vadisi
+        _mushroom(
+          canvas,
+          c.translate(-w * 0.32, -h * 0.04),
+          h * 0.2,
+          const Color(0xFFEF4444),
+        );
+        _mushroom(
+          canvas,
+          c.translate(w * 0.33, -h * 0.03),
+          h * 0.16,
+          const Color(0xFFF97316),
+        );
+        _mushroom(
+          canvas,
+          c.translate(w * 0.05, -h * 0.17),
+          h * 0.13,
+          const Color(0xFFA855F7),
+        );
+        _flowers(canvas, c, w, h, 9);
       case 'island_8': // Cezm ve Şedde: meşe ağaçları, sincaplar
         _roundTree(
           canvas,
@@ -1369,6 +1566,38 @@ class IslandPainter extends CustomPainter {
           ..color = cols[k]
           ..style = PaintingStyle.stroke
           ..strokeWidth = 4,
+      );
+    }
+  }
+
+  void _mushroom(Canvas canvas, Offset base, double size, Color cap) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(
+          center: base.translate(0, -size * 0.25),
+          width: size * 0.32,
+          height: size * 0.5,
+        ),
+        Radius.circular(size * 0.1),
+      ),
+      Paint()..color = const Color(0xFFFEF3C7),
+    );
+    final capRect = Rect.fromCenter(
+      center: base.translate(0, -size * 0.5),
+      width: size,
+      height: size * 0.7,
+    );
+    canvas.drawArc(capRect, math.pi, math.pi, true, Paint()..color = cap);
+    final dot = Paint()..color = Colors.white;
+    for (final o in const [
+      Offset(-0.22, -0.68),
+      Offset(0.15, -0.72),
+      Offset(0.02, -0.6),
+    ]) {
+      canvas.drawCircle(
+        base.translate(o.dx * size, o.dy * size),
+        size * 0.07,
+        dot,
       );
     }
   }

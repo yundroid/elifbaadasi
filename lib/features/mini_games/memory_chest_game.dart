@@ -12,6 +12,7 @@ import '../../data/voice_lines.dart';
 import '../../models/island_model.dart';
 import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
+import '../../shared/widgets/game_fx.dart';
 import '../../shared/widgets/arabic_text.dart';
 import '../../shared/widgets/mascot_guide_widget.dart';
 import 'mini_games_hub_screen.dart';
@@ -62,6 +63,8 @@ class MemoryChestGame extends ConsumerStatefulWidget {
 
 class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
   late final AudioService _audio;
+  final _fx = GameFx();
+  int _fxStreak = 0;
   late final AgeMode _mode;
   late List<MemoryCard> _cards;
   final List<MemoryCard> _open = [];
@@ -113,6 +116,7 @@ class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
 
   @override
   void dispose() {
+    _fx.dispose();
     _audio.stopVoice();
     super.dispose();
   }
@@ -135,12 +139,14 @@ class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
       await Future<void>.delayed(const Duration(milliseconds: 450));
       _audio.playSfx(Sfx.correct);
       notifier.recordAnswer(correct: true);
+      _fx.celebrate(streak: ++_fxStreak);
       setState(() {
         a.matched = b.matched = true;
         _mood = MascotMood.happy;
       });
     } else {
       notifier.recordAnswer(correct: false, unitId: a.item.id);
+      _fxStreak = 0;
       await Future<void>.delayed(const Duration(milliseconds: 1000));
       _audio.playSfx(Sfx.wrong);
       setState(() {
@@ -192,6 +198,7 @@ class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
     };
     final matched = _cards.where((c) => c.matched).length ~/ 2;
     return AdventureScaffold(
+      fx: _fx,
       title: 'Hazine Sandığı',
       trailing: LevelBadge(level: _level + 1, progress: matched, goal: _pairs),
       bottom: Align(

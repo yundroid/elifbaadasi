@@ -35,6 +35,11 @@ abstract final class VoiceLines {
     'Bir adaya dokun ve keşfe başla!',
   );
 
+  static VoiceLine comingSoon(ComingSoonIsland island) => VoiceLine(
+    'soon_${island.id}',
+    '${island.title} yapım aşamasında, çok yakında açılacak! ${island.description}',
+  );
+
   static VoiceLine mapLocked(IslandModel island) => VoiceLine(
     'map_locked_${island.id}',
     '${island.title} henüz sisli. Önceki adayı tamamla, köprü açılsın!',
@@ -60,7 +65,7 @@ abstract final class VoiceLines {
 
   static const gamesIntro = VoiceLine(
     'games_intro',
-    'Köprüyü açmak için oyunları sırayla oyna!',
+    'Köprüyü açmak için istediğin üç oyunu bitir!',
   );
   static const gamesDone = VoiceLine(
     'games_done',
@@ -69,6 +74,14 @@ abstract final class VoiceLines {
   static const balloonsIntro = VoiceLine(
     'balloons_intro',
     'Duyduğun harfin balonunu patlat!',
+  );
+  static const matchIntro = VoiceLine(
+    'match_intro',
+    'Aynı harften üç tanesini yan yana getir ve patlat! Yukarıdaki harfi topla.',
+  );
+  static const raceIntro = VoiceLine(
+    'race_intro',
+    'Arabana bin! Duyduğun harfe doğru sür, yanlış levhalardan kaç.',
   );
   static const fishIntro = VoiceLine(
     'fish_intro',
@@ -121,6 +134,10 @@ abstract final class VoiceLines {
     'Dinle! Hangi kelime?',
   );
   static const quizSedde = VoiceLine('quiz_sedde', 'Hangisinde şedde var?');
+  static const quizTenvin = VoiceLine(
+    'quiz_tenvin',
+    'Hangisinde tenvin var? İki hareke ara!',
+  );
   static const quizCezm = VoiceLine('quiz_cezm', 'Hangisinde cezm var?');
   static const quizMed = VoiceLine('quiz_med', 'Hangisi uzatılarak okunur?');
   static VoiceLine quizNameLetter(LetterModel l) =>
@@ -165,12 +182,15 @@ abstract final class VoiceLines {
     mapIntro,
     // İlk ada hiç kilitli olmaz.
     for (final i in CurriculumRepository.islands.skip(1)) mapLocked(i),
+    for (final i in CurriculumRepository.comingSoon) comingSoon(i),
     for (final l in CurriculumRepository.letters)
       for (var s = 0; s < 4; s++) lessonStep(l, s),
     gamesIntro,
     gamesDone,
     balloonsIntro,
     fishIntro,
+    matchIntro,
+    raceIntro,
     for (final l in CurriculumRepository.letters)
       if (l.dotlessBody != null) dotHunter(l),
     for (final m in AgeMode.values) memoryIntro(m),
@@ -182,6 +202,7 @@ abstract final class VoiceLines {
     quizHearSyllable,
     quizHearWord,
     quizSedde,
+    quizTenvin,
     quizCezm,
     quizMed,
     for (final l in CurriculumRepository.letters) quizNameLetter(l),
