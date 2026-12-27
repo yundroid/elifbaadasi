@@ -1,0 +1,119 @@
+import 'dart:math' as math;
+
+import 'package:elif_ba_adasi/core/providers/app_providers.dart';
+import 'package:elif_ba_adasi/data/curriculum_data.dart';
+import 'package:elif_ba_adasi/data/game_pools.dart';
+import 'package:elif_ba_adasi/features/mini_games/grand_quiz_game.dart';
+import 'package:elif_ba_adasi/models/island_model.dart';
+import 'package:elif_ba_adasi/models/user_progress_model.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('her adanın oyunları ve öğeleri var (Deniz Feneri hariç)', () {
+    for (final island in CurriculumRepository.islands) {
+      final games = GamePools.gamesFor(island);
+      if (island.section == IslandSection.surahs) {
+        expect(games, isEmpty);
+        continue;
+      }
+      expect(games, isNotEmpty, reason: island.id);
+      expect(
+        GamePools.items(island).length,
+        greaterThanOrEqualTo(3),
+        reason: island.id,
+      );
+    }
+  });
+
+  test('Eğlence Adası deniz fenerinden sonra ve 5 oyunlu', () {
+    final last = CurriculumRepository.islands.last;
+    expect(last.section, IslandSection.funfair);
+    expect(
+      CurriculumRepository.islands[last.index - 1].section,
+      IslandSection.surahs,
+    );
+    expect(GamePools.gamesFor(last), hasLength(5));
+  });
+
+  test('hareke ustası turları: doğru seçenek cevabı oluşturur', () {
+    for (final h in CurriculumRepository.harakatLessons) {
+      final rounds = GamePools.markRounds(h);
+      expect(rounds.length, greaterThanOrEqualTo(3), reason: h.id);
+      for (final r in rounds) {
+        expect(
+          stripMarks(r.compose(r.options[r.correct])),
+          stripMarks(r.answer.arabic),
+        );
+        // Harekeler de aynı (sıra farkı gözetmeden).
+        final want = r.answer.arabic.runes.toList()..sort();
+        final got = r.compose(r.options[r.correct]).runes.toList()..sort();
+        expect(got, want, reason: r.answer.id);
+        expect(r.options.map((o) => o.mark).toSet().length, r.options.length);
+      }
+    }
+  });
+
+  test('eksik parça: cevap seçeneklerde ve seçenekler benzersiz', () {
+    final rounds = GamePools.missingRounds(
+      math.Random(3),
+      count: 20,
+      optionCount: 4,
+    );
+    expect(rounds, hasLength(20));
+    for (final r in rounds) {
+      expect(r.options, contains(r.answer));
+      expect(r.options.toSet().length, r.options.length);
+      expect(r.options.length, 4);
+    }
+  });
+
+  test('büyük yarışma: her soru türü üretilir, doğru cevap tek', () {
+    for (final hard in [false, true]) {
+      final qs = buildQuiz(
+        math.Random(7),
+        count: 40,
+        optionCount: hard ? 4 : 3,
+        hard: hard,
+      );
+      expect(qs, hasLength(40));
+      expect(
+        qs.map((q) => q.kind).toSet().length,
+        hard ? QuizKind.values.length : QuizKind.values.length - 1,
+      );
+      for (final q in qs) {
+        expect(q.options.length, hard ? 4 : 3, reason: q.kind.name);
+        expect(q.options.map((o) => o.arabic).toSet().length, q.options.length);
+        switch (q.kind) {
+          case QuizKind.sedde:
+            expect(
+              q.options.where((o) => o.arabic.contains('ّ')),
+              hasLength(1),
+            );
+          case QuizKind.cezm:
+            expect(
+              q.options.where((o) => o.arabic.contains('ْ')),
+              hasLength(1),
+            );
+          default:
+            break;
+        }
+      }
+    }
+  });
+
+  test('hareke adası oyunlar bitmeden tamamlanmaz', () {
+    final island = CurriculumRepository.island('island_7');
+    var p = UserProgress(unitStars: const {'harakat_7': 3});
+    expect(IslandRules.isComplete(p, island), isFalse);
+    expect(IslandRules.isGameUnlocked(p, island, 1), isFalse);
+    p = p.copyWith(
+      gameStars: {for (final g in GamePools.gamesFor(island)) 'island_7:$g': 2},
+    );
+    expect(IslandRules.isComplete(p, island), isTrue);
+  });
+
+  test('usta modda hafıza 12 kart', () {
+    expect(AgeMode.big.memoryCardCount, 12);
+    expect(AgeMode.little.memoryCardCount, 6);
+  });
+}

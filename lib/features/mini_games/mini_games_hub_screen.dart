@@ -6,6 +6,8 @@ import '../../core/providers/app_providers.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/curriculum_data.dart';
+import '../../data/game_pools.dart';
+import '../../models/island_model.dart';
 import '../../data/voice_lines.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
 import '../../shared/widgets/confetti_overlay.dart';
@@ -43,26 +45,44 @@ class _GameInfo {
   final String description;
 }
 
-const _games = [
-  _GameInfo(
-    CurriculumRepository.gameBalloons,
+const _gameInfo = {
+  GamePools.balloons: _GameInfo(
+    GamePools.balloons,
     'Ses Balonları',
     '🎈',
-    'Duyduğun harfin balonunu patlat!',
+    'Duyduğun sesin balonunu patlat!',
   ),
-  _GameInfo(
-    CurriculumRepository.gameDots,
+  GamePools.dots: _GameInfo(
+    GamePools.dots,
     'İkiz Harfler ve Nokta Avı',
     '🔍',
     'Harfin noktalarını doğru yere koy!',
   ),
-  _GameInfo(
-    CurriculumRepository.gameMemory,
+  GamePools.memory: _GameInfo(
+    GamePools.memory,
     'Hazine Sandığı',
     '🧰',
     'Kartları çevir, eşleri bul!',
   ),
-];
+  GamePools.marks: _GameInfo(
+    GamePools.marks,
+    'Hareke Ustası',
+    '🖌️',
+    'Doğru işareti harfin üstüne sürükle!',
+  ),
+  GamePools.missing: _GameInfo(
+    GamePools.missing,
+    'Eksik Parça',
+    '🧩',
+    'Kelimenin kayıp parçasını bul!',
+  ),
+  GamePools.quiz: _GameInfo(
+    GamePools.quiz,
+    'Büyük Yarışma',
+    '🏆',
+    'Harfler, harekeler, şedde, cezm, kelimeler: hepsi bir arada!',
+  ),
+};
 
 /// Ada sonu: köprüyü açmak için sırayla oynanan 3 mini oyun.
 class MiniGamesHubScreen extends ConsumerWidget {
@@ -74,30 +94,29 @@ class MiniGamesHubScreen extends ConsumerWidget {
     final p = ref.watch(progressProvider);
     final island = CurriculumRepository.island(islandId);
     final completed = p.completedIslands.contains(islandId);
+    final games = GamePools.gamesFor(island).map((g) => _gameInfo[g]!).toList();
+    final funfair = island.section == IslandSection.funfair;
+    final guide = completed
+        ? VoiceLines.gamesDone
+        : funfair
+        ? VoiceLines.funfairIntro
+        : VoiceLines.gamesIntro;
 
     return AdventureScaffold(
-      title: '${island.title} · Oyunlar',
+      title: funfair ? island.title : '${island.title} · Oyunlar',
       bottom: Align(
         alignment: Alignment.centerLeft,
-        child: MascotGuide(
-          message:
-              (completed ? VoiceLines.gamesDone : VoiceLines.gamesIntro).text,
-          audioKey:
-              (completed ? VoiceLines.gamesDone : VoiceLines.gamesIntro).key,
-        ),
+        child: MascotGuide(message: guide.text, audioKey: guide.key),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          for (var i = 0; i < _games.length; i++)
+          for (var i = 0; i < games.length; i++)
             Builder(
               builder: (context) {
-                final g = _games[i];
+                final g = games[i];
                 final stars = p.gameStarsFor(islandId, g.id);
-                final unlocked =
-                    p.unlockAll ||
-                    i == 0 ||
-                    p.gameStarsFor(islandId, _games[i - 1].id) > 0;
+                final unlocked = IslandRules.isGameUnlocked(p, island, i);
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: _GameCard(

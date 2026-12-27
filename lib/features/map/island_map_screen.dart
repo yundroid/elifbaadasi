@@ -19,6 +19,7 @@ import '../../shared/widgets/mascot_guide_widget.dart';
 import '../../shared/widgets/parental_gate.dart';
 import 'widgets/island_sheet.dart';
 import 'widgets/island_tile.dart';
+import 'widgets/ocean_life.dart';
 
 /// Ana harita: alttan yukarı kıvrılan, ahşap köprülerle bağlı ada zinciri.
 class IslandMapScreen extends ConsumerStatefulWidget {
@@ -29,10 +30,10 @@ class IslandMapScreen extends ConsumerStatefulWidget {
 }
 
 class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
-  static const double _spacing = 210;
-  static const double _bottomPad = 250;
-  static const double _topPad = 140;
-  static const double _tileSize = 150;
+  static const double _spacing = 235;
+  static const double _bottomPad = 260;
+  static const double _topPad = 150;
+  static const double _tileSize = 190;
 
   final _scroll = ScrollController();
   VoiceLine _guide = VoiceLines.mapIntro;
@@ -74,7 +75,7 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
   }
 
   /// Ada merkezinin yatay oranı (kıvrımlı yol).
-  static double _xFactor(int i) => 0.5 + 0.26 * math.sin(i * 1.25 + 0.4);
+  static double _xFactor(int i) => 0.5 + 0.24 * math.sin(i * 1.25 + 0.4);
 
   void _openIsland(IslandModel island, UserProgress p) {
     final audio = ref.read(audioServiceProvider);
@@ -89,14 +90,14 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
     audio.playSfx(Sfx.whoosh);
     setState(() => _mood = MascotMood.happy);
     switch (island.section) {
-      case IslandSection.letters:
+      case IslandSection.letters ||
+          IslandSection.harakat ||
+          IslandSection.words:
         showIslandSheet(context, island);
-      case IslandSection.harakat:
-        context.push(AppRoutes.harakat(island.id));
-      case IslandSection.words:
-        context.push(AppRoutes.words);
       case IslandSection.surahs:
         context.push(AppRoutes.surahs);
+      case IslandSection.funfair:
+        context.push(AppRoutes.games(island.id));
     }
   }
 
@@ -136,6 +137,14 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
                       clipBehavior: Clip.none,
                       children: [
                         Positioned.fill(
+                          child: OceanLife(
+                            islandCenters: [
+                              for (var i = 0; i < islands.length; i++)
+                                center(i),
+                            ],
+                          ),
+                        ),
+                        Positioned.fill(
                           child: CustomPaint(
                             painter: BridgesPainter(
                               centers: [
@@ -172,9 +181,9 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
                             left:
                                 center(current).dx +
                                 (_xFactor(current) > 0.5
-                                    ? -_tileSize / 2 - 30
-                                    : _tileSize / 2 - 30),
-                            top: center(current).dy - 10,
+                                    ? -_tileSize / 2 - 22
+                                    : _tileSize / 2 - 38),
+                            top: center(current).dy - 70,
                             child: IgnorePointer(
                               child: ExplorerAvatarView(
                                 avatar: p.avatar!,
@@ -319,8 +328,8 @@ class BridgesPainter extends CustomPainter {
     const halfWidth = 16.0;
 
     // Ada kenarlarından başlat.
-    final start = a + unit * 55;
-    final end = b - unit * 55;
+    final start = a + unit * 62;
+    final end = b - unit * 62;
     final span = (end - start).distance;
 
     if (!isOpen) {

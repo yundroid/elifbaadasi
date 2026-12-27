@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:elif_ba_adasi/core/providers/app_providers.dart';
 import 'package:elif_ba_adasi/core/services/audio_service.dart';
 import 'package:elif_ba_adasi/data/curriculum_data.dart';
+import 'package:elif_ba_adasi/data/game_pools.dart';
 import 'package:elif_ba_adasi/features/letter_lesson/widgets/dot_placement_board.dart';
 import 'package:elif_ba_adasi/features/letter_lesson/widgets/letter_tracing_canvas.dart';
 import 'package:elif_ba_adasi/features/mini_games/memory_chest_game.dart';
@@ -94,7 +95,7 @@ void main() {
         expect(deck, hasLength(count));
         final counts = <String, int>{};
         for (final c in deck) {
-          counts[c.letter.id] = (counts[c.letter.id] ?? 0) + 1;
+          counts[c.item.id] = (counts[c.item.id] ?? 0) + 1;
         }
         expect(counts.values.every((v) => v == 2), isTrue);
       }
@@ -202,7 +203,7 @@ void main() {
 abstract final class MemoryChestGameStateHelpers {
   static List<MemoryCard> deck(List<LetterModel> pool, int count) =>
       buildMemoryDeck(
-        pool,
+        pool.map(GameItem.letter).toList(),
         cardCount: count,
         nameCards: false,
         random: math.Random(1),

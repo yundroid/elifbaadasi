@@ -7,8 +7,9 @@ import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/curriculum_data.dart';
+import '../../data/game_pools.dart';
 import '../../data/voice_lines.dart';
-import '../../models/lesson_unit_model.dart';
+import '../../models/island_model.dart';
 import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
 import '../../shared/widgets/arabic_text.dart';
@@ -16,28 +17,34 @@ import '../../shared/widgets/mascot_guide_widget.dart';
 import 'mini_games_hub_screen.dart';
 
 class MemoryCard {
-  MemoryCard({required this.letter, required this.showName});
-  final LetterModel letter;
+  MemoryCard({required this.item, required this.showName});
+  final GameItem item;
 
-  /// Usta modda çiftin bir kartı harfin adını gösterir (ب ↔ "Be").
+  /// Usta modda çiftin bir kartı adını/okunuşunu gösterir (ب ↔ "Be").
   final bool showName;
   bool faceUp = false;
   bool matched = false;
 }
 
-/// Saf deste oluşturucu (test edilebilir): her harften iki kart.
+/// Saf deste oluşturucu (test edilebilir): her öğeden iki kart.
 List<MemoryCard> buildMemoryDeck(
-  List<LetterModel> pool, {
+  List<GameItem> pool, {
   required int cardCount,
   required bool nameCards,
   required math.Random random,
 }) {
-  final letters = List.of(pool)..shuffle(random);
-  final chosen = letters.take(cardCount ~/ 2);
+  final items = List.of(pool)..shuffle(random);
+  // Aynı adı taşıyan iki öğe (ör. iki farklı "Be") karışıklık yaratmasın.
+  final labels = <String>{};
+  final chosen = <GameItem>[];
+  for (final i in items) {
+    if (chosen.length == cardCount ~/ 2) break;
+    if (labels.add(i.label)) chosen.add(i);
+  }
   final deck = <MemoryCard>[
     for (final l in chosen) ...[
-      MemoryCard(letter: l, showName: false),
-      MemoryCard(letter: l, showName: nameCards),
+      MemoryCard(item: l, showName: false),
+      MemoryCard(item: l, showName: nameCards),
     ],
   ];
   return deck..shuffle(random);
@@ -68,13 +75,25 @@ class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
     super.initState();
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
+    final island = CurriculumRepository.island(widget.islandId);
+    final rnd = math.Random();
+    var pool = GamePools.items(island);
+    final need = _mode.memoryCardCount ~/ 2;
+    if (pool.length < need && island.section == IslandSection.letters) {
+      // Adada 5 harf var; usta modda önceki adaların harfleri de katılır.
+      final earlier =
+          CurriculumRepository.lettersUpTo(island)
+              .map(GameItem.letter)
+              .where((i) => !pool.contains(i))
+              .toList()
+            ..shuffle(rnd);
+      pool = [...pool, ...earlier].take(need).toList();
+    }
     _cards = buildMemoryDeck(
-      CurriculumRepository.lettersOf(
-        CurriculumRepository.island(widget.islandId),
-      ),
+      pool,
       cardCount: _mode.memoryCardCount,
       nameCards: _mode == AgeMode.big,
-      random: math.Random(),
+      random: rnd,
     );
   }
 
@@ -87,7 +106,7 @@ class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
   Future<void> _flip(MemoryCard card) async {
     if (_locked || card.faceUp || card.matched) return;
     _audio.playSfx(Sfx.flip);
-    _audio.playLetter(card.letter);
+    card.item.play(_audio);
     setState(() {
       card.faceUp = true;
       _open.add(card);
@@ -98,7 +117,7 @@ class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
     final a = _open[0];
     final b = _open[1];
     final notifier = ref.read(progressProvider.notifier);
-    if (a.letter.id == b.letter.id) {
+    if (a.item == b.item) {
       await Future<void>.delayed(const Duration(milliseconds: 450));
       _audio.playSfx(Sfx.correct);
       notifier.recordAnswer(correct: true);
@@ -107,7 +126,7 @@ class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
         _mood = MascotMood.happy;
       });
     } else {
-      notifier.recordAnswer(correct: false, unitId: a.letter.id);
+      notifier.recordAnswer(correct: false, unitId: a.item.id);
       await Future<void>.delayed(const Duration(milliseconds: 1000));
       _audio.playSfx(Sfx.wrong);
       setState(() {
@@ -139,7 +158,11 @@ class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
 
   @override
   Widget build(BuildContext context) {
-    final columns = _cards.length == 6 ? 3 : 4;
+    final columns = switch (_cards.length) {
+      <= 6 => 3,
+      10 => 5,
+      _ => 4,
+    };
     final matched = _cards.where((c) => c.matched).length ~/ 2;
     return AdventureScaffold(
       title: 'Hazine Sandığı',
@@ -194,7 +217,7 @@ class _FlipCard extends StatelessWidget {
     final up = card.faceUp || card.matched;
     return Semantics(
       button: true,
-      label: up ? card.letter.name : 'Kapalı kart',
+      label: up ? card.item.label : 'Kapalı kart',
       child: GestureDetector(
         onTap: onTap,
         child: TweenAnimationBuilder<double>(
@@ -259,17 +282,25 @@ class _Front extends StatelessWidget {
       ),
       boxShadow: softShadow(const Color(0x55000000)),
     ),
+    padding: const EdgeInsets.all(6),
     child: Center(
-      child: card.showName
-          ? Text(
-              card.letter.name,
-              style: const TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.w900,
-                color: AppColors.oceanDeep,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: card.showName
+            ? Text(
+                card.item.label,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.oceanDeep,
+                ),
+              )
+            : ArabicText(
+                card.item.arabic,
+                fontSize: card.item.kind == GameItemKind.letter ? 52 : 40,
+                height: 1.5,
               ),
-            )
-          : ArabicText(card.letter.arabic, fontSize: 52, height: 1.5),
+      ),
     ),
   );
 }

@@ -1,7 +1,7 @@
 import 'dart:ui' show Color;
 
 /// Haritadaki takımada bölümleri.
-enum IslandSection { letters, harakat, words, surahs }
+enum IslandSection { letters, harakat, words, surahs, funfair }
 
 extension IslandSectionLabel on IslandSection {
   String get label => switch (this) {
@@ -9,6 +9,7 @@ extension IslandSectionLabel on IslandSection {
     IslandSection.harakat => 'Harekeler Takımadası',
     IslandSection.words => 'Kelimeler Adası',
     IslandSection.surahs => 'Sureler ve Dualar Zirvesi',
+    IslandSection.funfair => 'Eğlence Adası',
   };
 }
 

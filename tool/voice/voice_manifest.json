@@ -139,6 +139,12 @@
   },
   {
     "category": "guide",
+    "path": "assets/audio/guide/funfair_intro.mp3",
+    "lang": "tr",
+    "text": "Eğlence Adası’na hoş geldin! Öğrendiğin her şeyle oynamaya hazır mısın?"
+  },
+  {
+    "category": "guide",
     "path": "assets/audio/guide/games_done.mp3",
     "lang": "tr",
     "text": "Tebrikler! Bu adanın köprüsünü açtın. İstersen tekrar oyna!"
@@ -955,6 +961,12 @@
   },
   {
     "category": "guide",
+    "path": "assets/audio/guide/map_locked_island_12.mp3",
+    "lang": "tr",
+    "text": "Eğlence Adası henüz sisli. Önceki adayı tamamla, köprü açılsın!"
+  },
+  {
+    "category": "guide",
     "path": "assets/audio/guide/map_locked_island_2.mp3",
     "lang": "tr",
     "text": "Nokta Mağarası henüz sisli. Önceki adayı tamamla, köprü açılsın!"
@@ -1003,6 +1015,12 @@
   },
   {
     "category": "guide",
+    "path": "assets/audio/guide/marks_intro.mp3",
+    "lang": "tr",
+    "text": "Heceyi dinle! Doğru işareti harfin üstüne sürükle."
+  },
+  {
+    "category": "guide",
     "path": "assets/audio/guide/memory_intro_big.mp3",
     "lang": "tr",
     "text": "Harfi ve adını eşleştir! Kartlar açılınca sesini dinle."
@@ -1012,6 +1030,12 @@
     "path": "assets/audio/guide/memory_intro_little.mp3",
     "lang": "tr",
     "text": "Kartları çevir, aynı harfleri bul!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/missing_intro.mp3",
+    "lang": "tr",
+    "text": "Kelimeyi dinle! Eksik parçayı bul ve boşluğa koy."
   },
   {
     "category": "guide",
@@ -1030,6 +1054,234 @@
     "path": "assets/audio/guide/onboarding_2.mp3",
     "lang": "tr",
     "text": "Kaç yaşındasın? Sana uygun macerayı seçelim."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_cezm.mp3",
+    "lang": "tr",
+    "text": "Hangisinde cezm var?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_hear_letter.mp3",
+    "lang": "tr",
+    "text": "Dinle! Hangi harf?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_hear_syllable.mp3",
+    "lang": "tr",
+    "text": "Dinle! Hangi hece?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_hear_word.mp3",
+    "lang": "tr",
+    "text": "Dinle! Hangi kelime?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_intro.mp3",
+    "lang": "tr",
+    "text": "Büyük yarışma başlıyor! Üç canın var, dikkatli ol!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_med.mp3",
+    "lang": "tr",
+    "text": "Hangisi uzatılarak okunur?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_ayn.mp3",
+    "lang": "tr",
+    "text": "Hangisi Ayn harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_be.mp3",
+    "lang": "tr",
+    "text": "Hangisi Be harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_cim.mp3",
+    "lang": "tr",
+    "text": "Hangisi Cim harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_dad.mp3",
+    "lang": "tr",
+    "text": "Hangisi Dad harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_dal.mp3",
+    "lang": "tr",
+    "text": "Hangisi Dal harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_elif.mp3",
+    "lang": "tr",
+    "text": "Hangisi Elif harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_fe.mp3",
+    "lang": "tr",
+    "text": "Hangisi Fe harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_gayn.mp3",
+    "lang": "tr",
+    "text": "Hangisi Ğayn harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_ha.mp3",
+    "lang": "tr",
+    "text": "Hangisi Ha harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_he.mp3",
+    "lang": "tr",
+    "text": "Hangisi He harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_hemze.mp3",
+    "lang": "tr",
+    "text": "Hangisi Hemze harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_hi.mp3",
+    "lang": "tr",
+    "text": "Hangisi Hı harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_kaf.mp3",
+    "lang": "tr",
+    "text": "Hangisi Kaf harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_kef.mp3",
+    "lang": "tr",
+    "text": "Hangisi Kef harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_lam.mp3",
+    "lang": "tr",
+    "text": "Hangisi Lam harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_lamelif.mp3",
+    "lang": "tr",
+    "text": "Hangisi Lamelif harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_mim.mp3",
+    "lang": "tr",
+    "text": "Hangisi Mim harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_nun.mp3",
+    "lang": "tr",
+    "text": "Hangisi Nun harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_ra.mp3",
+    "lang": "tr",
+    "text": "Hangisi Ra harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_sad.mp3",
+    "lang": "tr",
+    "text": "Hangisi Sad harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_se.mp3",
+    "lang": "tr",
+    "text": "Hangisi Se harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_sin.mp3",
+    "lang": "tr",
+    "text": "Hangisi Sin harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_sin2.mp3",
+    "lang": "tr",
+    "text": "Hangisi Şın harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_te.mp3",
+    "lang": "tr",
+    "text": "Hangisi Te harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_ti.mp3",
+    "lang": "tr",
+    "text": "Hangisi Tı harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_vav.mp3",
+    "lang": "tr",
+    "text": "Hangisi Vav harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_ye.mp3",
+    "lang": "tr",
+    "text": "Hangisi Ye harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_ze.mp3",
+    "lang": "tr",
+    "text": "Hangisi Ze harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_zel.mp3",
+    "lang": "tr",
+    "text": "Hangisi Zel harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_name_zi.mp3",
+    "lang": "tr",
+    "text": "Hangisi Zı harfi?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_out_of_lives.mp3",
+    "lang": "tr",
+    "text": "Canların bitti ama sorun değil! Haydi bir daha deneyelim."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/quiz_sedde.mp3",
+    "lang": "tr",
+    "text": "Hangisinde şedde var?"
   },
   {
     "category": "guide",

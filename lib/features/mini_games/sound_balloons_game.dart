@@ -8,8 +8,8 @@ import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/curriculum_data.dart';
+import '../../data/game_pools.dart';
 import '../../data/voice_lines.dart';
-import '../../models/lesson_unit_model.dart';
 import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
 import '../../shared/widgets/arabic_text.dart';
@@ -19,7 +19,7 @@ import 'mini_games_hub_screen.dart';
 class _Balloon {
   _Balloon({
     required this.id,
-    required this.letter,
+    required this.item,
     required this.x,
     required this.color,
     required this.speed,
@@ -27,7 +27,7 @@ class _Balloon {
   });
 
   final int id;
-  final LetterModel letter;
+  final GameItem item;
 
   /// 0..1 yatay konum.
   final double x;
@@ -41,6 +41,7 @@ class _Balloon {
   double y = -0.15;
   double popT = -1; // >=0 patlama animasyonu
   double shakeT = -1; // >=0 yanlış seçim sallantısı
+  bool missed = false; // hedef balon kaçırıldı mı (usta mod)
 
   bool get popping => popT >= 0;
 }
@@ -68,7 +69,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
   final _rnd = math.Random();
   late final Ticker _ticker;
   late final AudioService _audio;
-  late final List<LetterModel> _pool;
+  late final List<GameItem> _pool;
   late final AgeMode _mode;
 
   final List<_Balloon> _balloons = [];
@@ -77,14 +78,18 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
   int _nextId = 0;
   int _sinceTarget = 0;
 
-  late LetterModel _target;
+  late GameItem _target;
   int _score = 0;
   int _mistakes = 0;
   bool _finished = false;
   MascotMood _mood = MascotMood.idle;
 
-  int get _goal => _mode == AgeMode.little ? 5 : 7;
-  double get _spawnEvery => _mode == AgeMode.little ? 1.3 : 0.85;
+  bool get _big => _mode == AgeMode.big;
+  int get _goal => _big ? 10 : 5;
+
+  /// Usta modda her doğru cevapla oyun hızlanır.
+  double get _spawnEvery => _big ? math.max(0.55, 0.85 - _score * 0.03) : 1.3;
+  double get _speedBoost => _big ? 1 + _score * 0.06 : 1;
 
   @override
   void initState() {
@@ -92,7 +97,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
     final island = CurriculumRepository.island(widget.islandId);
-    _pool = CurriculumRepository.lettersOf(island);
+    _pool = GamePools.items(island);
     _target = _pool[_rnd.nextInt(_pool.length)];
     _ticker = createTicker(_tick)..start();
     Future.delayed(const Duration(milliseconds: 2800), _announce);
@@ -107,7 +112,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
 
   void _announce() {
     if (!mounted || _finished) return;
-    _audio.playLetter(_target);
+    _target.play(_audio);
   }
 
   void _tick(Duration elapsed) {
@@ -125,7 +130,14 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
       if (b.popping) {
         b.popT += dt * 3;
       } else {
-        b.y += b.speed * dt;
+        b.y += b.speed * _speedBoost * dt;
+        // Usta mod: hedef balonu kaçırmak da hata sayılır.
+        if (_big && !b.missed && b.y > 1.05 && b.item == _target) {
+          b.missed = true;
+          _mistakes++;
+          _mood = MascotMood.oops;
+          _sinceTarget = 2;
+        }
       }
       if (b.shakeT >= 0) {
         b.shakeT += dt * 2.5;
@@ -136,16 +148,32 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
     setState(() {});
   }
 
+  /// Hedefle aynı türden diğer öğeler (Eğlence Adası'nda harf/hece/kelime
+  /// karışmasın diye).
+  List<GameItem> get _distractors {
+    final same = _pool
+        .where((i) => i != _target && i.kind == _target.kind)
+        .toList();
+    return same.isNotEmpty ? same : _pool.where((i) => i != _target).toList();
+  }
+
   void _spawn() {
     final mustTarget = _sinceTarget >= 2;
     final isTarget = mustTarget || _rnd.nextDouble() < 0.35;
-    LetterModel letter;
+    GameItem item;
     if (isTarget) {
-      letter = _target;
+      item = _target;
       _sinceTarget = 0;
     } else {
-      final others = _pool.where((l) => l.id != _target.id).toList();
-      letter = others[_rnd.nextInt(others.length)];
+      // Usta modda çeldiricilerin çoğu hedefe benzer (ikiz harf, aynı harfin
+      // başka harekesi...).
+      final similar = GamePools.similar(_target, _pool);
+      if (_big && similar.isNotEmpty && _rnd.nextDouble() < 0.55) {
+        item = similar[_rnd.nextInt(similar.length)];
+      } else {
+        final others = _distractors;
+        item = others[_rnd.nextInt(others.length)];
+      }
       _sinceTarget++;
     }
     // Üst üste binmesin diye son balonlardan uzak bir x seç.
@@ -158,7 +186,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
     _balloons.add(
       _Balloon(
         id: _nextId++,
-        letter: letter,
+        item: item,
         x: x,
         color: _colors[_rnd.nextInt(_colors.length)],
         speed: _mode.balloonSpeed * (0.85 + _rnd.nextDouble() * 0.3),
@@ -169,7 +197,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
 
   void _tap(_Balloon b) {
     if (b.popping || _finished) return;
-    if (b.letter.id == _target.id) {
+    if (b.item == _target) {
       b.popT = 0;
       _audio.playSfx(Sfx.pop);
       ref.read(progressProvider.notifier).recordAnswer(correct: true);
@@ -180,7 +208,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
         return;
       }
       // Yeni hedef
-      final others = _pool.where((l) => l.id != _target.id).toList();
+      final others = _pool.where((l) => l != _target).toList();
       _target = others[_rnd.nextInt(others.length)];
       _sinceTarget = 2; // bir sonraki balon hedef olsun
       Future.delayed(const Duration(milliseconds: 500), _announce);
@@ -189,7 +217,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
       _audio.playSfx(Sfx.wrong);
       ref
           .read(progressProvider.notifier)
-          .recordAnswer(correct: false, unitId: b.letter.id);
+          .recordAnswer(correct: false, unitId: _target.id);
       _mistakes++;
       _mood = MascotMood.oops;
     }
@@ -198,7 +226,9 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
   Future<void> _finish() async {
     _finished = true;
     _audio.playSfx(Sfx.correct);
-    final stars = _mistakes <= 1 ? 3 : (_mistakes <= 4 ? 2 : 1);
+    final stars = _mistakes <= (_big ? 2 : 1)
+        ? 3
+        : (_mistakes <= (_big ? 5 : 4) ? 2 : 1);
     await Future<void>.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     await finishMiniGame(
@@ -245,7 +275,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
                   if (_mode == AgeMode.big) ...[
                     const SizedBox(width: 6),
                     Text(
-                      _target.name,
+                      _target.label,
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w900,
@@ -326,20 +356,26 @@ class _BalloonView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: '${balloon.letter.name} balonu',
+      label: '${balloon.item.label} balonu',
       child: CustomPaint(
         painter: _BalloonPainter(balloon.color),
         child: Align(
           alignment: const Alignment(0, -0.45),
-          child: ArabicText(
-            balloon.letter.arabic,
-            fontSize: 44,
-            height: 1.4,
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-            shadows: const [
-              Shadow(color: Color(0x66000000), offset: Offset(0, 2)),
-            ],
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: ArabicText(
+                balloon.item.arabic,
+                fontSize: balloon.item.kind == GameItemKind.letter ? 44 : 36,
+                height: 1.4,
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                shadows: const [
+                  Shadow(color: Color(0x66000000), offset: Offset(0, 2)),
+                ],
+              ),
+            ),
           ),
         ),
       ),

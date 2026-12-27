@@ -56,12 +56,13 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
     // Önce noktalı harfleri seç; noktasız ikizler ("nokta koyma!") de olabilir.
     final dotted = pool.where((l) => l.hasDots).toList()..shuffle(rnd);
     final plain = pool.where((l) => !l.hasDots).toList()..shuffle(rnd);
-    final count = _mode == AgeMode.little ? 3 : 5;
+    // Usta mod: daha çok tur ve "nokta koyma!" tuzakları.
+    final big = _mode == AgeMode.big;
+    final count = big ? 7 : 3;
+    final traps = big ? plain.take(2).toList() : const <LetterModel>[];
     final rounds = <LetterModel>[
-      ...dotted.take(
-        count - (plain.isNotEmpty && _mode == AgeMode.big ? 1 : 0),
-      ),
-      if (_mode == AgeMode.big) ...plain.take(1),
+      ...dotted.take(count - traps.length),
+      ...traps,
     ];
     while (rounds.length < count && dotted.isNotEmpty) {
       rounds.add(dotted[rnd.nextInt(dotted.length)]);
@@ -95,7 +96,7 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
     await Future<void>.delayed(const Duration(milliseconds: 1300));
     if (!mounted) return;
     if (_round + 1 >= _rounds.length) {
-      final stars = _mistakes == 0 ? 3 : (_mistakes <= 2 ? 2 : 1);
+      final stars = IslandRules.starsForMistakes(_mistakes);
       await finishMiniGame(
         context,
         ref,

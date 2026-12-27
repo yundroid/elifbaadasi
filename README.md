@@ -9,10 +9,11 @@ bir Flutter uygulaması.
 | Bölüm | İçerik |
 | --- | --- |
 | **Harfler Takımadası** (Ada 1–6) | 30 harf. Her harf 4 adımlı derstir: *Keşfet & Dinle* → *Parmağınla Çiz* → *Nokta / Parça Yerleştir* → *Hızlı Seçim* |
-| **Ada sonu mini oyunlar** | *Ses Balonları*, *İkiz Harfler ve Nokta Avı*, *Hazine Sandığı* hafıza kartları. Üçü bitince bir sonraki adanın köprüsü açılır. |
+| **Ada sonu mini oyunlar** | Harf adaları: *Ses Balonları*, *İkiz Harfler ve Nokta Avı*, *Hazine Sandığı*. Hareke adaları: *Ses Balonları* (hecelerle), *Hareke Ustası* (doğru işareti harfe sürükle), *Hazine Sandığı*. Kelimeler Adası: *Ses Balonları*, *Eksik Parça* (kelimenin kayıp harfini bul), *Hazine Sandığı*. Oyunlar bitince bir sonraki adanın köprüsü açılır. |
 | **Harekeler Takımadası** (Ada 7–9) | Üstün/Esre/Ötre, Cezm ve Şedde, Med harfleri. Dokun-dinle örnekleri, kısa/uzun karşılaştırmaları ve "dinle-seç" alıştırması. |
 | **Kelimeler Adası** (Ada 10) | 2, 3 ve 4 harfli Kur'an kelimeleri. Harf parçaları sürüklenip bırakılır, kutularda baş/orta/son yazılış formuna dönüşür ve kelime birleşir. |
 | **Deniz Feneri** (Ada 11) | Sübhaneke, Fâtiha, İhlâs, Kevser, Felak, Nâs, Rabbenâ duaları. Ayet ayet dinleme, ayet tekrarı (loop), kelime kelime altın karaoke vurgusu, Türkçe okunuş aç/kapa, kısa meal. |
+| **Eğlence Adası** (Ada 12) | Deniz fenerinden sonra. *Büyük Yarışma* (harf, hareke, cezm, şedde, med ve kelime soruları; üç can, usta modda süre ve seri) ile bütün müfredatı karıştıran *Ses Balonları*, *Hareke Ustası*, *Eksik Parça* ve *Hazine Sandığı*. Oyunların hepsi baştan açıktır. |
 | **Ebeveyn paneli** | Çarpma işlemiyle korunan ebeveyn kilidinin arkasında: gelişim raporu (yıldızlar, doğruluk, süre, en çok zorlanılan harfler), harf tablosu ve ayarlar (yaş modu, kaşif, sesler, okunuş, tüm adaları aç, sıfırla). |
 
 **Yaş modları**
@@ -21,8 +22,10 @@ bir Flutter uygulaması.
 | --- | --- | --- |
 | Yönlendirme | Metinsiz baykuş balonu, tamamen sesli | Metinli baykuş balonu |
 | Harf çizimi | Kontrol noktalarının %80'i, geniş tolerans | %90, dar tolerans |
-| Hafıza oyunu | 6 kart (harf ↔ harf) | 8 kart (harf ↔ harf adı) |
-| Diğer | Kelime kutularında silik ipucu, yavaş balonlar | Hızlı geçişler, harf formları, ek "noktasız ikiz" sorusu |
+| Hafıza oyunu | 6 kart (aynı kartları eşleştir) | 12 kart (yazı ↔ adı/okunuşu) |
+| Ses Balonları | 5 balon, yavaş | 10 balon; her doğru cevapla hızlanır, çeldiriciler hedefe benzer (ikiz harf, aynı harfin başka harekesi), kaçırılan hedef de hata sayılır |
+| Diğer oyunlar | Az tur, 3 seçenek, işaret adları yazılı | Nokta Avı 7 tur ve 2 "noktasız" tuzak; Hareke Ustası 8 tur ve 4 seçenek; Eksik Parça 7 tur ve 4 seçenek; Büyük Yarışma 12 soru ve soru başına 12 saniye |
+| Diğer | Kelime kutularında silik ipucu | Hızlı geçişler, harf formları |
 
 ## Teknik yapı
 
@@ -52,7 +55,7 @@ lib/
 │   ├── onboarding/
 │   ├── map/                            # Ada haritası, ada kartı, harf adası alt sayfası
 │   ├── letter_lesson/                  # 4 adımlı ders, çizim tuvali, nokta yerleştirme tahtası
-│   ├── mini_games/                     # Oyun merkezi + 3 mini oyun
+│   ├── mini_games/                     # Oyun merkezi + 6 mini oyun
 │   ├── harakat_words/                  # Hareke dersi, kelime yapbozu
 │   ├── surahs/surah_player_screen.dart
 │   └── parent_dashboard/

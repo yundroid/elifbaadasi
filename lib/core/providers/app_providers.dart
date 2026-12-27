@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/curriculum_data.dart';
+import '../../data/game_pools.dart';
 import '../../models/island_model.dart';
 import '../../models/user_progress_model.dart';
 import '../config/app_config.dart';
@@ -150,18 +151,23 @@ abstract final class IslandRules {
 
   static bool isComplete(UserProgress p, IslandModel island) {
     final unitsDone = island.unitIds.every((u) => p.starsFor(u) > 0);
-    if (island.section == IslandSection.letters) {
-      return unitsDone &&
-          CurriculumRepository.miniGames.every(
-            (g) => p.gameStarsFor(island.id, g) > 0,
-          );
-    }
-    return unitsDone;
+    return unitsDone &&
+        GamePools.gamesFor(island)
+            .every((g) => p.gameStarsFor(island.id, g) > 0);
   }
 
-  /// Harf adasındaki tüm harfler bitti mi? (mini oyunların kilidi)
+  /// Adanın dersleri bitti mi? (ada sonu oyunlarının kilidi)
   static bool lettersDone(UserProgress p, IslandModel island) =>
       p.unlockAll || island.unitIds.every((u) => p.starsFor(u) > 0);
+
+  /// Oyun sırası: Eğlence Adası'nda hepsi açık, diğerlerinde sırayla.
+  static bool isGameUnlocked(UserProgress p, IslandModel island, int i) {
+    if (p.unlockAll || i == 0 || island.section == IslandSection.funfair) {
+      return true;
+    }
+    final games = GamePools.gamesFor(island);
+    return p.gameStarsFor(island.id, games[i - 1]) > 0;
+  }
 
   /// Adadaki harfler sırayla açılır.
   static bool isUnitUnlocked(UserProgress p, IslandModel island, int i) =>
@@ -171,10 +177,7 @@ abstract final class IslandRules {
   static int islandStars(UserProgress p, IslandModel island) {
     final values = <int>[
       ...island.unitIds.map(p.starsFor),
-      if (island.section == IslandSection.letters)
-        ...CurriculumRepository.miniGames.map(
-          (g) => p.gameStarsFor(island.id, g),
-        ),
+      ...GamePools.gamesFor(island).map((g) => p.gameStarsFor(island.id, g)),
     ];
     if (values.isEmpty || values.every((v) => v == 0)) return 0;
     final avg = values.fold<int>(0, (a, b) => a + b) / values.length;

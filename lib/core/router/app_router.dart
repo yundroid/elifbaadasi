@@ -7,6 +7,9 @@ import '../../features/harakat_words/word_builder_screen.dart';
 import '../../features/letter_lesson/letter_lesson_screen.dart';
 import '../../features/map/island_map_screen.dart';
 import '../../features/mini_games/dot_hunter_game.dart';
+import '../../features/mini_games/grand_quiz_game.dart';
+import '../../features/mini_games/harakat_master_game.dart';
+import '../../features/mini_games/missing_piece_game.dart';
 import '../../features/mini_games/memory_chest_game.dart';
 import '../../features/mini_games/mini_games_hub_screen.dart';
 import '../../features/mini_games/sound_balloons_game.dart';
@@ -83,6 +86,21 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'memory',
                 builder: (_, s) =>
                     MemoryChestGame(islandId: s.pathParameters['islandId']!),
+              ),
+              GoRoute(
+                path: 'marks',
+                builder: (_, s) =>
+                    HarakatMasterGame(islandId: s.pathParameters['islandId']!),
+              ),
+              GoRoute(
+                path: 'missing',
+                builder: (_, s) =>
+                    MissingPieceGame(islandId: s.pathParameters['islandId']!),
+              ),
+              GoRoute(
+                path: 'quiz',
+                builder: (_, s) =>
+                    GrandQuizGame(islandId: s.pathParameters['islandId']!),
               ),
             ],
           ),

@@ -123,16 +123,26 @@ class _WordBuilderScreenState extends ConsumerState<WordBuilderScreen>
     await _merge.forward();
     _audio.playWord(_word);
     final stars = IslandRules.starsForMistakes(_mistakes);
+    final before = ref.read(progressProvider);
+    final allBefore = CurriculumRepository.words.every(
+      (w) => before.starsFor(w.id) > 0,
+    );
     final result = ref
         .read(progressProvider.notifier)
         .recordUnit(_word.id, stars);
-    if (result.islandJustCompleted && mounted) {
+    final after = ref.read(progressProvider);
+    final allNow = CurriculumRepository.words.every(
+      (w) => after.starsFor(w.id) > 0,
+    );
+    if ((result.islandJustCompleted || (allNow && !allBefore)) && mounted) {
       await showStarReward(
         context,
         stars: 3,
         title: 'Kelime Ustası oldun!',
-        subtitle: 'Bütün kelimeleri kurdun. Deniz Feneri seni bekliyor!',
-        bridgeUnlocked: true,
+        subtitle: result.islandJustCompleted
+            ? 'Deniz Feneri seni bekliyor!'
+            : 'Bütün kelimeleri kurdun. Şimdi ada oyunlarıyla köprüyü aç!',
+        bridgeUnlocked: result.islandJustCompleted,
       );
     }
   }

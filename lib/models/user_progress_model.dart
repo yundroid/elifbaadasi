@@ -29,7 +29,7 @@ extension AgeModeRules on AgeMode {
   /// Parmağın kontrol noktasına "değmiş" sayılacağı yarıçap (tuval boyutuna oran).
   double get tracingTolerance => this == AgeMode.little ? 0.085 : 0.06;
 
-  int get memoryCardCount => this == AgeMode.little ? 6 : 8;
+  int get memoryCardCount => this == AgeMode.little ? 6 : 12;
 
   /// Metinleri gizle, sesli yönlendirmeye güven.
   bool get minimalText => this == AgeMode.little;

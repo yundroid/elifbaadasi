@@ -6,6 +6,7 @@ import '../../../core/providers/app_providers.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/curriculum_data.dart';
+import '../../../data/game_pools.dart';
 import '../../../models/island_model.dart';
 import '../../../shared/widgets/arabic_text.dart';
 import '../../../shared/widgets/confetti_overlay.dart';
@@ -30,9 +31,12 @@ class IslandSheet extends ConsumerWidget {
     final p = ref.watch(progressProvider);
     final letters = CurriculumRepository.lettersOf(island);
     final gamesOpen = IslandRules.lettersDone(p, island);
-    final gamesDone = CurriculumRepository.miniGames
+    final games = GamePools.gamesFor(island);
+    final gamesDone = games
         .where((g) => p.gameStarsFor(island.id, g) > 0)
         .length;
+    final isLetters = island.section == IslandSection.letters;
+    final lessonDone = island.unitIds.every((u) => p.starsFor(u) > 0);
 
     return Container(
       decoration: BoxDecoration(
@@ -56,41 +60,77 @@ class IslandSheet extends ConsumerWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              '${island.emoji} ${island.title}',
+              island.title,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w900,
                 color: AppColors.wood,
               ),
             ),
             const SizedBox(height: 14),
-            // Arapça sırası: sağdan sola
-            Directionality(
-              textDirection: TextDirection.rtl,
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  for (var i = 0; i < letters.length; i++)
-                    _LetterStone(
-                      arabic: letters[i].arabic,
-                      name: letters[i].name,
-                      stars: p.starsFor(letters[i].id),
-                      unlocked: IslandRules.isUnitUnlocked(p, island, i),
-                      onTap: () {
-                        final router = GoRouter.of(context);
-                        Navigator.of(context).pop();
-                        router.push(AppRoutes.lesson(letters[i].id));
-                      },
-                    ),
-                ],
+            if (!isLetters) ...[
+              // Hareke ve kelime adaları: tek ders + oyunlar.
+              Directionality(
+                textDirection: TextDirection.rtl,
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 10,
+                  children: [
+                    for (final b in GamePools.badges(island))
+                      ArabicText(b, fontSize: 44, height: 1.8),
+                  ],
+                ),
               ),
-            ),
+              const SizedBox(height: 8),
+              WoodenButton.green(
+                label: island.section == IslandSection.words
+                    ? 'Kelime Yapbozu'
+                    : 'Derse Başla',
+                icon: lessonDone
+                    ? Icons.replay_rounded
+                    : Icons.play_arrow_rounded,
+                expand: true,
+                onPressed: () {
+                  final router = GoRouter.of(context);
+                  Navigator.of(context).pop();
+                  router.push(
+                    island.section == IslandSection.words
+                        ? AppRoutes.words
+                        : AppRoutes.harakat(island.id),
+                  );
+                },
+              ),
+            ],
+            // Arapça sırası: sağdan sola
+            if (isLetters)
+              Directionality(
+                textDirection: TextDirection.rtl,
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    for (var i = 0; i < letters.length; i++)
+                      _LetterStone(
+                        arabic: letters[i].arabic,
+                        name: letters[i].name,
+                        stars: p.starsFor(letters[i].id),
+                        unlocked: IslandRules.isUnitUnlocked(p, island, i),
+                        onTap: () {
+                          final router = GoRouter.of(context);
+                          Navigator.of(context).pop();
+                          router.push(AppRoutes.lesson(letters[i].id));
+                        },
+                      ),
+                  ],
+                ),
+              ),
             const SizedBox(height: 20),
             WoodenButton(
               label: gamesOpen
-                  ? 'Ada Sonu Oyunları ($gamesDone/3)'
-                  : 'Önce 5 harfi öğren',
+                  ? 'Ada Sonu Oyunları ($gamesDone/${games.length})'
+                  : isLetters
+                  ? 'Önce 5 harfi öğren'
+                  : 'Önce dersi bitir',
               icon: gamesOpen
                   ? Icons.videogame_asset_rounded
                   : Icons.lock_rounded,

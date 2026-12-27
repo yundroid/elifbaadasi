@@ -733,6 +733,14 @@ class CurriculumRepository {
         'rabbena',
       ],
     ),
+    IslandModel(
+      id: 'island_12',
+      index: 11,
+      title: 'Eğlence Adası',
+      emoji: '🎡',
+      section: IslandSection.funfair,
+      color: Color(0xFFFB7185),
+    ),
   ];
 
   static IslandModel island(String id) => islands.firstWhere((i) => i.id == id);
@@ -760,6 +768,8 @@ class CurriculumRepository {
   static const String gameBalloons = 'balloons';
   static const String gameDots = 'dots';
   static const String gameMemory = 'memory';
+
+  /// Harf adalarının oyunları. Diğer adalar için bkz. `GamePools.gamesFor`.
   static const List<String> miniGames = [gameBalloons, gameDots, gameMemory];
 
   /// Nokta Avı'nda sorulacak noktalı harfler (adanın kendi harfleri +

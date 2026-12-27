@@ -75,6 +75,9 @@ class _HarakatLessonScreenState extends ConsumerState<HarakatLessonScreen> {
       stars: stars,
       title: '${_lesson.title} tamam!',
       bridgeUnlocked: result.islandJustCompleted,
+      subtitle: result.islandJustCompleted
+          ? null
+          : 'Şimdi ada oyunlarıyla köprüyü aç!',
     );
     if (mounted) context.pop();
   }

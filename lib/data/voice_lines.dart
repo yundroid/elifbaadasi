@@ -88,6 +88,44 @@ abstract final class VoiceLines {
           'Kartları çevir, aynı harfleri bul!',
         );
 
+  static const marksIntro = VoiceLine(
+    'marks_intro',
+    'Heceyi dinle! Doğru işareti harfin üstüne sürükle.',
+  );
+  static const missingIntro = VoiceLine(
+    'missing_intro',
+    'Kelimeyi dinle! Eksik parçayı bul ve boşluğa koy.',
+  );
+  static const funfairIntro = VoiceLine(
+    'funfair_intro',
+    'Eğlence Adası’na hoş geldin! Öğrendiğin her şeyle oynamaya hazır mısın?',
+  );
+  static const quizIntro = VoiceLine(
+    'quiz_intro',
+    'Büyük yarışma başlıyor! Üç canın var, dikkatli ol!',
+  );
+  static const quizHearLetter = VoiceLine(
+    'quiz_hear_letter',
+    'Dinle! Hangi harf?',
+  );
+  static const quizHearSyllable = VoiceLine(
+    'quiz_hear_syllable',
+    'Dinle! Hangi hece?',
+  );
+  static const quizHearWord = VoiceLine(
+    'quiz_hear_word',
+    'Dinle! Hangi kelime?',
+  );
+  static const quizSedde = VoiceLine('quiz_sedde', 'Hangisinde şedde var?');
+  static const quizCezm = VoiceLine('quiz_cezm', 'Hangisinde cezm var?');
+  static const quizMed = VoiceLine('quiz_med', 'Hangisi uzatılarak okunur?');
+  static VoiceLine quizNameLetter(LetterModel l) =>
+      VoiceLine('quiz_name_${l.id}', 'Hangisi ${l.name} harfi?');
+  static const quizOutOfLives = VoiceLine(
+    'quiz_out_of_lives',
+    'Canların bitti ama sorun değil! Haydi bir daha deneyelim.',
+  );
+
   // --- Harekeler --------------------------------------------------------------
 
   /// [page] kavram sayısına eşitse alıştırma sayfasıdır.
@@ -131,6 +169,18 @@ abstract final class VoiceLines {
     for (final l in CurriculumRepository.letters)
       if (l.dotlessBody != null) dotHunter(l),
     for (final m in AgeMode.values) memoryIntro(m),
+    marksIntro,
+    missingIntro,
+    funfairIntro,
+    quizIntro,
+    quizHearLetter,
+    quizHearSyllable,
+    quizHearWord,
+    quizSedde,
+    quizCezm,
+    quizMed,
+    for (final l in CurriculumRepository.letters) quizNameLetter(l),
+    quizOutOfLives,
     for (final h in CurriculumRepository.harakatLessons)
       for (var p = 0; p <= h.concepts.length; p++) harakatPage(h, p),
     wordsIntro,
