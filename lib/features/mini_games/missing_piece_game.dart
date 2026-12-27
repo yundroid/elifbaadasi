@@ -38,17 +38,28 @@ class _MissingPieceGameState extends ConsumerState<MissingPieceGame> {
 
   bool get _big => _mode == AgeMode.big;
   MissingRound get _current => _rounds[_round];
+  LevelPlan get _plan =>
+      _big ? const LevelPlan([4, 5, 6]) : const LevelPlan([3, 4, 4]);
+  int get _level => _plan.levelOf(_round);
+
+  /// Seviye başına seçenek sayısı.
+  List<int> get _optionCounts => _big ? const [3, 4, 4] : const [3, 3, 4];
 
   @override
   void initState() {
     super.initState();
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
-    _rounds = GamePools.missingRounds(
-      math.Random(),
-      count: _big ? 7 : 4,
-      optionCount: _big ? 4 : 3,
-    );
+    final rnd = math.Random();
+    _rounds = [
+      for (var l = 0; l < _plan.sizes.length; l++)
+        ...GamePools.missingRounds(
+          rnd,
+          count: _plan.sizes[l],
+          optionCount: _optionCounts[l],
+        ),
+    ];
+    _audio.prefetch(_rounds.map((r) => AudioService.wordPath(r.word)).toSet());
     Future.delayed(const Duration(milliseconds: 2600), _announce);
   }
 
@@ -92,9 +103,14 @@ class _MissingPieceGameState extends ConsumerState<MissingPieceGame> {
         ref,
         islandId: widget.islandId,
         gameId: GamePools.missing,
-        stars: IslandRules.starsForMistakes(_mistakes),
+        stars: starsForRun(_mistakes, _rounds.length),
       );
       return;
+    }
+    if (_plan.startsLevel(_round + 1)) {
+      _audio.playSfx(Sfx.unlock);
+      await showLevelUp(context, _level + 2);
+      if (!mounted) return;
     }
     setState(() {
       _round++;
@@ -110,7 +126,11 @@ class _MissingPieceGameState extends ConsumerState<MissingPieceGame> {
     final r = _current;
     return AdventureScaffold(
       title: 'Eksik Parça',
-      trailing: RoundBadge(text: '${_round + 1} / ${_rounds.length}'),
+      trailing: LevelBadge(
+        level: _level + 1,
+        progress: _round - _plan.startOf(_level) + 1,
+        goal: _plan.sizes[_level],
+      ),
       bottom: Row(
         children: [
           Expanded(

@@ -745,8 +745,11 @@ class CurriculumRepository {
 
   static IslandModel island(String id) => islands.firstWhere((i) => i.id == id);
 
+  /// Harf adasının harfleri; diğer adalar için boş liste.
   static List<LetterModel> lettersOf(IslandModel island) =>
-      island.unitIds.map(letter).toList();
+      island.section == IslandSection.letters
+      ? island.unitIds.map(letter).toList()
+      : const [];
 
   /// Bir harfin hangi adada olduğu.
   static IslandModel islandOfLetter(String letterId) => islands.firstWhere(
@@ -770,7 +773,13 @@ class CurriculumRepository {
   static const String gameMemory = 'memory';
 
   /// Harf adalarının oyunları. Diğer adalar için bkz. `GamePools.gamesFor`.
-  static const List<String> miniGames = [gameBalloons, gameDots, gameMemory];
+  static const String gameFish = 'fish';
+  static const List<String> miniGames = [
+    gameBalloons,
+    gameDots,
+    gameFish,
+    gameMemory,
+  ];
 
   /// Nokta Avı'nda sorulacak noktalı harfler (adanın kendi harfleri +
   /// gövdesini paylaşan ikizleri).

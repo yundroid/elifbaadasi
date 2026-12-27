@@ -76,6 +76,12 @@ const _gameInfo = {
     '🧩',
     'Kelimenin kayıp parçasını bul!',
   ),
+  GamePools.fish: _GameInfo(
+    GamePools.fish,
+    'Balık Avı',
+    '🐟',
+    'Duyduğun sesi taşıyan balığı yakala!',
+  ),
   GamePools.quiz: _GameInfo(
     GamePools.quiz,
     'Büyük Yarışma',
@@ -84,7 +90,7 @@ const _gameInfo = {
   ),
 };
 
-/// Ada sonu: köprüyü açmak için sırayla oynanan 3 mini oyun.
+/// Ada sonu: köprüyü açmak için sırayla oynanan mini oyunlar.
 class MiniGamesHubScreen extends ConsumerWidget {
   const MiniGamesHubScreen({super.key, required this.islandId});
   final String islandId;

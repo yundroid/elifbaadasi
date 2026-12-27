@@ -233,3 +233,121 @@ class StreakBadge extends StatelessWidget {
         : const SizedBox(key: ValueKey(0), height: 34),
   );
 }
+
+/// Oyunlar 3 seviyelidir.
+const int kGameLevels = 3;
+
+/// Seviye geçişinde ekranda kısa süre beliren "Seviye 2!" kutlaması.
+Future<void> showLevelUp(BuildContext context, int level) async {
+  final nav = Navigator.of(context);
+  var closed = false;
+  final dialog = showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Seviye',
+    barrierColor: const Color(0x66000000),
+    transitionDuration: const Duration(milliseconds: 250),
+    pageBuilder: (_, _, _) => Center(child: _LevelUpCard(level: level)),
+    transitionBuilder: (_, a, _, child) => ScaleTransition(
+      scale: CurvedAnimation(parent: a, curve: Curves.elasticOut),
+      child: child,
+    ),
+  ).whenComplete(() => closed = true);
+  await Future<void>.delayed(const Duration(milliseconds: 1600));
+  if (!closed && nav.mounted) nav.pop();
+  await dialog;
+}
+
+class _LevelUpCard extends StatelessWidget {
+  const _LevelUpCard({required this.level});
+  final int level;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 22),
+      decoration: BoxDecoration(
+        color: AppColors.sand,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: AppColors.gold, width: 6),
+        boxShadow: softShadow(const Color(0x66000000)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('🚀', style: TextStyle(fontSize: 54)),
+          Text(
+            'Seviye $level!',
+            style: const TextStyle(
+              fontSize: 34,
+              fontWeight: FontWeight.w900,
+              color: AppColors.wood,
+            ),
+          ),
+          Text(
+            level == kGameLevels
+                ? 'Son seviye, biraz daha zor!'
+                : 'Daha hızlı, daha zor!',
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: AppColors.oceanDeep,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Üst çubuk için "Sv 2 · 3/5" rozeti.
+class LevelBadge extends StatelessWidget {
+  const LevelBadge({
+    super.key,
+    required this.level,
+    required this.progress,
+    required this.goal,
+  });
+
+  /// 1'den başlar.
+  final int level;
+  final int progress;
+  final int goal;
+
+  @override
+  Widget build(BuildContext context) =>
+      RoundBadge(text: 'Sv $level · $progress/$goal');
+}
+
+/// Toplam hata ve soru sayısına göre yıldız.
+int starsForRun(int mistakes, int total) {
+  final ratio = total == 0 ? 0 : mistakes / total;
+  if (ratio <= 0.1) return 3;
+  if (ratio <= 0.3) return 2;
+  return 1;
+}
+
+/// Tur tabanlı oyunlarda seviye planı: her seviyenin tur sayısı.
+class LevelPlan {
+  const LevelPlan(this.sizes);
+  final List<int> sizes;
+
+  int get total => sizes.fold(0, (a, b) => a + b);
+
+  /// 0'dan başlayan seviye.
+  int levelOf(int round) {
+    var acc = 0;
+    for (var l = 0; l < sizes.length; l++) {
+      acc += sizes[l];
+      if (round < acc) return l;
+    }
+    return sizes.length - 1;
+  }
+
+  int startOf(int level) => sizes.take(level).fold(0, (a, b) => a + b);
+
+  /// Bu tur yeni bir seviyenin ilk turu mu?
+  bool startsLevel(int round) =>
+      round > 0 && round < total && startOf(levelOf(round)) == round;
+}

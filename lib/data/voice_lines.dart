@@ -60,7 +60,7 @@ abstract final class VoiceLines {
 
   static const gamesIntro = VoiceLine(
     'games_intro',
-    'Köprüyü açmak için üç oyunu sırayla oyna!',
+    'Köprüyü açmak için oyunları sırayla oyna!',
   );
   static const gamesDone = VoiceLine(
     'games_done',
@@ -69,6 +69,10 @@ abstract final class VoiceLines {
   static const balloonsIntro = VoiceLine(
     'balloons_intro',
     'Duyduğun harfin balonunu patlat!',
+  );
+  static const fishIntro = VoiceLine(
+    'fish_intro',
+    'Balıklar harf taşıyor! Duyduğun sesi taşıyan balığı yakala.',
   );
 
   static VoiceLine dotHunter(LetterModel l) => VoiceLine(
@@ -166,6 +170,7 @@ abstract final class VoiceLines {
     gamesIntro,
     gamesDone,
     balloonsIntro,
+    fishIntro,
     for (final l in CurriculumRepository.letters)
       if (l.dotlessBody != null) dotHunter(l),
     for (final m in AgeMode.values) memoryIntro(m),

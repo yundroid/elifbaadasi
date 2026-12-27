@@ -185,6 +185,26 @@ class AudioService {
     await _runEstimatedKaraoke(words, token, onWord, perWordMs: 650);
   }
 
+  /// Oyun başlarken o oyunda çalınacak sesleri önceden hazırlar; ilk
+  /// dokunuşta dosya kopyalanırken oluşan gecikme ortadan kalkar.
+  Future<void> prefetch(Iterable<String> assetPaths) async {
+    final files = [
+      for (final p in assetPaths)
+        if (AssetRegistry.has(p)) _relative(p),
+    ];
+    if (files.isEmpty) return;
+    try {
+      await AudioCache.instance.loadAll(files);
+    } catch (e) {
+      debugPrint('Sesler önceden yüklenemedi: $e');
+    }
+  }
+
+  static String letterPath(LetterModel l) => '$_lettersDir/${l.id}.mp3';
+  static String syllablePath(SyllableExample s) => '$_harakatDir/${s.id}.mp3';
+  static String wordPath(WordModel w) => '$_wordsDir/${w.id}.mp3';
+  static String guidePath(String key) => '$_guideDir/$key.mp3';
+
   Future<void> stopVoice() async {
     _voiceToken++;
     _ttsProgress = null;
@@ -248,10 +268,16 @@ class AudioService {
       sub = player.onPlayerComplete.listen((_) => _completePending());
       await player.play(AssetSource(_relative(path)));
       if (!_alive(token)) return true;
-      await completer.future.timeout(
-        const Duration(seconds: 30),
-        onTimeout: () {},
-      );
+      // Bitiş olayı bazı cihazlarda gecikebilir ya da hiç gelmez; dosyanın
+      // süresinden biraz fazla bekleyip devam et ki oyun takılmasın.
+      Duration? length;
+      try {
+        length = await player.getDuration();
+      } catch (_) {}
+      final wait = length == null || length == Duration.zero
+          ? const Duration(seconds: 8)
+          : length + const Duration(milliseconds: 600);
+      await completer.future.timeout(wait, onTimeout: () {});
       return true;
     } catch (e) {
       debugPrint('Ses çalınamadı ($path): $e');

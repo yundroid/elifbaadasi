@@ -2,53 +2,22 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../shared/ambient_clock.dart';
+
 /// Haritadaki canlı okyanus: balık sürüleri, zıplayan yunuslar, kaplumbağa,
 /// denizanası, kabarcıklar ve martılar. Tek bir ressamla çizilir.
-class OceanLife extends StatefulWidget {
-  const OceanLife({
-    super.key,
-    required this.islandCenters,
-    this.animate = true,
-  });
+class OceanLife extends StatelessWidget {
+  const OceanLife({super.key, required this.islandCenters});
 
   /// Ada merkezleri: canlılar adaların boş tarafına yerleştirilir.
   final List<Offset> islandCenters;
-  final bool animate;
-
-  @override
-  State<OceanLife> createState() => _OceanLifeState();
-}
-
-class _OceanLifeState extends State<OceanLife>
-    with SingleTickerProviderStateMixin {
-  // Uzun bir döngü: her canlının kendi hızı var, tekrar fark edilmez.
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 120),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.animate) _c.repeat();
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _c,
-        builder: (_, _) => CustomPaint(
-          painter: OceanLifePainter(
-            t: _c.value * 120,
-            islands: widget.islandCenters,
-          ),
+      child: AmbientBuilder(
+        builder: (_, t) => CustomPaint(
+          painter: OceanLifePainter(t: t, islands: islandCenters),
         ),
       ),
     ),

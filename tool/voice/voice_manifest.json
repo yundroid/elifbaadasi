@@ -139,6 +139,12 @@
   },
   {
     "category": "guide",
+    "path": "assets/audio/guide/fish_intro.mp3",
+    "lang": "tr",
+    "text": "Balıklar harf taşıyor! Duyduğun sesi taşıyan balığı yakala."
+  },
+  {
+    "category": "guide",
     "path": "assets/audio/guide/funfair_intro.mp3",
     "lang": "tr",
     "text": "Eğlence Adası’na hoş geldin! Öğrendiğin her şeyle oynamaya hazır mısın?"
@@ -153,7 +159,7 @@
     "category": "guide",
     "path": "assets/audio/guide/games_intro.mp3",
     "lang": "tr",
-    "text": "Köprüyü açmak için üç oyunu sırayla oyna!"
+    "text": "Köprüyü açmak için oyunları sırayla oyna!"
   },
   {
     "category": "guide",

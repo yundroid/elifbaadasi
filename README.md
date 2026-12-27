@@ -9,11 +9,12 @@ bir Flutter uygulaması.
 | Bölüm | İçerik |
 | --- | --- |
 | **Harfler Takımadası** (Ada 1–6) | 30 harf. Her harf 4 adımlı derstir: *Keşfet & Dinle* → *Parmağınla Çiz* → *Nokta / Parça Yerleştir* → *Hızlı Seçim* |
-| **Ada sonu mini oyunlar** | Harf adaları: *Ses Balonları*, *İkiz Harfler ve Nokta Avı*, *Hazine Sandığı*. Hareke adaları: *Ses Balonları* (hecelerle), *Hareke Ustası* (doğru işareti harfe sürükle), *Hazine Sandığı*. Kelimeler Adası: *Ses Balonları*, *Eksik Parça* (kelimenin kayıp harfini bul), *Hazine Sandığı*. Oyunlar bitince bir sonraki adanın köprüsü açılır. |
+| **Ada sonu mini oyunlar** | Harf adaları: *Ses Balonları*, *İkiz Harfler ve Nokta Avı*, *Balık Avı*, *Hazine Sandığı*. Hareke adaları: *Ses Balonları* (hecelerle), *Hareke Ustası* (doğru işareti harfe sürükle), *Balık Avı*, *Hazine Sandığı*. Kelimeler Adası: *Ses Balonları*, *Eksik Parça* (kelimenin kayıp harfini bul), *Balık Avı*, *Hazine Sandığı*. Her oyun 3 seviyelidir; seviye atladıkça hız, seçenek sayısı ve zorluk artar. Oyunlar bitince bir sonraki adanın köprüsü açılır. |
+| **Ada görünümleri** | Her adanın kendi şekli ve harf taşıyıcısı vardır: kumsalda çiçekler, mağarada kaplumbağalar, koyda deniz kabukları, Rüzgar Tepesi'nde ormandaki rüzgâr gülleri, Hazine Ormanı'nda dev hazine sandığı ve altın paralar, Zirve'de dağ yamacındaki bayraklar, harekelerde ayçiçekleri, cezm/şeddede tabela tutan sincaplar, medde balonlar, Kelimeler Adası'nda açık kitaplar. |
 | **Harekeler Takımadası** (Ada 7–9) | Üstün/Esre/Ötre, Cezm ve Şedde, Med harfleri. Dokun-dinle örnekleri, kısa/uzun karşılaştırmaları ve "dinle-seç" alıştırması. |
 | **Kelimeler Adası** (Ada 10) | 2, 3 ve 4 harfli Kur'an kelimeleri. Harf parçaları sürüklenip bırakılır, kutularda baş/orta/son yazılış formuna dönüşür ve kelime birleşir. |
 | **Deniz Feneri** (Ada 11) | Sübhaneke, Fâtiha, İhlâs, Kevser, Felak, Nâs, Rabbenâ duaları. Ayet ayet dinleme, ayet tekrarı (loop), kelime kelime altın karaoke vurgusu, Türkçe okunuş aç/kapa, kısa meal. |
-| **Eğlence Adası** (Ada 12) | Deniz fenerinden sonra. *Büyük Yarışma* (harf, hareke, cezm, şedde, med ve kelime soruları; üç can, usta modda süre ve seri) ile bütün müfredatı karıştıran *Ses Balonları*, *Hareke Ustası*, *Eksik Parça* ve *Hazine Sandığı*. Oyunların hepsi baştan açıktır. |
+| **Eğlence Adası** (Ada 12) | Deniz fenerinden sonra. *Büyük Yarışma* (harf, hareke, cezm, şedde, med ve kelime soruları; üç can, usta modda süre ve seri) ile bütün müfredatı karıştıran *Ses Balonları*, *Balık Avı*, *Hareke Ustası*, *Eksik Parça* ve *Hazine Sandığı*. Oyunların hepsi baştan açıktır. |
 | **Ebeveyn paneli** | Çarpma işlemiyle korunan ebeveyn kilidinin arkasında: gelişim raporu (yıldızlar, doğruluk, süre, en çok zorlanılan harfler), harf tablosu ve ayarlar (yaş modu, kaşif, sesler, okunuş, tüm adaları aç, sıfırla). |
 
 **Yaş modları**
@@ -22,9 +23,9 @@ bir Flutter uygulaması.
 | --- | --- | --- |
 | Yönlendirme | Metinsiz baykuş balonu, tamamen sesli | Metinli baykuş balonu |
 | Harf çizimi | Kontrol noktalarının %80'i, geniş tolerans | %90, dar tolerans |
-| Hafıza oyunu | 6 kart (aynı kartları eşleştir) | 12 kart (yazı ↔ adı/okunuşu) |
-| Ses Balonları | 5 balon, yavaş | 10 balon; her doğru cevapla hızlanır, çeldiriciler hedefe benzer (ikiz harf, aynı harfin başka harekesi), kaçırılan hedef de hata sayılır |
-| Diğer oyunlar | Az tur, 3 seçenek, işaret adları yazılı | Nokta Avı 7 tur ve 2 "noktasız" tuzak; Hareke Ustası 8 tur ve 4 seçenek; Eksik Parça 7 tur ve 4 seçenek; Büyük Yarışma 12 soru ve soru başına 12 saniye |
+| Hafıza oyunu | 3 seviye: 4 / 6 / 8 kart | 3 seviye: 8 / 12 / 16 kart; 2. seviyeden itibaren yazı ↔ adı/okunuşu |
+| Ses Balonları / Balık Avı | 3 seviye: 5 / 6 / 7 balon (balıkta 4 / 5 / 6), yavaş | 3 seviye: 8 / 10 / 12 balon (balıkta 6 / 8 / 10); her seviyede hızlanır, çeldiriciler hedefe benzer (ikiz harf, aynı harfin başka harekesi), kaçırılan hedef balon hata sayılır |
+| Diğer oyunlar | 3 seviye, toplam 10–13 tur; son seviyede 4 seçenek | Nokta Avı 4+5+6 tur ve artan "noktasız" tuzaklar; Hareke Ustası 5+6+7 tur, 4 seçenek, işaret adları gizli; Eksik Parça 4+5+6 tur; Büyük Yarışma 5+6+7 soru ve 15 / 12 / 9 saniye. Canlar bitince yalnızca o seviye baştan oynanır |
 | Diğer | Kelime kutularında silik ipucu | Hızlı geçişler, harf formları |
 
 ## Teknik yapı
@@ -55,7 +56,7 @@ lib/
 │   ├── onboarding/
 │   ├── map/                            # Ada haritası, ada kartı, harf adası alt sayfası
 │   ├── letter_lesson/                  # 4 adımlı ders, çizim tuvali, nokta yerleştirme tahtası
-│   ├── mini_games/                     # Oyun merkezi + 6 mini oyun
+│   ├── mini_games/                     # Oyun merkezi + 7 mini oyun
 │   ├── harakat_words/                  # Hareke dersi, kelime yapbozu
 │   ├── surahs/surah_player_screen.dart
 │   └── parent_dashboard/

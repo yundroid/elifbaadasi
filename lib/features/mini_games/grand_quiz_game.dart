@@ -192,7 +192,6 @@ class GrandQuizGame extends ConsumerStatefulWidget {
 class _GrandQuizGameState extends ConsumerState<GrandQuizGame>
     with SingleTickerProviderStateMixin {
   static const _maxLives = 3;
-  static const _timeLimit = Duration(seconds: 12);
 
   late final AudioService _audio;
   late final AgeMode _mode;
@@ -200,7 +199,7 @@ class _GrandQuizGameState extends ConsumerState<GrandQuizGame>
   late List<QuizQuestion> _questions;
   late final AnimationController _timer = AnimationController(
     vsync: this,
-    duration: _timeLimit,
+    duration: const Duration(seconds: 15),
   )..addStatusListener(_onTimer);
 
   int _index = 0;
@@ -211,61 +210,110 @@ class _GrandQuizGameState extends ConsumerState<GrandQuizGame>
   int? _chosen;
   bool _busy = false;
   bool _started = false;
+
+  /// Her soru sorulduğunda artar; eski sorunun gecikmiş sesleri yeni soruya
+  /// karışmasın diye.
+  int _askGen = 0;
   MascotMood _mood = MascotMood.idle;
 
   bool get _big => _mode == AgeMode.big;
   QuizQuestion get _q => _questions[_index];
+  LevelPlan get _plan =>
+      _big ? const LevelPlan([5, 6, 7]) : const LevelPlan([4, 4, 5]);
+  int get _level => _plan.levelOf(_index);
+
+  /// Usta modda seviye başına süre.
+  Duration get _timeLimit => Duration(seconds: const [15, 12, 9][_level]);
 
   @override
   void initState() {
     super.initState();
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
-    _newSet();
+    _questions = [
+      for (var l = 0; l < _plan.sizes.length; l++) ..._buildLevel(l),
+    ];
   }
 
-  void _newSet() {
-    _questions = buildQuiz(
-      _rnd,
-      count: _big ? 12 : 6,
-      optionCount: _big ? 4 : 3,
-      hard: _big,
-    );
-    _index = 0;
+  List<QuizQuestion> _buildLevel(int level) => buildQuiz(
+    _rnd,
+    count: _plan.sizes[level],
+    optionCount: _big || level == 2 ? 4 : 3,
+    hard: _big || level == 2,
+  );
+
+  /// Canlar bitince yalnızca içinde bulunulan seviye baştan oynanır.
+  void _restartLevel() {
+    final l = _level;
+    final start = _plan.startOf(l);
+    final fresh = _buildLevel(l);
+    _questions = [
+      ..._questions.take(start),
+      ...fresh,
+      ..._questions.skip(start + fresh.length),
+    ];
+    _index = start;
     _lives = _maxLives;
     _streak = 0;
   }
 
   @override
   void dispose() {
+    _askGen++;
     _timer.dispose();
     _audio.stopVoice();
     super.dispose();
   }
 
-  Future<void> _ask() async {
+  /// Soruyu gösterir: süre hemen başlar, ses arkadan çalar. (Önceden süre
+  /// sesin bitmesini bekliyordu; ses gecikince süre donmuş gibi görünüyordu.)
+  void _ask() {
     if (!mounted) return;
+    final gen = ++_askGen;
     final q = _q;
-    _timer.stop();
+    if (_big) {
+      // Dinleme sorularında sesin okunması için biraz ek süre.
+      _timer.duration =
+          _timeLimit + Duration(milliseconds: q.sound != null ? 2500 : 1500);
+      _timer.forward(from: 0);
+    }
+    _say(q, gen);
+  }
+
+  Future<void> _say(QuizQuestion q, int gen) async {
     await _audio.speakGuide(q.prompt.text, key: q.prompt.key);
-    if (!mounted || q != _q) return;
+    if (!mounted || gen != _askGen) return;
     if (q.sound != null) await q.sound!.play(_audio);
-    if (!mounted || q != _q || _busy) return;
-    if (_big) _timer.forward(from: 0);
+  }
+
+  /// Dinle düğmesi: yalnızca sesi tekrar çalar, süreye dokunmaz.
+  void _replay() {
+    if (_busy) return;
+    final q = _q;
+    if (q.sound != null) {
+      q.sound!.play(_audio);
+    } else {
+      _audio.speakGuide(q.prompt.text, key: q.prompt.key);
+    }
   }
 
   void _onTimer(AnimationStatus s) {
     if (s == AnimationStatus.completed && !_busy) _answer(null);
   }
 
-  Future<void> _start() async {
+  void _start() {
+    if (_started) return;
     setState(() => _started = true);
-    await _ask();
+    _audio.prefetch(
+      _questions.where((q) => q.sound != null).map((q) => q.sound!.assetPath),
+    );
+    _ask();
   }
 
   Future<void> _answer(int? i) async {
     if (_busy) return;
     _busy = true;
+    _askGen++;
     _timer.stop();
     final notifier = ref.read(progressProvider.notifier);
     final ok = i == _q.correct;
@@ -285,7 +333,11 @@ class _GrandQuizGameState extends ConsumerState<GrandQuizGame>
     notifier.recordAnswer(correct: ok, unitId: ok ? null : _q.answer.id);
     _audio.playSfx(ok ? Sfx.correct : Sfx.wrong);
     if (ok && _streak >= 3) _audio.playSfx(Sfx.star);
-    await Future<void>.delayed(Duration(milliseconds: ok ? 900 : 1600));
+    if (!ok) {
+      // Doğru cevabı duyur.
+      _q.answer.play(_audio);
+    }
+    await Future<void>.delayed(Duration(milliseconds: ok ? 900 : 1700));
     if (!mounted) return;
 
     if (_lives <= 0) {
@@ -295,37 +347,38 @@ class _GrandQuizGameState extends ConsumerState<GrandQuizGame>
       );
       if (!mounted) return;
       setState(() {
-        _newSet();
+        _restartLevel();
         _chosen = null;
         _busy = false;
         _mood = MascotMood.idle;
       });
-      await _ask();
+      _ask();
       return;
     }
 
     if (_index + 1 >= _questions.length) {
-      final stars = _mistakes == 0
-          ? 3
-          : _mistakes <= (_big ? 3 : 2)
-          ? 2
-          : 1;
       await finishMiniGame(
         context,
         ref,
         islandId: widget.islandId,
         gameId: GamePools.quiz,
-        stars: stars,
+        stars: starsForRun(_mistakes, _questions.length),
       );
       return;
     }
+    if (_plan.startsLevel(_index + 1)) {
+      _audio.playSfx(Sfx.unlock);
+      await showLevelUp(context, _level + 2);
+      if (!mounted) return;
+    }
     setState(() {
       _index++;
+      if (_plan.startOf(_level) == _index) _lives = _maxLives;
       _chosen = null;
       _busy = false;
       _mood = MascotMood.idle;
     });
-    await _ask();
+    _ask();
   }
 
   TileState _stateOf(int i) {
@@ -365,24 +418,30 @@ class _GrandQuizGameState extends ConsumerState<GrandQuizGame>
                 children: [
                   Row(
                     children: [
-                      RoundBadge(text: '${_index + 1} / ${_questions.length}'),
+                      LevelBadge(
+                        level: _level + 1,
+                        progress: _index - _plan.startOf(_level) + 1,
+                        goal: _plan.sizes[_level],
+                      ),
                       const Spacer(),
                       StreakBadge(streak: _streak),
                     ],
                   ),
                   const SizedBox(height: 10),
                   if (_big)
-                    AnimatedBuilder(
-                      animation: _timer,
-                      builder: (_, _) => ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: LinearProgressIndicator(
-                          value: 1 - _timer.value,
-                          minHeight: 12,
-                          backgroundColor: const Color(0x33FFFFFF),
-                          color: _timer.value > 0.7
-                              ? AppColors.error
-                              : AppColors.goldLight,
+                    RepaintBoundary(
+                      child: AnimatedBuilder(
+                        animation: _timer,
+                        builder: (_, _) => ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: LinearProgressIndicator(
+                            value: 1 - _timer.value,
+                            minHeight: 12,
+                            backgroundColor: const Color(0x33FFFFFF),
+                            color: _timer.value > 0.7
+                                ? AppColors.error
+                                : AppColors.goldLight,
+                          ),
                         ),
                       ),
                     ),
@@ -410,7 +469,7 @@ class _GrandQuizGameState extends ConsumerState<GrandQuizGame>
                             ),
                           ),
                         ),
-                        ListenButton(onTap: _ask, size: 54),
+                        ListenButton(onTap: _replay, size: 54),
                       ],
                     ),
                   ),

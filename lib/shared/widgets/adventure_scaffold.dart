@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../ambient_clock.dart';
 
 /// Tüm macera ekranlarının ortak iskeleti: okyanus arka planı, ahşap geri
 /// butonu, başlık ve isteğe bağlı alt bölüm (genelde Bilge Baykuş).
@@ -147,25 +148,7 @@ class OceanBackground extends StatefulWidget {
   State<OceanBackground> createState() => _OceanBackgroundState();
 }
 
-class _OceanBackgroundState extends State<OceanBackground>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 6),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.animate) _c.repeat();
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
+class _OceanBackgroundState extends State<OceanBackground> {
   @override
   Widget build(BuildContext context) {
     final colors = switch (widget.style) {
@@ -192,11 +175,13 @@ class _OceanBackgroundState extends State<OceanBackground>
           if (widget.style != OceanBackgroundStyle.sand)
             Positioned.fill(
               child: RepaintBoundary(
-                child: AnimatedBuilder(
-                  animation: _c,
-                  builder: (_, _) =>
-                      CustomPaint(painter: WavesPainter(phase: _c.value)),
-                ),
+                child: widget.animate
+                    ? AmbientBuilder(
+                        builder: (_, t) => CustomPaint(
+                          painter: WavesPainter(phase: (t / 6) % 1),
+                        ),
+                      )
+                    : CustomPaint(painter: WavesPainter(phase: 0)),
               ),
             ),
           Positioned.fill(child: widget.child),

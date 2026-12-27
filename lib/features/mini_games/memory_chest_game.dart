@@ -15,6 +15,7 @@ import '../../shared/widgets/adventure_scaffold.dart';
 import '../../shared/widgets/arabic_text.dart';
 import '../../shared/widgets/mascot_guide_widget.dart';
 import 'mini_games_hub_screen.dart';
+import 'widgets/game_widgets.dart';
 
 class MemoryCard {
   MemoryCard({required this.item, required this.showName});
@@ -62,39 +63,52 @@ class MemoryChestGame extends ConsumerStatefulWidget {
 class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
   late final AudioService _audio;
   late final AgeMode _mode;
-  late final List<MemoryCard> _cards;
+  late List<MemoryCard> _cards;
   final List<MemoryCard> _open = [];
+  final _rnd = math.Random();
+  int _level = 0;
   int _mistakes = 0;
+  int _totalPairs = 0;
   bool _locked = false;
   MascotMood _mood = MascotMood.idle;
 
   int get _pairs => _cards.length ~/ 2;
+
+  /// Seviye başına kart sayısı.
+  List<int> get _levelCards =>
+      _mode == AgeMode.big ? const [8, 12, 16] : const [4, 6, 8];
 
   @override
   void initState() {
     super.initState();
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
+    _deal();
+    _audio.prefetch(_cards.map((c) => c.item.assetPath));
+  }
+
+  void _deal() {
     final island = CurriculumRepository.island(widget.islandId);
-    final rnd = math.Random();
     var pool = GamePools.items(island);
-    final need = _mode.memoryCardCount ~/ 2;
+    final need = _levelCards[_level] ~/ 2;
     if (pool.length < need && island.section == IslandSection.letters) {
-      // Adada 5 harf var; usta modda önceki adaların harfleri de katılır.
+      // Adada 5 harf var; ileri seviyelerde önceki adaların harfleri de katılır.
       final earlier =
           CurriculumRepository.lettersUpTo(island)
               .map(GameItem.letter)
               .where((i) => !pool.contains(i))
               .toList()
-            ..shuffle(rnd);
-      pool = [...pool, ...earlier].take(need).toList();
+            ..shuffle(_rnd);
+      pool = [...pool, ...earlier];
     }
     _cards = buildMemoryDeck(
       pool,
-      cardCount: _mode.memoryCardCount,
-      nameCards: _mode == AgeMode.big,
-      random: rnd,
+      cardCount: math.min(_levelCards[_level], pool.length * 2),
+      // Usta mod 2. seviyeden itibaren: yazı ↔ adı/okunuşu.
+      nameCards: _mode == AgeMode.big && _level > 0,
+      random: _rnd,
     );
+    _totalPairs += _pairs;
   }
 
   @override
@@ -139,13 +153,25 @@ class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
     _locked = false;
 
     if (_cards.every((c) => c.matched) && mounted) {
-      final stars = _mistakes <= _pairs ~/ 2
-          ? 3
-          : _mistakes <= _pairs + 1
-          ? 2
-          : 1;
       await Future<void>.delayed(const Duration(milliseconds: 600));
       if (!mounted) return;
+      if (_level + 1 < _levelCards.length) {
+        _audio.playSfx(Sfx.unlock);
+        await showLevelUp(context, _level + 2);
+        if (!mounted) return;
+        setState(() {
+          _level++;
+          _mood = MascotMood.idle;
+          _deal();
+        });
+        return;
+      }
+      // Hafıza oyununda birkaç yanlış eşleşme doğaldır.
+      final stars = _mistakes <= _totalPairs ~/ 2
+          ? 3
+          : _mistakes <= _totalPairs + 2
+          ? 2
+          : 1;
       await finishMiniGame(
         context,
         ref,
@@ -159,21 +185,15 @@ class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
   @override
   Widget build(BuildContext context) {
     final columns = switch (_cards.length) {
-      <= 6 => 3,
+      4 => 2,
+      6 => 3,
       10 => 5,
       _ => 4,
     };
     final matched = _cards.where((c) => c.matched).length ~/ 2;
     return AdventureScaffold(
       title: 'Hazine Sandığı',
-      trailing: Text(
-        '💎 $matched / $_pairs',
-        style: const TextStyle(
-          color: AppColors.sand,
-          fontSize: 20,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
+      trailing: LevelBadge(level: _level + 1, progress: matched, goal: _pairs),
       bottom: Align(
         alignment: Alignment.centerLeft,
         child: MascotGuide(

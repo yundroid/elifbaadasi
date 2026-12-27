@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
-import '../../core/theme/app_theme.dart';
 import '../../data/curriculum_data.dart';
 import '../../data/voice_lines.dart';
 import '../../models/lesson_unit_model.dart';
@@ -14,6 +13,7 @@ import '../../shared/widgets/adventure_scaffold.dart';
 import '../../shared/widgets/mascot_guide_widget.dart';
 import '../letter_lesson/widgets/dot_placement_board.dart';
 import 'mini_games_hub_screen.dart';
+import 'widgets/game_widgets.dart';
 
 /// İkiz Harfler ve Nokta Avı: noktasız gövdeye (ٮ, ح, د...) istenen harfe göre
 /// doğru sayıda noktayı doğru yere yerleştir.
@@ -49,25 +49,45 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
     super.dispose();
   }
 
+  /// Seviye başına tur sayısı.
+  List<int> get _levelSizes =>
+      _mode == AgeMode.big ? const [4, 5, 6] : const [3, 3, 4];
+
+  /// Bir seviyedeki "nokta koyma!" tuzakları.
+  int _trapsFor(int level) =>
+      _mode == AgeMode.big ? level : (level == 2 ? 1 : 0);
+
+  int get _level {
+    var acc = 0;
+    for (var l = 0; l < _levelSizes.length; l++) {
+      acc += _levelSizes[l];
+      if (_round < acc) return l;
+    }
+    return _levelSizes.length - 1;
+  }
+
+  int get _levelStart => _levelSizes.take(_level).fold(0, (a, b) => a + b);
+
   List<LetterModel> _buildRounds() {
     final island = CurriculumRepository.island(widget.islandId);
     final pool = CurriculumRepository.dotHunterPool(island);
     final rnd = math.Random();
-    // Önce noktalı harfleri seç; noktasız ikizler ("nokta koyma!") de olabilir.
-    final dotted = pool.where((l) => l.hasDots).toList()..shuffle(rnd);
-    final plain = pool.where((l) => !l.hasDots).toList()..shuffle(rnd);
-    // Usta mod: daha çok tur ve "nokta koyma!" tuzakları.
-    final big = _mode == AgeMode.big;
-    final count = big ? 7 : 3;
-    final traps = big ? plain.take(2).toList() : const <LetterModel>[];
-    final rounds = <LetterModel>[
-      ...dotted.take(count - traps.length),
-      ...traps,
-    ];
-    while (rounds.length < count && dotted.isNotEmpty) {
-      rounds.add(dotted[rnd.nextInt(dotted.length)]);
+    final dotted = pool.where((l) => l.hasDots).toList();
+    final plain = pool.where((l) => !l.hasDots).toList();
+    final rounds = <LetterModel>[];
+    for (var level = 0; level < _levelSizes.length; level++) {
+      final count = _levelSizes[level];
+      final traps = plain.isEmpty ? 0 : _trapsFor(level);
+      final levelRounds = <LetterModel>[
+        for (var k = 0; k < traps; k++) plain[rnd.nextInt(plain.length)],
+      ];
+      final shuffled = List.of(dotted)..shuffle(rnd);
+      for (var k = 0; levelRounds.length < count && dotted.isNotEmpty; k++) {
+        levelRounds.add(shuffled[k % shuffled.length]);
+      }
+      rounds.addAll(levelRounds..shuffle(rnd));
     }
-    return rounds..shuffle(rnd);
+    return rounds;
   }
 
   LetterModel get _target => _rounds[_round];
@@ -96,7 +116,7 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
     await Future<void>.delayed(const Duration(milliseconds: 1300));
     if (!mounted) return;
     if (_round + 1 >= _rounds.length) {
-      final stars = IslandRules.starsForMistakes(_mistakes);
+      final stars = starsForRun(_mistakes, _rounds.length);
       await finishMiniGame(
         context,
         ref,
@@ -106,11 +126,17 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
       );
       return;
     }
+    final levelBefore = _level;
     setState(() {
       _round++;
       _mood = MascotMood.idle;
-      _busy = false;
     });
+    if (_level != levelBefore) {
+      _audio.playSfx(Sfx.unlock);
+      await showLevelUp(context, _level + 1);
+      if (!mounted) return;
+    }
+    _busy = false;
     _announce();
   }
 
@@ -120,13 +146,10 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
     final line = VoiceLines.dotHunter(target);
     return AdventureScaffold(
       title: 'Nokta Avı',
-      trailing: Text(
-        '${_round + 1} / ${_rounds.length}',
-        style: const TextStyle(
-          color: AppColors.sand,
-          fontSize: 20,
-          fontWeight: FontWeight.w900,
-        ),
+      trailing: LevelBadge(
+        level: _level + 1,
+        progress: _round - _levelStart + 1,
+        goal: _levelSizes[_level],
       ),
       bottom: Row(
         children: [
@@ -165,7 +188,7 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
               child: DotPlacementBoard(
                 key: ValueKey('board_$_round'),
                 target: target,
-                showReference: _mode == AgeMode.little,
+                showReference: _mode == AgeMode.little && _level < 2,
                 onChecked: _onChecked,
               ),
             ),

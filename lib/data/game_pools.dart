@@ -52,6 +52,12 @@ class GameItem {
     GameItemKind.word => audio.playWord(word!),
   };
 
+  String get assetPath => switch (kind) {
+    GameItemKind.letter => AudioService.letterPath(letter!),
+    GameItemKind.syllable => AudioService.syllablePath(syllable!),
+    GameItemKind.word => AudioService.wordPath(word!),
+  };
+
   /// Harekesiz ilk harf (benzer heceleri bulmak için).
   String get baseChar => arabic.isEmpty ? '' : stripMarks(arabic)[0];
 
@@ -135,14 +141,22 @@ abstract final class GamePools {
   static const marks = 'marks';
   static const missing = 'missing';
   static const quiz = 'quiz';
+  static const fish = 'fish';
 
   /// Adada oynanan oyunlar (sırasıyla).
   static List<String> gamesFor(IslandModel island) => switch (island.section) {
-    IslandSection.letters => const [balloons, dots, memory],
-    IslandSection.harakat => const [balloons, marks, memory],
-    IslandSection.words => const [balloons, missing, memory],
+    IslandSection.letters => const [balloons, dots, fish, memory],
+    IslandSection.harakat => const [balloons, marks, fish, memory],
+    IslandSection.words => const [balloons, missing, fish, memory],
     IslandSection.surahs => const [],
-    IslandSection.funfair => const [quiz, balloons, marks, missing, memory],
+    IslandSection.funfair => const [
+      quiz,
+      balloons,
+      fish,
+      marks,
+      missing,
+      memory,
+    ],
   };
 
   // --- Öğe havuzları ----------------------------------------------------------

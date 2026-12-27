@@ -15,6 +15,7 @@ import '../../shared/widgets/adventure_scaffold.dart';
 import '../../shared/widgets/arabic_text.dart';
 import '../../shared/widgets/mascot_guide_widget.dart';
 import 'mini_games_hub_screen.dart';
+import 'widgets/game_widgets.dart';
 
 class _Balloon {
   _Balloon({
@@ -43,10 +44,15 @@ class _Balloon {
   double shakeT = -1; // >=0 yanlış seçim sallantısı
   bool missed = false; // hedef balon kaçırıldı mı (usta mod)
 
+  /// Her karede yeniden kurulmasın diye balonun görünümü bir kez oluşturulur.
+  late final Widget view = RepaintBoundary(child: _BalloonView(balloon: this));
+
   bool get popping => popT >= 0;
 }
 
-/// Ses Balonları: yukarı süzülen balonlardan okunan harfi bul ve patlat.
+/// Ses Balonları: yukarı süzülen balonlardan okunan sesi bul ve patlat.
+/// 3 seviye: her seviyede daha çok balon, daha hızlı ve daha benzer
+/// çeldiriciler.
 class SoundBalloonsGame extends ConsumerStatefulWidget {
   const SoundBalloonsGame({super.key, required this.islandId});
   final String islandId;
@@ -72,6 +78,9 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
   late final List<GameItem> _pool;
   late final AgeMode _mode;
 
+  /// Balonların konumu her karede değişir; yalnızca oyun alanı yeniden
+  /// çizilsin diye ayrı bir bildirici kullanılır.
+  final _frame = ValueNotifier<int>(0);
   final List<_Balloon> _balloons = [];
   Duration _lastTick = Duration.zero;
   double _spawnTimer = 0;
@@ -79,17 +88,27 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
   int _sinceTarget = 0;
 
   late GameItem _target;
+  int _level = 0;
   int _score = 0;
   int _mistakes = 0;
+  bool _paused = true;
   bool _finished = false;
   MascotMood _mood = MascotMood.idle;
 
   bool get _big => _mode == AgeMode.big;
-  int get _goal => _big ? 10 : 5;
+  List<int> get _goals => _big ? const [8, 10, 12] : const [5, 6, 7];
+  int get _goal => _goals[_level];
+  int get _totalGoal => _goals.fold(0, (a, b) => a + b);
 
-  /// Usta modda her doğru cevapla oyun hızlanır.
-  double get _spawnEvery => _big ? math.max(0.55, 0.85 - _score * 0.03) : 1.3;
-  double get _speedBoost => _big ? 1 + _score * 0.06 : 1;
+  double get _spawnEvery {
+    final base = _big ? 0.85 : 1.3;
+    return math.max(0.5, base - _level * 0.15 - (_big ? _score * 0.02 : 0));
+  }
+
+  double get _speedBoost => 1 + _level * 0.2 + (_big ? _score * 0.03 : 0);
+
+  /// Benzer çeldirici olasılığı seviyeyle artar.
+  double get _similarChance => (_big ? 0.45 : 0.15) + _level * 0.15;
 
   @override
   void initState() {
@@ -98,14 +117,20 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
     _mode = ref.read(progressProvider).ageMode;
     final island = CurriculumRepository.island(widget.islandId);
     _pool = GamePools.items(island);
+    _audio.prefetch(_pool.map((i) => i.assetPath));
     _target = _pool[_rnd.nextInt(_pool.length)];
     _ticker = createTicker(_tick)..start();
-    Future.delayed(const Duration(milliseconds: 2800), _announce);
+    Future.delayed(const Duration(milliseconds: 2600), () {
+      if (!mounted) return;
+      _paused = false;
+      _announce();
+    });
   }
 
   @override
   void dispose() {
     _ticker.dispose();
+    _frame.dispose();
     _audio.stopVoice();
     super.dispose();
   }
@@ -120,12 +145,15 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
     _lastTick = elapsed;
     if (_finished) return;
 
-    _spawnTimer += dt;
-    if (_spawnTimer >= _spawnEvery) {
-      _spawnTimer = 0;
-      _spawn();
+    if (!_paused) {
+      _spawnTimer += dt;
+      if (_spawnTimer >= _spawnEvery) {
+        _spawnTimer = 0;
+        _spawn();
+      }
     }
 
+    var moodChanged = false;
     for (final b in _balloons) {
       if (b.popping) {
         b.popT += dt * 3;
@@ -136,6 +164,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
           b.missed = true;
           _mistakes++;
           _mood = MascotMood.oops;
+          moodChanged = true;
           _sinceTarget = 2;
         }
       }
@@ -145,7 +174,8 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
       }
     }
     _balloons.removeWhere((b) => b.y > 1.2 || b.popT > 1);
-    setState(() {});
+    _frame.value++;
+    if (moodChanged) setState(() {});
   }
 
   /// Hedefle aynı türden diğer öğeler (Eğlence Adası'nda harf/hece/kelime
@@ -165,10 +195,10 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
       item = _target;
       _sinceTarget = 0;
     } else {
-      // Usta modda çeldiricilerin çoğu hedefe benzer (ikiz harf, aynı harfin
-      // başka harekesi...).
+      // Çeldiricilerin bir kısmı hedefe benzer (ikiz harf, aynı harfin başka
+      // harekesi...). Seviye arttıkça daha çok.
       final similar = GamePools.similar(_target, _pool);
-      if (_big && similar.isNotEmpty && _rnd.nextDouble() < 0.55) {
+      if (similar.isNotEmpty && _rnd.nextDouble() < _similarChance) {
         item = similar[_rnd.nextInt(similar.length)];
       } else {
         final others = _distractors;
@@ -196,39 +226,65 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
   }
 
   void _tap(_Balloon b) {
-    if (b.popping || _finished) return;
+    if (b.popping || _finished || _paused) return;
     if (b.item == _target) {
       b.popT = 0;
       _audio.playSfx(Sfx.pop);
       ref.read(progressProvider.notifier).recordAnswer(correct: true);
-      _score++;
-      _mood = MascotMood.happy;
+      setState(() {
+        _score++;
+        _mood = MascotMood.happy;
+      });
       if (_score >= _goal) {
-        _finish();
+        _levelDone();
         return;
       }
-      // Yeni hedef
-      final others = _pool.where((l) => l != _target).toList();
-      _target = others[_rnd.nextInt(others.length)];
-      _sinceTarget = 2; // bir sonraki balon hedef olsun
-      Future.delayed(const Duration(milliseconds: 500), _announce);
+      _nextTarget();
     } else {
       b.shakeT = 0;
       _audio.playSfx(Sfx.wrong);
       ref
           .read(progressProvider.notifier)
           .recordAnswer(correct: false, unitId: _target.id);
-      _mistakes++;
-      _mood = MascotMood.oops;
+      setState(() {
+        _mistakes++;
+        _mood = MascotMood.oops;
+      });
     }
+  }
+
+  void _nextTarget() {
+    final others = _pool.where((l) => l != _target).toList();
+    _target = others[_rnd.nextInt(others.length)];
+    _sinceTarget = 2; // bir sonraki balon hedef olsun
+    Future.delayed(const Duration(milliseconds: 500), _announce);
+  }
+
+  Future<void> _levelDone() async {
+    if (_level + 1 >= _goals.length) {
+      await _finish();
+      return;
+    }
+    _paused = true;
+    _audio.playSfx(Sfx.unlock);
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    if (!mounted) return;
+    _balloons.clear();
+    setState(() {
+      _level++;
+      _score = 0;
+      _mood = MascotMood.idle;
+    });
+    await showLevelUp(context, _level + 1);
+    if (!mounted) return;
+    _paused = false;
+    _spawnTimer = _spawnEvery;
+    _nextTarget();
   }
 
   Future<void> _finish() async {
     _finished = true;
     _audio.playSfx(Sfx.correct);
-    final stars = _mistakes <= (_big ? 2 : 1)
-        ? 3
-        : (_mistakes <= (_big ? 5 : 4) ? 2 : 1);
     await Future<void>.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     await finishMiniGame(
@@ -236,7 +292,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
       ref,
       islandId: widget.islandId,
       gameId: CurriculumRepository.gameBalloons,
-      stars: stars,
+      stars: starsForRun(_mistakes, _totalGoal),
     );
   }
 
@@ -244,7 +300,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
   Widget build(BuildContext context) {
     return AdventureScaffold(
       title: 'Ses Balonları',
-      trailing: _ScoreBadge(score: _score, goal: _goal),
+      trailing: LevelBadge(level: _level + 1, progress: _score, goal: _goal),
       bottom: Row(
         children: [
           Expanded(
@@ -255,7 +311,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
               size: 80,
             ),
           ),
-          // Hedef harfi tekrar dinle
+          // Hedefi tekrar dinle
           GestureDetector(
             onTap: _announce,
             child: Container(
@@ -272,7 +328,8 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
                     color: AppColors.oceanDeep,
                     size: 34,
                   ),
-                  if (_mode == AgeMode.big) ...[
+                  // Usta modun ilk seviyesinde ad yardımı; sonra yalnızca ses.
+                  if (_big && _level == 0) ...[
                     const SizedBox(width: 6),
                     Text(
                       _target.label,
@@ -292,60 +349,39 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
         builder: (context, box) {
           const bw = 92.0;
           const bh = 116.0;
-          return Stack(
-            clipBehavior: Clip.hardEdge,
-            children: [
-              for (final b in _balloons)
-                Positioned(
-                  key: ValueKey(b.id),
-                  left:
-                      b.x * box.maxWidth -
-                      bw / 2 +
-                      math.sin(b.y * 8 + b.wobblePhase) * 10 +
-                      (b.shakeT >= 0
-                          ? math.sin(b.shakeT * math.pi * 8) * 10
-                          : 0),
-                  top: box.maxHeight * (1 - b.y) - bh / 2,
-                  width: bw,
-                  height: bh + 40,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapDown: (_) => _tap(b),
-                    child: b.popping
-                        ? CustomPaint(painter: _PopPainter(b.popT, b.color))
-                        : _BalloonView(balloon: b),
+          return ValueListenableBuilder<int>(
+            valueListenable: _frame,
+            builder: (context, _, _) => Stack(
+              clipBehavior: Clip.hardEdge,
+              children: [
+                for (final b in _balloons)
+                  Positioned(
+                    key: ValueKey(b.id),
+                    left:
+                        b.x * box.maxWidth -
+                        bw / 2 +
+                        math.sin(b.y * 8 + b.wobblePhase) * 10 +
+                        (b.shakeT >= 0
+                            ? math.sin(b.shakeT * math.pi * 8) * 10
+                            : 0),
+                    top: box.maxHeight * (1 - b.y) - bh / 2,
+                    width: bw,
+                    height: bh + 40,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapDown: (_) => _tap(b),
+                      child: b.popping
+                          ? CustomPaint(painter: _PopPainter(b.popT, b.color))
+                          : b.view,
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           );
         },
       ),
     );
   }
-}
-
-class _ScoreBadge extends StatelessWidget {
-  const _ScoreBadge({required this.score, required this.goal});
-  final int score;
-  final int goal;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-    decoration: BoxDecoration(
-      color: AppColors.woodLight,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: AppColors.wood, width: 3),
-    ),
-    child: Text(
-      '🎈 $score / $goal',
-      style: const TextStyle(
-        color: AppColors.sand,
-        fontWeight: FontWeight.w900,
-        fontSize: 18,
-      ),
-    ),
-  );
 }
 
 class _BalloonView extends StatelessWidget {

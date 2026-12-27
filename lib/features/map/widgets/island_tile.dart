@@ -5,13 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/game_pools.dart';
 import '../../../models/island_model.dart';
-import '../../../shared/widgets/arabic_text.dart';
+import '../../../shared/ambient_clock.dart';
 import '../../../shared/widgets/confetti_overlay.dart';
+import 'letter_holders.dart';
 
-/// Haritadaki ada: lagün, kumsal, çimen, palmiyeler, çiçekler ve hayvanlar.
-/// Üstünde o adada öğretilen harflerin/harekelerin taşları durur.
-/// Kilitliyse gri ve sisli, şu anki adaysa hafifçe zıplar ve parlar.
-class IslandTile extends StatefulWidget {
+/// Haritadaki ada. Her adanın kendi şekli ve teması var (kumsal, mağara,
+/// koy, orman, hazine sandığı, dağ, çiçek bahçesi...). O adada öğretilen
+/// harfler temaya uygun taşıyıcıların üstünde durur: çiçek, kaplumbağa,
+/// deniz kabuğu, rüzgâr gülü, altın, bayrak, sincap, balon, kitap.
+class IslandTile extends StatelessWidget {
   const IslandTile({
     super.key,
     required this.island,
@@ -20,7 +22,6 @@ class IslandTile extends StatefulWidget {
     required this.isCurrent,
     required this.stars,
     required this.onTap,
-    this.animate = true,
   });
 
   final IslandModel island;
@@ -29,30 +30,6 @@ class IslandTile extends StatefulWidget {
   final bool isCurrent;
   final int stars;
   final VoidCallback onTap;
-  final bool animate;
-
-  @override
-  State<IslandTile> createState() => _IslandTileState();
-}
-
-class _IslandTileState extends State<IslandTile>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _anim = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 6),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.animate) _anim.repeat();
-  }
-
-  @override
-  void dispose() {
-    _anim.dispose();
-    super.dispose();
-  }
 
   static const _greyscale = ColorFilter.matrix([
     0.33, 0.59, 0.11, 0, 20, //
@@ -61,43 +38,50 @@ class _IslandTileState extends State<IslandTile>
     0, 0, 0, 0.8, 0,
   ]);
 
+  static const _holderColors = [
+    Color(0xFFEF4444),
+    Color(0xFFF59E0B),
+    Color(0xFF10B981),
+    Color(0xFF3B82F6),
+    Color(0xFFA855F7),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final locked = !widget.unlocked;
-    final badges = GamePools.badges(widget.island);
-    final island = AnimatedBuilder(
-      animation: _anim,
-      builder: (context, _) {
-        final phase = _anim.value;
-        final glow = widget.isCurrent && !locked
-            ? (math.sin(phase * math.pi * 6) + 1) / 2
-            : 0.0;
-        return Transform.translate(
-          offset: Offset(0, -glow * 5),
-          child: CustomPaint(
-            painter: IslandPainter(
-              island: widget.island,
-              phase: phase,
-              glow: glow,
-            ),
-          ),
-        );
-      },
-    );
+    final locked = !unlocked;
+    final badges = GamePools.badges(island);
+    final theme = IslandTheme.of(island);
+    final slots = theme.slots(badges.length);
 
     Widget content = Stack(
-      alignment: Alignment.center,
       children: [
-        Positioned.fill(child: island),
-        if (badges.isNotEmpty)
+        Positioned.fill(
+          child: RepaintBoundary(
+            child: AmbientBuilder(
+              builder: (context, t) {
+                final phase = (t / 6) % 1;
+                final glow = isCurrent && !locked
+                    ? (math.sin(t * math.pi) + 1) / 2
+                    : 0.0;
+                return CustomPaint(
+                  painter: IslandPainter(
+                    island: island,
+                    phase: phase,
+                    glow: glow,
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        for (var i = 0; i < badges.length; i++)
           Align(
-            alignment: const Alignment(0, 0.12),
-            child: FractionallySizedBox(
-              widthFactor: 0.7,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: _LetterStones(texts: badges),
-              ),
+            alignment: slots[i],
+            child: LetterHolder(
+              text: badges[i],
+              style: theme.holder,
+              color: _holderColors[i % _holderColors.length],
+              size: theme.holderSize,
             ),
           ),
       ],
@@ -119,22 +103,22 @@ class _IslandTileState extends State<IslandTile>
     return Semantics(
       button: true,
       label:
-          '${widget.island.number}. ada: ${widget.island.title}${locked ? ', kilitli' : ''}',
+          '${island.number}. ada: ${island.title}${locked ? ', kilitli' : ''}',
       child: GestureDetector(
-        onTap: widget.onTap,
+        onTap: onTap,
         child: Column(
           children: [
             SizedBox(
               height: 28,
-              child: widget.completed || widget.stars > 0
-                  ? StarRow(stars: widget.stars, size: 24)
+              child: completed || stars > 0
+                  ? StarRow(stars: stars, size: 24)
                   : null,
             ),
             Expanded(
               child: Stack(
                 children: [
                   Positioned.fill(child: content),
-                  if (widget.completed)
+                  if (completed)
                     const Align(
                       alignment: Alignment(0.85, -0.75),
                       child: CircleAvatar(
@@ -150,10 +134,7 @@ class _IslandTileState extends State<IslandTile>
                 ],
               ),
             ),
-            _Sign(
-              text: '${widget.island.number}. ${widget.island.title}',
-              dimmed: locked,
-            ),
+            _Sign(text: '${island.number}. ${island.title}', dimmed: locked),
           ],
         ),
       ),
@@ -161,70 +142,101 @@ class _IslandTileState extends State<IslandTile>
   }
 }
 
-/// Adanın üstünde hafif kavisli dizilmiş harf taşları (sağdan sola).
-class _LetterStones extends StatelessWidget {
-  const _LetterStones({required this.texts});
-  final List<String> texts;
+/// Adanın harf taşıyıcısı ve taşıyıcıların yerleri.
+class IslandTheme {
+  const IslandTheme(
+    this.holder, {
+    this.holderSize = 38,
+    this.layout = IslandLayout.grass,
+  });
 
-  static const _colors = [
-    Color(0xFFEF4444),
-    Color(0xFFF59E0B),
-    Color(0xFF10B981),
-    Color(0xFF3B82F6),
-    Color(0xFFA855F7),
-  ];
+  final HolderStyle holder;
+  final double holderSize;
+  final IslandLayout layout;
 
-  @override
-  Widget build(BuildContext context) {
-    final n = texts.length;
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          for (var i = 0; i < n; i++)
-            Padding(
-              padding: EdgeInsets.only(
-                left: 3,
-                right: 3,
-                // Ortadakiler biraz yukarıda: kavis.
-                bottom: n < 3
-                    ? 0
-                    : (1 - ((i - (n - 1) / 2).abs() / (n / 2))) * 10,
-              ),
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 34),
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: _colors[i % _colors.length],
-                    width: 3,
-                  ),
-                  boxShadow: const [
-                    BoxShadow(color: Color(0x55000000), offset: Offset(0, 3)),
-                  ],
-                ),
-                child: ArabicText(
-                  texts[i],
-                  fontSize: 21,
-                  height: 1.5,
-                  fontWeight: FontWeight.w700,
-                  color: Color.lerp(
-                    _colors[i % _colors.length],
-                    Colors.black,
-                    0.35,
-                  )!,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
+  static IslandTheme of(IslandModel island) => switch (island.id) {
+    'island_1' => const IslandTheme(HolderStyle.flower),
+    'island_2' => const IslandTheme(
+      HolderStyle.turtle,
+      holderSize: 34,
+      layout: IslandLayout.beach,
+    ),
+    'island_3' => const IslandTheme(
+      HolderStyle.shell,
+      holderSize: 36,
+      layout: IslandLayout.beach,
+    ),
+    'island_4' => const IslandTheme(
+      HolderStyle.pinwheel,
+      holderSize: 36,
+      layout: IslandLayout.tall,
+    ),
+    'island_5' => const IslandTheme(
+      HolderStyle.coin,
+      holderSize: 34,
+      layout: IslandLayout.chest,
+    ),
+    'island_6' => const IslandTheme(
+      HolderStyle.flag,
+      holderSize: 34,
+      layout: IslandLayout.mountain,
+    ),
+    'island_7' => const IslandTheme(
+      HolderStyle.sunflower,
+      holderSize: 40,
+      layout: IslandLayout.tall,
+    ),
+    'island_8' => const IslandTheme(HolderStyle.squirrel, holderSize: 40),
+    'island_9' => const IslandTheme(
+      HolderStyle.balloon,
+      holderSize: 40,
+      layout: IslandLayout.sky,
+    ),
+    'island_10' => const IslandTheme(HolderStyle.book, holderSize: 40),
+    _ => const IslandTheme(HolderStyle.flower),
+  };
+
+  List<Alignment> slots(int n) {
+    List<Alignment> rows(
+      List<double> back,
+      double by,
+      List<double> front,
+      double fy,
+    ) => [
+      for (final x in back) Alignment(x, by),
+      for (final x in front) Alignment(x, fy),
+    ];
+    final (backY, frontY) = switch (layout) {
+      IslandLayout.grass => (-0.02, 0.4),
+      IslandLayout.beach => (0.3, 0.62),
+      IslandLayout.tall => (-0.2, 0.32),
+      IslandLayout.chest => (0.2, 0.58),
+      IslandLayout.sky => (-0.55, -0.15),
+      IslandLayout.mountain => (0.0, 0.0),
+    };
+    if (layout == IslandLayout.mountain) {
+      // Dağın yamaçlarına dikilmiş bayraklar.
+      const m = [
+        Alignment(-0.62, 0.3),
+        Alignment(-0.32, -0.12),
+        Alignment(0.02, -0.5),
+        Alignment(0.34, -0.12),
+        Alignment(0.64, 0.3),
+      ];
+      return n >= 5 ? m : m.sublist(0, n);
+    }
+    return switch (n) {
+      5 => rows([-0.52, 0, 0.52], backY, [-0.27, 0.27], frontY),
+      4 => rows([-0.3, 0.3], backY, [-0.3, 0.3], frontY),
+      3 => rows([-0.45, 0, 0.45], (backY + frontY) / 2, const [], 0),
+      2 => rows([-0.3, 0.3], (backY + frontY) / 2, const [], 0),
+      1 => [Alignment(0, (backY + frontY) / 2)],
+      _ => const [],
+    };
   }
 }
+
+enum IslandLayout { grass, beach, tall, chest, sky, mountain }
 
 class _Sign extends StatelessWidget {
   const _Sign({required this.text, required this.dimmed});
@@ -283,7 +295,7 @@ class FogPainter extends CustomPainter {
 }
 
 /// Ada çizimi. [phase] 0..1 sürekli döngü (palmiye salınımı, dönme dolap,
-/// yel değirmeni, kelebekler).
+/// kelebekler).
 class IslandPainter extends CustomPainter {
   IslandPainter({required this.island, this.phase = 0, this.glow = 0});
 
@@ -291,8 +303,15 @@ class IslandPainter extends CustomPainter {
   final double phase;
   final double glow;
 
-  /// Çimen her adada doğal yeşil; adanın rengi hafifçe karışır.
-  Color get color => Color.lerp(const Color(0xFF22C55E), island.color, 0.3)!;
+  /// Çimen rengi: temaya göre doğal tonlar.
+  Color get color => switch (island.id) {
+    'island_2' => const Color(0xFF6B8F71), // kayalık
+    'island_4' => const Color(0xFF15803D), // orman
+    'island_7' => const Color(0xFF4ADE80), // çayır
+    'island_9' => const Color(0xFF86EFAC),
+    _ => Color.lerp(const Color(0xFF22C55E), island.color, 0.25)!,
+  };
+
   double get _t => phase * math.pi * 2;
 
   @override
@@ -303,99 +322,130 @@ class IslandPainter extends CustomPainter {
 
     _base(canvas, w, h, c);
 
-    // Arka plan süsleri (taşların arkasında kalanlar)
     switch (island.id) {
-      case 'island_1':
-        _palm(canvas, c.translate(-w * 0.27, -h * 0.06), h * 0.42, 0);
-        _palm(canvas, c.translate(w * 0.28, -h * 0.08), h * 0.36, 1);
-      case 'island_2':
-        _cave(canvas, c.translate(w * 0.02, -h * 0.13), w * 0.3);
-        _palm(canvas, c.translate(-w * 0.3, -h * 0.04), h * 0.34, 2);
-      case 'island_3':
-        _palm(canvas, c.translate(w * 0.27, -h * 0.06), h * 0.42, 0);
-        _hut(canvas, c.translate(-w * 0.2, -h * 0.12), w * 0.2);
-      case 'island_4':
-        _windmill(canvas, c.translate(w * 0.2, -h * 0.1), h * 0.4);
-        _palm(canvas, c.translate(-w * 0.28, -h * 0.05), h * 0.32, 1);
-      case 'island_5':
-        _palm(canvas, c.translate(-w * 0.3, -h * 0.03), h * 0.4, 0);
-        _palm(canvas, c.translate(-w * 0.12, -h * 0.12), h * 0.46, 1);
-        _palm(canvas, c.translate(w * 0.26, -h * 0.07), h * 0.42, 2);
-        _parrot(canvas, c.translate(-w * 0.1, -h * 0.5));
-      case 'island_6':
-        _dock(canvas, c.translate(w * 0.32, h * 0.1), w);
-        _palm(canvas, c.translate(-w * 0.25, -h * 0.07), h * 0.4, 2);
+      case 'island_1': // Başlangıç Kumsalı: palmiyeler, çiçekler
+        _palm(canvas, c.translate(-w * 0.34, -h * 0.02), h * 0.42, 0);
+        _palm(canvas, c.translate(w * 0.35, -h * 0.04), h * 0.38, 1);
+        _flowers(canvas, c, w, h, 8);
+        _crab(canvas, c.translate(-w * 0.3, h * 0.17), _t);
+        _starfish(canvas, c.translate(w * 0.3, h * 0.17), 7);
+      case 'island_2': // Nokta Mağarası: kayalık ada, mağara
+        _rockyHill(canvas, c.translate(0, -h * 0.06), w);
+        _cave(canvas, c.translate(0, -h * 0.08), w * 0.34);
+        _palm(canvas, c.translate(w * 0.36, -h * 0.02), h * 0.32, 2);
+      case 'island_3': // Dalga Koyu: kulübe, palmiye, kayık
+        _hut(canvas, c.translate(-w * 0.18, -h * 0.1), w * 0.24);
+        _palm(canvas, c.translate(w * 0.22, -h * 0.08), h * 0.44, 0);
+        _palm(canvas, c.translate(-w * 0.38, -h * 0.02), h * 0.3, 1);
+        _starfish(canvas, c.translate(w * 0.38, h * 0.1), 6);
+        _shell(canvas, c.translate(-w * 0.4, h * 0.08));
+      case 'island_4': // Rüzgar Tepesi: orman
+        for (final (dx, dy, s) in const [
+          (-0.36, -0.06, 0.34),
+          (-0.18, -0.14, 0.44),
+          (0.02, -0.17, 0.5),
+          (0.2, -0.14, 0.42),
+          (0.37, -0.05, 0.34),
+        ]) {
+          _pine(canvas, c.translate(w * dx, h * dy), h * s);
+        }
+        _roundTree(
+          canvas,
+          c.translate(-w * 0.28, h * 0.05),
+          h * 0.22,
+          const Color(0xFF65A30D),
+        );
+        _roundTree(
+          canvas,
+          c.translate(w * 0.3, h * 0.06),
+          h * 0.2,
+          const Color(0xFF4D7C0F),
+        );
+      case 'island_5': // Hazine Ormanı: dev hazine sandığı
+        _palm(canvas, c.translate(-w * 0.36, -h * 0.04), h * 0.4, 0);
+        _palm(canvas, c.translate(w * 0.36, -h * 0.05), h * 0.38, 1);
+        _chest(canvas, c.translate(0, -h * 0.02), w * 0.56);
+        _parrot(canvas, c.translate(-w * 0.32, -h * 0.47));
+      case 'island_6': // Zirve Limanı: dağ
+        _mountain(canvas, c.translate(0, h * 0.02), w, h);
+        _dock(canvas, c.translate(w * 0.36, h * 0.12), w);
+      case 'island_7': // Üstün · Esre · Ötre: ayçiçeği tarlası
+        _flowers(canvas, c, w, h, 12);
+        _butterflies(canvas, c, w, h);
+      case 'island_8': // Cezm ve Şedde: meşe ağaçları, sincaplar
+        _roundTree(
+          canvas,
+          c.translate(-w * 0.3, -h * 0.12),
+          h * 0.34,
+          const Color(0xFF16A34A),
+        );
+        _roundTree(
+          canvas,
+          c.translate(w * 0.3, -h * 0.12),
+          h * 0.32,
+          const Color(0xFF15803D),
+        );
+        _roundTree(
+          canvas,
+          c.translate(0, -h * 0.2),
+          h * 0.38,
+          const Color(0xFF22C55E),
+        );
+        _flowers(canvas, c, w, h, 5);
+      case 'island_9': // Med Harfleri: çayır ve gökkuşağı
+        _rainbow(canvas, c.translate(0, -h * 0.02), w * 0.36);
+        _flowers(canvas, c, w, h, 10);
+        _butterflies(canvas, c, w, h);
+      case 'island_10': // Kelimeler Adası
+        _turtle(canvas, c.translate(w * 0.3, h * 0.18));
+        _palm(canvas, c.translate(-w * 0.36, -h * 0.02), h * 0.38, 0);
+        _palm(canvas, c.translate(w * 0.36, -h * 0.03), h * 0.34, 1);
+        _flowers(canvas, c, w, h, 6);
       case 'island_11':
         _lighthouse(canvas, c.translate(w * 0.16, -h * 0.06), w);
         _palm(canvas, c.translate(-w * 0.28, -h * 0.03), h * 0.32, 0);
+        _crab(canvas, c.translate(-w * 0.1, h * 0.16), _t);
       case 'island_12':
         _ferrisWheel(canvas, c.translate(-w * 0.12, -h * 0.12), w * 0.26);
         _tent(canvas, c.translate(w * 0.22, -h * 0.06), w * 0.24);
         _balloons(canvas, c.translate(w * 0.36, -h * 0.4));
-      default:
-        // Hareke ve kelime adaları: çiçek bahçesi ve palmiyeler.
-        _palm(
-          canvas,
-          c.translate(-w * 0.29, -h * 0.05),
-          h * 0.38,
-          island.index,
-        );
-        _palm(
-          canvas,
-          c.translate(w * 0.29, -h * 0.07),
-          h * 0.34,
-          island.index + 1,
-        );
+        _flowers(canvas, c, w, h, 4);
     }
+  }
 
-    // Ön plan: çiçekler ve kumsal hayvanları
-    final flowerColors = [
-      const Color(0xFFF472B6),
-      const Color(0xFFFDE047),
+  void _flowers(Canvas canvas, Offset c, double w, double h, int n) {
+    const cols = [
+      Color(0xFFF472B6),
+      Color(0xFFFDE047),
       Colors.white,
-      const Color(0xFFFB923C),
-      const Color(0xFFC084FC),
+      Color(0xFFFB923C),
+      Color(0xFFC084FC),
+      Color(0xFFF87171),
     ];
     final seed = island.index;
-    for (var i = 0; i < 6; i++) {
-      final a = (i / 6) * math.pi + 0.2 + seed * 0.3;
+    for (var i = 0; i < n; i++) {
+      final a = (i / n) * math.pi * 2 + seed * 0.7;
       final p = c.translate(
         math.cos(a) * w * 0.27,
-        -h * 0.02 + math.sin(a) * h * 0.1,
+        -h * 0.03 + math.sin(a) * h * 0.11,
       );
-      _flower(canvas, p, flowerColors[(i + seed) % flowerColors.length], 4.5);
+      _flower(canvas, p, cols[(i + seed) % cols.length], 4.2);
     }
+  }
 
-    switch (island.index % 4) {
-      case 0:
-        _crab(canvas, c.translate(-w * 0.22, h * 0.15), _t);
-        _starfish(canvas, c.translate(w * 0.25, h * 0.15), 7);
-      case 1:
-        _turtle(canvas, c.translate(w * 0.24, h * 0.14));
-        _shell(canvas, c.translate(-w * 0.26, h * 0.13));
-      case 2:
-        _crab(canvas, c.translate(w * 0.22, h * 0.15), _t + 1);
-        _shell(canvas, c.translate(-w * 0.2, h * 0.16));
-      case 3:
-        _starfish(canvas, c.translate(-w * 0.24, h * 0.14), 7);
-        _turtle(canvas, c.translate(w * 0.22, h * 0.15));
-    }
-
-    // Kelebekler
-    if (island.section != IslandSection.surahs) {
-      for (var i = 0; i < 2; i++) {
-        final bt = _t + i * 2.1;
-        final p = c.translate(
-          math.cos(bt) * w * 0.22 * (i.isEven ? 1 : -1),
-          -h * 0.38 + math.sin(bt * 2) * h * 0.05,
-        );
-        _butterfly(
-          canvas,
-          p,
-          bt * 6,
-          i.isEven ? const Color(0xFFF472B6) : const Color(0xFFFACC15),
-        );
-      }
+  void _butterflies(Canvas canvas, Offset c, double w, double h) {
+    for (var i = 0; i < 2; i++) {
+      final bt = _t + i * 2.1;
+      final p = c.translate(
+        math.cos(bt) * w * 0.3 * (i.isEven ? 1 : -1),
+        -h * 0.42 + math.sin(bt * 2) * h * 0.05,
+      );
+      _butterfly(
+        canvas,
+        p,
+        bt * 6,
+        i.isEven ? const Color(0xFFF472B6) : const Color(0xFFFACC15),
+      );
     }
   }
 
@@ -869,39 +919,6 @@ class IslandPainter extends CustomPainter {
     }
   }
 
-  void _windmill(Canvas canvas, Offset base, double h) {
-    final tower = Path()
-      ..moveTo(base.dx - h * 0.12, base.dy)
-      ..lineTo(base.dx - h * 0.06, base.dy - h * 0.7)
-      ..lineTo(base.dx + h * 0.06, base.dy - h * 0.7)
-      ..lineTo(base.dx + h * 0.12, base.dy)
-      ..close();
-    canvas.drawPath(tower, Paint()..color = const Color(0xFFFEF3C7));
-    canvas.drawRect(
-      Rect.fromCenter(
-        center: base.translate(0, -h * 0.12),
-        width: h * 0.08,
-        height: h * 0.16,
-      ),
-      Paint()..color = const Color(0xFF92400E),
-    );
-    final hub = base.translate(0, -h * 0.7);
-    final blade = Paint()..color = const Color(0xFFEF4444);
-    for (var k = 0; k < 4; k++) {
-      final a = _t * 2 + k * math.pi / 2;
-      canvas.save();
-      canvas.translate(hub.dx, hub.dy);
-      canvas.rotate(a);
-      canvas.drawRect(Rect.fromLTWH(-h * 0.035, 0, h * 0.07, h * 0.36), blade);
-      canvas.drawRect(
-        Rect.fromLTWH(-h * 0.035, h * 0.06, h * 0.07, h * 0.04),
-        Paint()..color = Colors.white,
-      );
-      canvas.restore();
-    }
-    canvas.drawCircle(hub, h * 0.04, Paint()..color = const Color(0xFF78350F));
-  }
-
   void _dock(Canvas canvas, Offset p, double w) {
     final plank = Paint()..color = const Color(0xFFB45309);
     canvas.drawRect(
@@ -1107,6 +1124,251 @@ class IslandPainter extends CustomPainter {
         b.translate(-2, -3),
         1.5,
         Paint()..color = const Color(0x99FFFFFF),
+      );
+    }
+  }
+
+  void _pine(Canvas canvas, Offset base, double height) {
+    canvas.drawRect(
+      Rect.fromCenter(
+        center: base.translate(0, -height * 0.08),
+        width: 4,
+        height: height * 0.18,
+      ),
+      Paint()..color = const Color(0xFF78350F),
+    );
+    const cols = [Color(0xFF14532D), Color(0xFF166534), Color(0xFF15803D)];
+    for (var k = 0; k < 3; k++) {
+      final y = base.dy - height * (0.15 + k * 0.25);
+      final hw = height * (0.3 - k * 0.07);
+      final sway = math.sin(_t + base.dx) * 1.2 * k;
+      canvas.drawPath(
+        Path()
+          ..moveTo(base.dx - hw, y)
+          ..lineTo(base.dx + sway, y - height * 0.4)
+          ..lineTo(base.dx + hw, y)
+          ..close(),
+        Paint()..color = cols[k],
+      );
+    }
+  }
+
+  void _roundTree(Canvas canvas, Offset base, double height, Color leaf) {
+    canvas.drawRect(
+      Rect.fromCenter(
+        center: base.translate(0, -height * 0.2),
+        width: 6,
+        height: height * 0.4,
+      ),
+      Paint()..color = const Color(0xFF92400E),
+    );
+    final c = base.translate(0, -height * 0.62);
+    final r = height * 0.36;
+    final light = Color.lerp(leaf, Colors.white, 0.25)!;
+    for (final o in [
+      Offset(-r * 0.5, r * 0.15),
+      Offset(r * 0.5, r * 0.15),
+      Offset.zero,
+      Offset(0, -r * 0.4),
+    ]) {
+      canvas.drawCircle(c + o, r * 0.65, Paint()..color = leaf);
+    }
+    canvas.drawCircle(
+      c.translate(-r * 0.25, -r * 0.3),
+      r * 0.3,
+      Paint()..color = light,
+    );
+    // Meyveler
+    for (final o in [
+      Offset(-r * 0.4, r * 0.1),
+      Offset(r * 0.45, -r * 0.05),
+      Offset(r * 0.05, r * 0.35),
+    ]) {
+      canvas.drawCircle(c + o, 2.4, Paint()..color = const Color(0xFFEF4444));
+    }
+  }
+
+  void _rockyHill(Canvas canvas, Offset c, double w) {
+    final rock = Path()
+      ..moveTo(c.dx - w * 0.36, c.dy + w * 0.05)
+      ..lineTo(c.dx - w * 0.26, c.dy - w * 0.16)
+      ..lineTo(c.dx - w * 0.1, c.dy - w * 0.26)
+      ..lineTo(c.dx + w * 0.12, c.dy - w * 0.27)
+      ..lineTo(c.dx + w * 0.28, c.dy - w * 0.14)
+      ..lineTo(c.dx + w * 0.36, c.dy + w * 0.05)
+      ..close();
+    canvas.drawPath(
+      rock,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFD6D3D1), Color(0xFF78716C)],
+        ).createShader(Rect.fromCenter(center: c, width: w, height: w * 0.6)),
+    );
+    final crack = Paint()
+      ..color = const Color(0x6644403C)
+      ..strokeWidth = 1.5;
+    canvas.drawLine(
+      c.translate(-w * 0.2, -w * 0.1),
+      c.translate(-w * 0.14, -w * 0.02),
+      crack,
+    );
+    canvas.drawLine(
+      c.translate(w * 0.18, -w * 0.12),
+      c.translate(w * 0.24, -w * 0.03),
+      crack,
+    );
+  }
+
+  void _chest(Canvas canvas, Offset c, double cw) {
+    final ch = cw * 0.5;
+    final body = Rect.fromCenter(
+      center: c.translate(0, -ch * 0.1),
+      width: cw,
+      height: ch,
+    );
+    // Açık kapak (arkada)
+    final lid = Path()
+      ..moveTo(body.left + 4, body.top)
+      ..lineTo(body.left + cw * 0.1, body.top - ch * 0.75)
+      ..lineTo(body.right - cw * 0.1, body.top - ch * 0.75)
+      ..lineTo(body.right - 4, body.top)
+      ..close();
+    canvas.drawPath(lid, Paint()..color = const Color(0xFF7C2D12));
+    canvas.drawPath(
+      lid,
+      Paint()
+        ..color = const Color(0xFFFACC15)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3,
+    );
+    // Altın yığını ve parıltı
+    final glowA = (math.sin(_t * 2) + 1) / 2;
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: body.topCenter.translate(0, 2),
+        width: cw * 0.9,
+        height: ch * 0.5,
+      ),
+      Paint()
+        ..color = Color.fromRGBO(253, 224, 71, 0.4 + glowA * 0.3)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: body.topCenter.translate(0, 2),
+        width: cw * 0.9,
+        height: ch * 0.4,
+      ),
+      Paint()..color = const Color(0xFFFBBF24),
+    );
+    // Gövde
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(body, const Radius.circular(6)),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFB45309), Color(0xFF7C2D12)],
+        ).createShader(body),
+    );
+    final band = Paint()..color = const Color(0xFFFACC15);
+    canvas.drawRect(Rect.fromLTWH(body.left, body.top, cw, 4), band);
+    canvas.drawRect(Rect.fromLTWH(body.left, body.bottom - 4, cw, 4), band);
+    canvas.drawRect(
+      Rect.fromLTWH(body.left + cw * 0.12, body.top, 4, ch),
+      band,
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(body.right - cw * 0.12 - 4, body.top, 4, ch),
+      band,
+    );
+    // Parıltı yıldızları
+    for (var k = 0; k < 3; k++) {
+      final a = (math.sin(_t * 3 + k * 2) + 1) / 2;
+      final p = body.topCenter.translate(
+        (k - 1) * cw * 0.3,
+        -ch * (0.3 + k % 2 * 0.2),
+      );
+      final sp = Paint()
+        ..color = Color.fromRGBO(255, 255, 255, a)
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round;
+      canvas.drawLine(p.translate(-4, 0), p.translate(4, 0), sp);
+      canvas.drawLine(p.translate(0, -4), p.translate(0, 4), sp);
+    }
+  }
+
+  void _mountain(Canvas canvas, Offset c, double w, double h) {
+    final base = c.dy + h * 0.02;
+    final peak = Offset(c.dx, c.dy - h * 0.62);
+    final mountain = Path()
+      ..moveTo(c.dx - w * 0.42, base)
+      ..lineTo(c.dx - w * 0.2, c.dy - h * 0.3)
+      ..lineTo(peak.dx, peak.dy)
+      ..lineTo(c.dx + w * 0.22, c.dy - h * 0.32)
+      ..lineTo(c.dx + w * 0.42, base)
+      ..close();
+    canvas.drawPath(
+      mountain,
+      Paint()
+        ..shader =
+            const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF94A3B8), Color(0xFF4D7C0F), Color(0xFF15803D)],
+              stops: [0.2, 0.6, 1],
+            ).createShader(
+              Rect.fromLTRB(c.dx - w * 0.42, peak.dy, c.dx + w * 0.42, base),
+            ),
+    );
+    // Gölgeli yan
+    canvas.drawPath(
+      Path()
+        ..moveTo(peak.dx, peak.dy)
+        ..lineTo(c.dx + w * 0.22, c.dy - h * 0.32)
+        ..lineTo(c.dx + w * 0.42, base)
+        ..lineTo(c.dx + w * 0.05, base)
+        ..close(),
+      Paint()..color = const Color(0x22000000),
+    );
+    // Karlı zirve
+    canvas.drawPath(
+      Path()
+        ..moveTo(peak.dx, peak.dy)
+        ..lineTo(peak.dx - w * 0.09, peak.dy + h * 0.13)
+        ..lineTo(peak.dx - w * 0.03, peak.dy + h * 0.1)
+        ..lineTo(peak.dx + w * 0.02, peak.dy + h * 0.14)
+        ..lineTo(peak.dx + w * 0.09, peak.dy + h * 0.12)
+        ..close(),
+      Paint()..color = Colors.white,
+    );
+    // Eteklerde çamlar
+    for (final dx in const [-0.34, -0.24, 0.26, 0.35]) {
+      _pine(canvas, Offset(c.dx + w * dx, base - 2), h * 0.18);
+    }
+  }
+
+  void _rainbow(Canvas canvas, Offset c, double r) {
+    const cols = [
+      Color(0xAAEF4444),
+      Color(0xAAF59E0B),
+      Color(0xAAFACC15),
+      Color(0xAA22C55E),
+      Color(0xAA3B82F6),
+      Color(0xAAA855F7),
+    ];
+    for (var k = 0; k < cols.length; k++) {
+      canvas.drawArc(
+        Rect.fromCircle(center: c, radius: r - k * 4),
+        math.pi,
+        math.pi,
+        false,
+        Paint()
+          ..color = cols[k]
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4,
       );
     }
   }

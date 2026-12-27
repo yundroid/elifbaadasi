@@ -6,6 +6,7 @@ import 'package:elif_ba_adasi/data/game_pools.dart';
 import 'package:elif_ba_adasi/features/mini_games/grand_quiz_game.dart';
 import 'package:elif_ba_adasi/models/island_model.dart';
 import 'package:elif_ba_adasi/models/user_progress_model.dart';
+import 'package:elif_ba_adasi/features/mini_games/widgets/game_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -32,7 +33,7 @@ void main() {
       CurriculumRepository.islands[last.index - 1].section,
       IslandSection.surahs,
     );
-    expect(GamePools.gamesFor(last), hasLength(5));
+    expect(GamePools.gamesFor(last), hasLength(6));
   });
 
   test('hareke ustası turları: doğru seçenek cevabı oluşturur', () {
@@ -115,5 +116,25 @@ void main() {
   test('usta modda hafıza 12 kart', () {
     expect(AgeMode.big.memoryCardCount, 12);
     expect(AgeMode.little.memoryCardCount, 6);
+  });
+
+  test('LevelPlan seviye sınırlarını doğru hesaplar', () {
+    const plan = LevelPlan([4, 5, 6]);
+    expect(plan.total, 15);
+    expect(plan.levelOf(0), 0);
+    expect(plan.levelOf(3), 0);
+    expect(plan.levelOf(4), 1);
+    expect(plan.levelOf(14), 2);
+    expect(plan.startOf(2), 9);
+    expect(plan.startsLevel(4), isTrue);
+    expect(plan.startsLevel(9), isTrue);
+    expect(plan.startsLevel(5), isFalse);
+    expect(plan.startsLevel(0), isFalse);
+  });
+
+  test('starsForRun hata oranına göre yıldız verir', () {
+    expect(starsForRun(0, 20), 3);
+    expect(starsForRun(5, 20), 2);
+    expect(starsForRun(10, 20), 1);
   });
 }
