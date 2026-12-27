@@ -105,7 +105,7 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
   void _openComingSoon(ComingSoonIsland island) {
     ref.read(audioServiceProvider).playSfx(Sfx.tap);
     setState(() {
-      _guide = VoiceLines.comingSoon(island);
+      _guide = VoiceLines.comingSoon;
       _mood = MascotMood.talking;
     });
     showDialog<void>(
@@ -121,11 +121,11 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(island.emoji, style: const TextStyle(fontSize: 64)),
-              Text(
-                island.title,
+              const Text('🏝️', style: TextStyle(fontSize: 64)),
+              const Text(
+                'Gizemli Ada',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w900,
                   color: AppColors.wood,
@@ -141,13 +141,10 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              Text(
-                island.description,
+              const Text(
+                'Bu adada neler olacak? Çok yakında göreceksin!',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 18),
               WoodenButton(

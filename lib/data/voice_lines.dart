@@ -35,9 +35,9 @@ abstract final class VoiceLines {
     'Bir adaya dokun ve keşfe başla!',
   );
 
-  static VoiceLine comingSoon(ComingSoonIsland island) => VoiceLine(
-    'soon_${island.id}',
-    '${island.title} yapım aşamasında, çok yakında açılacak! ${island.description}',
+  static const comingSoon = VoiceLine(
+    'coming_soon',
+    'Bu ada yapım aşamasında. Çok yakında açılacak, sürprizler seni bekliyor!',
   );
 
   static VoiceLine mapLocked(IslandModel island) => VoiceLine(
@@ -77,7 +77,7 @@ abstract final class VoiceLines {
   );
   static const matchIntro = VoiceLine(
     'match_intro',
-    'Aynı harften üç tanesini yan yana getir ve patlat! Yukarıdaki harfi topla.',
+    'Aynı şekerden üç tanesini yan yana getir ve patlat! Yukarıdaki harfi topla.',
   );
   static const raceIntro = VoiceLine(
     'race_intro',
@@ -182,7 +182,7 @@ abstract final class VoiceLines {
     mapIntro,
     // İlk ada hiç kilitli olmaz.
     for (final i in CurriculumRepository.islands.skip(1)) mapLocked(i),
-    for (final i in CurriculumRepository.comingSoon) comingSoon(i),
+    comingSoon,
     for (final l in CurriculumRepository.letters)
       for (var s = 0; s < 4; s++) lessonStep(l, s),
     gamesIntro,

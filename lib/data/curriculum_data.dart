@@ -755,35 +755,12 @@ class CurriculumRepository {
   static IslandModel island(String id) => islands.firstWhere((i) => i.id == id);
 
   /// Haritanın tepesinde sisler içinde bekleyen, yakında gelecek adalar.
+  /// Ne olacakları henüz belli değil; bu yüzden adları yok.
   static const List<ComingSoonIsland> comingSoon = [
-    ComingSoonIsland(
-      id: 'soon_dua',
-      title: 'Dualar Bahçesi',
-      emoji: '🤲',
-      description: 'Yemek, uyku ve yolculuk duaları burada seni bekleyecek.',
-      color: Color(0xFF34D399),
-    ),
-    ComingSoonIsland(
-      id: 'soon_esma',
-      title: 'Güzel İsimler Vadisi',
-      emoji: '🌙',
-      description: 'Allah\'ın güzel isimlerini oyunlarla öğreneceğiz.',
-      color: Color(0xFF818CF8),
-    ),
-    ComingSoonIsland(
-      id: 'soon_kissa',
-      title: 'Hikâye Ormanı',
-      emoji: '📖',
-      description: 'Peygamberlerin güzel hikâyelerini dinleyeceğiz.',
-      color: Color(0xFFF59E0B),
-    ),
-    ComingSoonIsland(
-      id: 'soon_tecvid',
-      title: 'Yıldız Rasathanesi',
-      emoji: '🔭',
-      description: 'Güzel okuma kurallarını yıldız toplayarak keşfedeceğiz.',
-      color: Color(0xFF38BDF8),
-    ),
+    ComingSoonIsland(id: 'soon_1', color: Color(0xFF34D399)),
+    ComingSoonIsland(id: 'soon_2', color: Color(0xFF818CF8)),
+    ComingSoonIsland(id: 'soon_3', color: Color(0xFFF59E0B)),
+    ComingSoonIsland(id: 'soon_4', color: Color(0xFF38BDF8)),
   ];
 
   /// Harf adasının harfleri; diğer adalar için boş liste.

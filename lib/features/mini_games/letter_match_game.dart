@@ -12,6 +12,7 @@ import '../../data/game_pools.dart';
 import '../../data/voice_lines.dart';
 import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
+import '../../shared/ambient_clock.dart';
 import '../../shared/widgets/arabic_text.dart';
 import '../../shared/widgets/mascot_guide_widget.dart';
 import 'mini_games_hub_screen.dart';
@@ -178,15 +179,6 @@ class LetterMatchGame extends ConsumerStatefulWidget {
 }
 
 class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
-  static const _colors = [
-    Color(0xFFEF4444),
-    Color(0xFFF59E0B),
-    Color(0xFF22C55E),
-    Color(0xFF3B82F6),
-    Color(0xFFA855F7),
-    Color(0xFFEC4899),
-  ];
-
   final _rnd = math.Random();
   final _fx = GameFx();
   final _boardKey = GlobalKey();
@@ -238,13 +230,23 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
     super.dispose();
   }
 
+  /// Şekerin ortasına sığan kısa öğeler (harf, hece). Uzun kelimeler tahtayı
+  /// karıştırır; yeterince kısa öğe yoksa hepsi kullanılır.
+  List<GameItem> get _candyPool {
+    final short = _pool
+        .where((i) => stripMarks(i.arabic).runes.length <= 2)
+        .toList();
+    return short.length >= _kindCounts.last ? short : _pool;
+  }
+
   void _startLevel() {
-    final shuffled = List.of(_pool)..shuffle(_rnd);
+    final pool = _candyPool;
+    final shuffled = List.of(pool)..shuffle(_rnd);
     final n = math.min(_kindCounts[_level], shuffled.length);
     // Usta modda benzer öğeler (ikiz harf, aynı harfin başka harekesi) aynı
     // tahtada: dikkat ister.
     final first = shuffled.first;
-    final similar = _big ? GamePools.similar(first, _pool) : <GameItem>[];
+    final similar = _big ? GamePools.similar(first, pool) : <GameItem>[];
     final chosen = <GameItem>[first, ...similar.take(1)];
     for (final i in shuffled) {
       if (chosen.length >= n) break;
@@ -268,7 +270,9 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
     _hintTimer?.cancel();
     if (_hint.isNotEmpty) setState(() => _hint = {});
     // Minik kaşif uzun süre hamle yapmazsa bir hamle parlar.
-    _hintTimer = Timer(Duration(seconds: _big ? 12 : 7), () {
+    // İlk seviyenin başında nasıl oynanacağı hemen gösterilir.
+    final firstMove = _level == 0 && _moves == 0;
+    _hintTimer = Timer(Duration(seconds: firstMove ? 4 : (_big ? 12 : 7)), () {
       if (!mounted || _busy) return;
       final moves = _board.findMoves();
       if (moves.isEmpty) return;
@@ -436,7 +440,7 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
   Widget build(BuildContext context) {
     final limit = _moveLimit;
     return AdventureScaffold(
-      title: 'Üçle Patlat',
+      title: 'Şeker Bahçesi',
       trailing: RoundBadge(text: 'Sv ${_level + 1}'),
       bottom: MascotGuide(
         message: VoiceLines.matchIntro.text,
@@ -452,7 +456,8 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
             children: [
               _GoalBar(
                 target: _target,
-                color: _colors[_targetKind],
+                kind: _targetKind,
+                color: _CandyPainter.colors[_targetKind],
                 collected: _collected,
                 goal: _goals[_level],
                 movesLeft: limit == null ? null : limit - _moves,
@@ -465,13 +470,15 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
                     aspectRatio: _cols / _rows,
                     child: Container(
                       key: _boardKey,
+                      padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: const Color(0x55FFFFFF),
-                        borderRadius: BorderRadius.circular(18),
+                        color: const Color(0xFF65A30D),
+                        borderRadius: BorderRadius.circular(22),
                         border: Border.all(
-                          color: const Color(0x99FFFFFF),
-                          width: 3,
+                          color: const Color(0xFF3F6212),
+                          width: 4,
                         ),
+                        boxShadow: softShadow(const Color(0x55000000)),
                       ),
                       child: LayoutBuilder(
                         builder: (context, box) =>
@@ -489,13 +496,36 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
   }
 
   Widget _buildBoard(double cell) {
-    final tiles = <Widget>[];
+    final tiles = <Widget>[
+      // Bahçe tarhı: açık-koyu yeşil yuvalar.
+      Positioned.fill(
+        child: RepaintBoundary(
+          child: CustomPaint(painter: _BedPainter(_rows, _cols)),
+        ),
+      ),
+    ];
     for (var r = 0; r < _rows; r++) {
       for (var c = 0; c < _cols; c++) {
         final t = _board.at(r, c);
         if (t == null) continue;
         final selected = _selected == (r, c);
         final hinted = _hint.contains((r, c));
+        Widget candy = _Candy(
+          item: _kinds[t.kind],
+          kind: t.kind,
+          isTarget: !_big && t.kind == _targetKind,
+          selected: selected,
+        );
+        if (hinted) {
+          // İpucu: şeker hafifçe zıplar.
+          final still = candy;
+          candy = AmbientBuilder(
+            builder: (_, time) => Transform.scale(
+              scale: 1 + 0.08 * math.sin(time * 8).abs(),
+              child: still,
+            ),
+          );
+        }
         tiles.add(
           AnimatedPositioned(
             key: ValueKey(t.id),
@@ -519,24 +549,44 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
                 scale: t.popping
                     ? 0
                     : selected
-                    ? 1.12
+                    ? 1.15
                     : 1,
                 duration: Duration(milliseconds: t.popping ? 220 : 140),
-                curve: t.popping ? Curves.easeInBack : Curves.easeOut,
-                child: _Candy(
-                  item: _kinds[t.kind],
-                  color: _colors[t.kind],
-                  isTarget: !_big && t.kind == _targetKind,
-                  highlighted: selected || hinted,
-                ),
+                curve: t.popping ? Curves.easeInBack : Curves.easeOutBack,
+                child: candy,
               ),
             ),
           ),
         );
       }
     }
+    // Parmak ipucu: ilk şekerden ikinciye kayar.
+    if (_hint.length == 2) {
+      final pts = _hint.toList();
+      final a = Offset((pts[0].$2 + 0.5) * cell, (pts[0].$1 + 0.5) * cell);
+      final b = Offset((pts[1].$2 + 0.5) * cell, (pts[1].$1 + 0.5) * cell);
+      tiles.add(
+        IgnorePointer(
+          child: AmbientBuilder(
+            builder: (_, time) {
+              final k = Curves.easeInOut.transform((time * 0.8) % 1);
+              final p = Offset.lerp(a, b, k)!;
+              return Stack(
+                children: [
+                  Positioned(
+                    left: p.dx - 6,
+                    top: p.dy - 2,
+                    child: const Text('👆', style: TextStyle(fontSize: 40)),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      );
+    }
     return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(14),
       child: Stack(children: tiles),
     );
   }
@@ -545,6 +595,7 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
 class _GoalBar extends StatelessWidget {
   const _GoalBar({
     required this.target,
+    required this.kind,
     required this.color,
     required this.collected,
     required this.goal,
@@ -553,6 +604,7 @@ class _GoalBar extends StatelessWidget {
   });
 
   final GameItem target;
+  final int kind;
   final Color color;
   final int collected;
   final int goal;
@@ -573,12 +625,7 @@ class _GoalBar extends StatelessWidget {
           SizedBox(
             width: 56,
             height: 56,
-            child: _Candy(
-              item: target,
-              color: color,
-              isTarget: false,
-              highlighted: false,
-            ),
+            child: _Candy(item: target, kind: kind),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -627,96 +674,254 @@ class _GoalBar extends StatelessWidget {
   }
 }
 
-/// Parlak, yuvarlak bir şeker; ortasında harf.
+/// Şeker Bahçesi'nin şekerleri: her türün kendi şekli ve rengi var, harf
+/// ortadaki krem renkli yuvarlakta büyük ve net durur.
 class _Candy extends StatelessWidget {
   const _Candy({
     required this.item,
-    required this.color,
-    required this.isTarget,
-    required this.highlighted,
+    required this.kind,
+    this.isTarget = false,
+    this.selected = false,
   });
 
   final GameItem item;
-  final Color color;
+  final int kind;
   final bool isTarget;
-  final bool highlighted;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(3),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(
-            center: const Alignment(-0.35, -0.45),
-            colors: [Color.lerp(color, Colors.white, 0.55)!, color],
+    return RepaintBoundary(
+      child: CustomPaint(
+        painter: _CandyPainter(kind, selected: selected, target: isTarget),
+        child: Center(
+          child: FractionallySizedBox(
+            widthFactor: 0.58,
+            heightFactor: 0.58,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: ArabicText(
+                item.arabic,
+                fontSize: 34,
+                height: 1.45,
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFF1F2937),
+              ),
+            ),
           ),
-          border: Border.all(
-            color: highlighted
-                ? Colors.white
-                : Color.lerp(color, Colors.black, 0.25)!,
-            width: highlighted ? 4 : 2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: highlighted ? Colors.white : const Color(0x44000000),
-              blurRadius: highlighted ? 10 : 3,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            // Parlama
-            const Align(
-              alignment: Alignment(-0.45, -0.55),
-              child: FractionallySizedBox(
-                widthFactor: 0.28,
-                heightFactor: 0.18,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Color(0x99FFFFFF),
-                    borderRadius: BorderRadius.all(Radius.circular(20)),
-                  ),
-                ),
-              ),
-            ),
-            Center(
-              child: FractionallySizedBox(
-                widthFactor: 0.66,
-                heightFactor: 0.66,
-                child: DecoratedBox(
-                  decoration: const BoxDecoration(
-                    color: Color(0xE6FFFFFF),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: ArabicText(
-                          item.arabic,
-                          fontSize: 30,
-                          height: 1.5,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF1F2937),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            if (isTarget)
-              const Align(
-                alignment: Alignment(0.95, -0.95),
-                child: Text('⭐', style: TextStyle(fontSize: 14)),
-              ),
-          ],
         ),
       ),
     );
   }
+}
+
+class _CandyPainter extends CustomPainter {
+  _CandyPainter(this.kind, {required this.selected, required this.target});
+
+  final int kind;
+  final bool selected;
+  final bool target;
+
+  static const colors = [
+    Color(0xFFEF4444), // kırmızı lolipop
+    Color(0xFFF59E0B), // turuncu yıldız
+    Color(0xFF22C55E), // yeşil yonca
+    Color(0xFF3B82F6), // mavi damla
+    Color(0xFFA855F7), // mor sargılı şeker
+    Color(0xFFEC4899), // pembe çiçek
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.shortestSide;
+    final c = size.center(Offset.zero);
+    final r = s * 0.44;
+    final color = colors[kind % colors.length];
+    final dark = Color.lerp(color, Colors.black, 0.28)!;
+    final light = Color.lerp(color, Colors.white, 0.5)!;
+
+    if (selected) {
+      canvas.drawCircle(
+        c,
+        r * 1.08,
+        Paint()
+          ..color = Colors.white
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+      );
+    }
+    if (target) {
+      canvas.drawCircle(
+        c,
+        r * 1.04,
+        Paint()
+          ..color = const Color(0xFFFDE047)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3,
+      );
+    }
+
+    final shape = switch (kind % 6) {
+      0 => Path()..addOval(Rect.fromCircle(center: c, radius: r)),
+      1 => _star(c, r * 1.08, r * 0.62, 5),
+      2 => _petals(c, r, 4, 0.58),
+      3 => _drop(c, r),
+      4 => _wrapped(c, r),
+      _ => _petals(c, r, 6, 0.42),
+    };
+    // Gölge
+    canvas.drawPath(
+      shape.shift(Offset(0, s * 0.04)),
+      Paint()..color = const Color(0x40000000),
+    );
+    canvas.drawPath(
+      shape,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-0.35, -0.45),
+          colors: [light, color, dark],
+          stops: const [0, 0.6, 1],
+        ).createShader(Rect.fromCircle(center: c, radius: r * 1.1)),
+    );
+    canvas.drawPath(
+      shape,
+      Paint()
+        ..color = dark
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.025,
+    );
+    // Lolipopun şeker sarmalı
+    if (kind % 6 == 0) {
+      final swirl = Paint()
+        ..color = const Color(0x88FFFFFF)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.05;
+      canvas.drawArc(
+        Rect.fromCircle(center: c, radius: r * 0.78),
+        0.3,
+        4.2,
+        false,
+        swirl,
+      );
+    }
+    // Harfin oturduğu krem yuvarlak
+    canvas.drawCircle(c, r * 0.6, Paint()..color = const Color(0xFFFFFBEB));
+    canvas.drawCircle(
+      c,
+      r * 0.6,
+      Paint()
+        ..color = dark.withValues(alpha: 0.35)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.018,
+    );
+    // Parlama
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: c + Offset(-r * 0.55, -r * 0.62),
+        width: r * 0.36,
+        height: r * 0.2,
+      ),
+      Paint()..color = const Color(0xBBFFFFFF),
+    );
+  }
+
+  Path _star(Offset c, double outer, double inner, int n) {
+    final path = Path();
+    for (var i = 0; i < n * 2; i++) {
+      final a = -math.pi / 2 + i * math.pi / n;
+      final rr = i.isEven ? outer : inner;
+      final p = c + Offset(math.cos(a) * rr, math.sin(a) * rr);
+      i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+    }
+    return path..close();
+  }
+
+  Path _petals(Offset c, double r, int n, double petal) {
+    var path = Path()..addOval(Rect.fromCircle(center: c, radius: r * 0.62));
+    for (var i = 0; i < n; i++) {
+      final a = -math.pi / 2 + i * 2 * math.pi / n + (n == 4 ? math.pi / 4 : 0);
+      final pc = c + Offset(math.cos(a), math.sin(a)) * r * (1 - petal);
+      path = Path.combine(
+        PathOperation.union,
+        path,
+        Path()..addOval(Rect.fromCircle(center: pc, radius: r * petal)),
+      );
+    }
+    return path;
+  }
+
+  Path _drop(Offset c, double r) => Path()
+    ..moveTo(c.dx, c.dy - r * 1.05)
+    ..cubicTo(
+      c.dx + r * 0.35,
+      c.dy - r * 0.55,
+      c.dx + r * 0.95,
+      c.dy - r * 0.05,
+      c.dx + r * 0.9,
+      c.dy + r * 0.3,
+    )
+    ..arcToPoint(
+      Offset(c.dx - r * 0.9, c.dy + r * 0.3),
+      radius: Radius.circular(r * 0.92),
+    )
+    ..cubicTo(
+      c.dx - r * 0.95,
+      c.dy - r * 0.05,
+      c.dx - r * 0.35,
+      c.dy - r * 0.55,
+      c.dx,
+      c.dy - r * 1.05,
+    )
+    ..close();
+
+  Path _wrapped(Offset c, double r) {
+    var path = Path()
+      ..addOval(Rect.fromCenter(center: c, width: r * 1.55, height: r * 1.45));
+    for (final side in [-1.0, 1.0]) {
+      final tip = c.dx + side * r * 1.08;
+      path = Path.combine(
+        PathOperation.union,
+        path,
+        Path()
+          ..moveTo(c.dx + side * r * 0.6, c.dy)
+          ..lineTo(tip, c.dy - r * 0.55)
+          ..quadraticBezierTo(tip - side * r * 0.15, c.dy, tip, c.dy + r * 0.55)
+          ..close(),
+      );
+    }
+    return path;
+  }
+
+  @override
+  bool shouldRepaint(_CandyPainter old) =>
+      old.kind != kind || old.selected != selected || old.target != target;
+}
+
+/// Tahtanın zemini: dama desenli bahçe yuvaları.
+class _BedPainter extends CustomPainter {
+  const _BedPainter(this.rows, this.cols);
+  final int rows;
+  final int cols;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cw = size.width / cols;
+    final ch = size.height / rows;
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(c * cw + 2, r * ch + 2, cw - 4, ch - 4),
+            Radius.circular(cw * 0.22),
+          ),
+          Paint()
+            ..color = (r + c).isEven
+                ? const Color(0xFFD9F99D)
+                : const Color(0xFFBEF264),
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BedPainter old) => old.rows != rows || old.cols != cols;
 }

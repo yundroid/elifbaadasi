@@ -7,6 +7,12 @@
   },
   {
     "category": "guide",
+    "path": "assets/audio/guide/coming_soon.mp3",
+    "lang": "tr",
+    "text": "Bu ada yapım aşamasında. Çok yakında açılacak, sürprizler seni bekliyor!"
+  },
+  {
+    "category": "guide",
     "path": "assets/audio/guide/dots_ayn.mp3",
     "lang": "tr",
     "text": "Ayn harfini yap! Dikkat, bu harfin noktası yok!"
@@ -1059,7 +1065,7 @@
     "category": "guide",
     "path": "assets/audio/guide/match_intro.mp3",
     "lang": "tr",
-    "text": "Aynı harften üç tanesini yan yana getir ve patlat! Yukarıdaki harfi topla."
+    "text": "Aynı şekerden üç tanesini yan yana getir ve patlat! Yukarıdaki harfi topla."
   },
   {
     "category": "guide",
@@ -1336,30 +1342,6 @@
     "path": "assets/audio/guide/race_intro.mp3",
     "lang": "tr",
     "text": "Arabana bin! Duyduğun harfe doğru sür, yanlış levhalardan kaç."
-  },
-  {
-    "category": "guide",
-    "path": "assets/audio/guide/soon_soon_dua.mp3",
-    "lang": "tr",
-    "text": "Dualar Bahçesi yapım aşamasında, çok yakında açılacak! Yemek, uyku ve yolculuk duaları burada seni bekleyecek."
-  },
-  {
-    "category": "guide",
-    "path": "assets/audio/guide/soon_soon_esma.mp3",
-    "lang": "tr",
-    "text": "Güzel İsimler Vadisi yapım aşamasında, çok yakında açılacak! Allah'ın güzel isimlerini oyunlarla öğreneceğiz."
-  },
-  {
-    "category": "guide",
-    "path": "assets/audio/guide/soon_soon_kissa.mp3",
-    "lang": "tr",
-    "text": "Hikâye Ormanı yapım aşamasında, çok yakında açılacak! Peygamberlerin güzel hikâyelerini dinleyeceğiz."
-  },
-  {
-    "category": "guide",
-    "path": "assets/audio/guide/soon_soon_tecvid.mp3",
-    "lang": "tr",
-    "text": "Yıldız Rasathanesi yapım aşamasında, çok yakında açılacak! Güzel okuma kurallarını yıldız toplayarak keşfedeceğiz."
   },
   {
     "category": "guide",

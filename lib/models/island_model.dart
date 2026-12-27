@@ -44,19 +44,11 @@ class IslandModel {
   int get number => index + 1;
 }
 
-/// Haritanın en üstünde, henüz yapılmamış "yakında" adaları.
+/// Haritanın en üstünde, henüz yapılmamış "yakında" adaları. İçerikleri
+/// belli olunca gerçek adaya dönüşecekler.
 class ComingSoonIsland {
-  const ComingSoonIsland({
-    required this.id,
-    required this.title,
-    required this.emoji,
-    required this.description,
-    required this.color,
-  });
+  const ComingSoonIsland({required this.id, required this.color});
 
   final String id;
-  final String title;
-  final String emoji;
-  final String description;
   final Color color;
 }

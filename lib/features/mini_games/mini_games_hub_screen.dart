@@ -84,9 +84,9 @@ const _gameInfo = {
   ),
   GamePools.match: _GameInfo(
     GamePools.match,
-    'Üçle Patlat',
-    '🍬',
-    'Aynı harften üçünü yan yana getir, patlat!',
+    'Şeker Bahçesi',
+    '🍭',
+    'Aynı şekerden üçünü yan yana getir, patlat!',
   ),
   GamePools.fish: _GameInfo(
     GamePools.fish,

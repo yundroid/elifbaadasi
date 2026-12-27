@@ -154,14 +154,14 @@ class ComingSoonTile extends StatelessWidget {
     final model = IslandModel(
       id: island.id,
       index: 20,
-      title: island.title,
-      emoji: island.emoji,
+      title: 'Yakında',
+      emoji: '❔',
       section: IslandSection.funfair,
       color: island.color,
     );
     return Semantics(
       button: true,
-      label: '${island.title}, yakında',
+      label: 'Yakında açılacak ada',
       child: GestureDetector(
         onTap: onTap,
         child: Column(
@@ -193,10 +193,7 @@ class ComingSoonTile extends StatelessWidget {
                     alignment: const Alignment(0, 0.08),
                     child: Opacity(
                       opacity: 0.85,
-                      child: Text(
-                        island.emoji,
-                        style: const TextStyle(fontSize: 46),
-                      ),
+                      child: Text('❔', style: const TextStyle(fontSize: 46)),
                     ),
                   ),
                   // Hafifçe zıplayan "yakında" tabelası
@@ -212,7 +209,7 @@ class ComingSoonTile extends StatelessWidget {
                 ],
               ),
             ),
-            _Sign(text: island.title, dimmed: true),
+            const _Sign(text: 'Yakında', dimmed: true),
           ],
         ),
       ),
