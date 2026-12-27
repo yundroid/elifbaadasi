@@ -4,18 +4,79 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/user_progress_model.dart';
 
-/// Kaşif çocuk avatarı (Elif / Kerem). Asset gerektirmeyen çizim.
+/// Kaşif çocuk avatarı (Elif / Kerem).
+///
+/// `assets/images/avatars/<ad>.jpg` (yuvarlak portre) ve `<ad>_full.jpg`
+/// (boydan görsel) kullanılır; dosya yoksa çizim yedeğine düşülür.
 class ExplorerAvatarView extends StatelessWidget {
-  const ExplorerAvatarView({super.key, required this.avatar, this.size = 64});
+  const ExplorerAvatarView({
+    super.key,
+    required this.avatar,
+    this.size = 64,
+    this.fullBody = false,
+  });
 
   final ExplorerAvatar avatar;
+
+  /// Portrede çap; boydan görselde yükseklik.
   final double size;
+  final bool fullBody;
+
+  static String portraitPath(ExplorerAvatar a) =>
+      'assets/images/avatars/${a.name}.jpg';
+  static String fullBodyPath(ExplorerAvatar a) =>
+      'assets/images/avatars/${a.name}_full.jpg';
 
   @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: size,
-    child: CustomPaint(painter: _AvatarPainter(avatar)),
-  );
+  Widget build(BuildContext context) {
+    final fallback = SizedBox.square(
+      dimension: size,
+      child: CustomPaint(painter: _AvatarPainter(avatar)),
+    );
+    if (fullBody) {
+      return SizedBox(
+        height: size,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(size * 0.08),
+          child: Image.asset(
+            fullBodyPath(avatar),
+            height: size,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.medium,
+            errorBuilder: (_, _, _) => fallback,
+          ),
+        ),
+      );
+    }
+    final ring = avatar == ExplorerAvatar.elif
+        ? const Color(0xFFF9A8D4)
+        : const Color(0xFF93C5FD);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: ring,
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 6,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      padding: EdgeInsets.all(size * 0.04),
+      child: ClipOval(
+        child: Image.asset(
+          portraitPath(avatar),
+          fit: BoxFit.cover,
+          filterQuality: FilterQuality.medium,
+          cacheWidth: (size * 3).round(),
+          errorBuilder: (_, _, _) => fallback,
+        ),
+      ),
+    );
+  }
 }
 
 class _AvatarPainter extends CustomPainter {

@@ -163,6 +163,12 @@ eski manifest uyarısı verir). Windows cmd'de önce `set UPDATE_VOICE_MANIFEST=
 UPDATE_VOICE_MANIFEST=1 flutter test test/voice_manifest_test.dart
 ```
 
+## Deneme modu
+
+`lib/core/config/app_config.dart` içindeki `AppConfig.unlockAllForTesting` şu an `true`:
+uygulama her açılışta tüm adaları, harfleri ve oyunları kilitsiz başlatır. Yayından önce
+`false` yapın.
+
 ## İçerik notları
 
 - Kur'an metinleri Türkiye'de yaygın mushaf imlâsına yakın, harekeli olarak girilmiştir.

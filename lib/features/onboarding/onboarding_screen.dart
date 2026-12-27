@@ -215,7 +215,11 @@ class _AvatarPage extends StatelessWidget {
                     onTap: () => onSelect(a),
                     child: Column(
                       children: [
-                        ExplorerAvatarView(avatar: a, size: 110),
+                        ExplorerAvatarView(
+                          avatar: a,
+                          size: 190,
+                          fullBody: true,
+                        ),
                         const SizedBox(height: 8),
                         Text(
                           a.displayName,

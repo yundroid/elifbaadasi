@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/curriculum_data.dart';
 import '../../models/island_model.dart';
 import '../../models/user_progress_model.dart';
+import '../config/app_config.dart';
 import '../services/audio_service.dart';
 import '../services/storage_service.dart';
 
@@ -40,7 +41,10 @@ class ProgressNotifier extends Notifier<UserProgress> {
   StorageService get _storage => ref.read(storageServiceProvider);
 
   @override
-  UserProgress build() => _storage.loadProgress();
+  UserProgress build() {
+    final p = _storage.loadProgress();
+    return AppConfig.unlockAllForTesting ? p.copyWith(unlockAll: true) : p;
+  }
 
   void _commit(UserProgress next) {
     state = next.copyWith(lastPlayedAt: DateTime.now());
