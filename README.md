@@ -103,11 +103,28 @@ ilerleme bildirimleri kullanılır, bildirim gelmezse tahmini zamanlamaya geçil
 klasöre yazar. ElevenLabs ve Google Cloud Text-to-Speech desteklenir; yalnızca Python 3
 gerekir. Sureler bilerek üretilmez, onlar için bir hafızın kaydını kullanın.
 
-1. API anahtarını ortam değişkenine koyun:
+1. API anahtarını ortam değişkenine koyun. Komut kullandığınız terminale göre değişir;
+   anahtar yalnızca o terminal penceresi açıkken geçerlidir.
+
+   Windows Komut İstemi (cmd), tırnak ve boşluk olmadan:
+
+```bat
+set ELEVENLABS_API_KEY=anahtarınız
+```
+
+   Windows PowerShell:
+
+```powershell
+$env:ELEVENLABS_API_KEY="anahtarınız"
+```
+
+   macOS / Linux:
 
 ```bash
-export ELEVENLABS_API_KEY=...
+export ELEVENLABS_API_KEY=anahtarınız
 ```
+
+   Windows'ta `python3` yerine `python` (veya `py`) yazın. Aşağıdaki komutlar tek satırdır.
 
 2. Hesabınızdaki sesleri listeleyip baykuş için neşeli bir Türkçe, harfler için net bir
    Arapça ses seçin:
@@ -139,7 +156,8 @@ Bir kelime yanlış okunursa `tool/voice/overrides.json` dosyasına
 tarafından dinlenmesi önerilir.
 
 Müfredat veya baykuş cümleleri değişince manifesti yenileyin (aksi halde `flutter test`
-eski manifest uyarısı verir):
+eski manifest uyarısı verir). Windows cmd'de önce `set UPDATE_VOICE_MANIFEST=1`, sonra
+`flutter test test/voice_manifest_test.dart` çalıştırın; macOS / Linux'ta:
 
 ```bash
 UPDATE_VOICE_MANIFEST=1 flutter test test/voice_manifest_test.dart

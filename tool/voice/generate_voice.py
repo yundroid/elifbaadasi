@@ -230,6 +230,12 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Windows konsolunda Türkçe/Arapça karakterler yüzünden çökmesin.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except AttributeError:
+            pass
     args = parse_args(sys.argv[1:] if argv is None else argv)
 
     if args.list_voices is not None:
