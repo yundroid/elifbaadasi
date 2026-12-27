@@ -229,15 +229,17 @@ class AudioService {
   }) async {
     final token = await _beginVoice();
     if (assetPath != null && AssetRegistry.has(assetPath)) {
-      await _playAsset(assetPath, token);
-      return;
+      if (await _playAsset(assetPath, token)) return;
+      // Dosya bozuksa ya da çalınamadıysa sessiz kalmak yerine TTS'e düş.
+      if (!_alive(token)) return;
     }
     await _speak(text, arabic: arabic, token: token);
   }
 
   AudioPlayer get _voice => _voicePlayer ??= AudioPlayer(playerId: 'voice');
 
-  Future<void> _playAsset(String path, int token) async {
+  /// Dosya çalındıysa `true`, hata olduysa `false` döner.
+  Future<bool> _playAsset(String path, int token) async {
     final completer = Completer<void>();
     _pending = completer;
     StreamSubscription<void>? sub;
@@ -245,13 +247,15 @@ class AudioService {
       final player = _voice;
       sub = player.onPlayerComplete.listen((_) => _completePending());
       await player.play(AssetSource(_relative(path)));
-      if (!_alive(token)) return;
+      if (!_alive(token)) return true;
       await completer.future.timeout(
         const Duration(seconds: 30),
         onTimeout: () {},
       );
+      return true;
     } catch (e) {
       debugPrint('Ses çalınamadı ($path): $e');
+      return false;
     } finally {
       await sub?.cancel();
     }
