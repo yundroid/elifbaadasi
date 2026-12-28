@@ -8,6 +8,7 @@ import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/curriculum_data.dart';
+import '../../data/game_levels.dart';
 import '../../data/game_pools.dart';
 import '../../data/voice_lines.dart';
 import '../../models/user_progress_model.dart';
@@ -52,11 +53,12 @@ class _Balloon {
 }
 
 /// Ses Balonları: yukarı süzülen balonlardan okunan sesi bul ve patlat.
-/// 3 seviye: her seviyede daha çok balon, daha hızlı ve daha benzer
+/// 100 seviye: seviye arttıkça daha çok balon, daha hızlı ve daha benzer
 /// çeldiriciler.
 class SoundBalloonsGame extends ConsumerStatefulWidget {
-  const SoundBalloonsGame({super.key, required this.islandId});
+  const SoundBalloonsGame({super.key, required this.islandId, this.level = 1});
   final String islandId;
+  final int level;
 
   @override
   ConsumerState<SoundBalloonsGame> createState() => _SoundBalloonsGameState();
@@ -91,7 +93,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
   int _sinceTarget = 0;
 
   late GameItem _target;
-  int _level = 0;
+  late final LevelTuning _tune;
   int _score = 0;
   int _mistakes = 0;
   bool _paused = true;
@@ -99,19 +101,22 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
   MascotMood _mood = MascotMood.idle;
 
   bool get _big => _mode == AgeMode.big;
-  List<int> get _goals => _big ? const [8, 10, 12] : const [5, 6, 7];
-  int get _goal => _goals[_level];
-  int get _totalGoal => _goals.fold(0, (a, b) => a + b);
+  int get _goal => _big ? _tune.lerpInt(8, 16) : _tune.lerpInt(5, 12);
 
-  double get _spawnEvery {
-    final base = _big ? 0.85 : 1.3;
-    return math.max(0.5, base - _level * 0.15 - (_big ? _score * 0.02 : 0));
-  }
+  double get _spawnEvery => math.max(
+    0.42,
+    _tune.lerp(_big ? 0.95 : 1.4, _big ? 0.5 : 0.7) - _score * 0.01,
+  );
 
-  double get _speedBoost => 1 + _level * 0.2 + (_big ? _score * 0.03 : 0);
+  double get _speedBoost =>
+      _tune.lerp(_big ? 1 : 0.9, _big ? 2.3 : 1.9) + _score * 0.015;
 
   /// Benzer çeldirici olasılığı seviyeyle artar.
-  double get _similarChance => (_big ? 0.45 : 0.15) + _level * 0.15;
+  double get _similarChance =>
+      _tune.lerp(_big ? 0.35 : 0.05, _big ? 0.85 : 0.6);
+
+  /// Kaçırılan hedef balon hata sayılır mı?
+  bool get _missCounts => _big || _tune.from(0.5);
 
   @override
   void initState() {
@@ -119,7 +124,8 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
     final island = CurriculumRepository.island(widget.islandId);
-    _pool = GamePools.items(island);
+    _tune = LevelTuning(widget.level, _mode);
+    _pool = GamePools.levelPool(island, _tune);
     _audio.prefetch(_pool.map((i) => i.assetPath));
     _target = _pool[_rnd.nextInt(_pool.length)];
     _ticker = createTicker(_tick)..start();
@@ -164,7 +170,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
       } else {
         b.y += b.speed * _speedBoost * dt;
         // Usta mod: hedef balonu kaçırmak da hata sayılır.
-        if (_big && !b.missed && b.y > 1.05 && b.item == _target) {
+        if (_missCounts && !b.missed && b.y > 1.05 && b.item == _target) {
           b.missed = true;
           _mistakes++;
           _mood = MascotMood.oops;
@@ -266,39 +272,20 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
     Future.delayed(const Duration(milliseconds: 500), _announce);
   }
 
-  Future<void> _levelDone() async {
-    if (_level + 1 >= _goals.length) {
-      await _finish();
-      return;
-    }
-    _paused = true;
-    _audio.playSfx(Sfx.unlock);
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    if (!mounted) return;
-    _balloons.clear();
-    setState(() {
-      _level++;
-      _score = 0;
-      _mood = MascotMood.idle;
-    });
-    await showLevelUp(context, _level + 1);
-    if (!mounted) return;
-    _paused = false;
-    _spawnTimer = _spawnEvery;
-    _nextTarget();
-  }
+  Future<void> _levelDone() => _finish();
 
   Future<void> _finish() async {
     _finished = true;
     _audio.playSfx(Sfx.correct);
     await Future<void>.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
-    await finishMiniGame(
+    await finishGameLevel(
       context,
       ref,
       islandId: widget.islandId,
-      gameId: CurriculumRepository.gameBalloons,
-      stars: starsForRun(_mistakes, _totalGoal),
+      gameId: GamePools.balloons,
+      level: widget.level,
+      stars: starsForRun(_mistakes, _goal),
     );
   }
 
@@ -307,7 +294,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
     return AdventureScaffold(
       fx: _fx,
       title: 'Ses Balonları',
-      trailing: LevelBadge(level: _level + 1, progress: _score, goal: _goal),
+      trailing: LevelBadge(level: widget.level, progress: _score, goal: _goal),
       bottom: Row(
         children: [
           Expanded(
@@ -336,7 +323,7 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
                     size: 34,
                   ),
                   // Usta modun ilk seviyesinde ad yardımı; sonra yalnızca ses.
-                  if (_big && _level == 0) ...[
+                  if (_big && widget.level == 1) ...[
                     const SizedBox(width: 6),
                     Text(
                       _target.label,

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../data/curriculum_data.dart';
+import '../../data/game_levels.dart';
 import '../../data/game_pools.dart';
 import '../../data/voice_lines.dart';
 import '../../models/user_progress_model.dart';
@@ -74,8 +75,9 @@ class _Fish {
 /// balığa dokunup yakala. 3 seviye: her seviyede daha çok şerit, daha hızlı
 /// balık ve daha benzer çeldiriciler.
 class FishCatchGame extends ConsumerStatefulWidget {
-  const FishCatchGame({super.key, required this.islandId});
+  const FishCatchGame({super.key, required this.islandId, this.level = 1});
   final String islandId;
+  final int level;
 
   @override
   ConsumerState<FishCatchGame> createState() => _FishCatchGameState();
@@ -108,7 +110,7 @@ class _FishCatchGameState extends ConsumerState<FishCatchGame>
   int _sinceTarget = 0;
 
   late GameItem _target;
-  int _level = 0;
+  late final LevelTuning _tune;
   int _score = 0;
   int _mistakes = 0;
   bool _paused = true;
@@ -116,18 +118,21 @@ class _FishCatchGameState extends ConsumerState<FishCatchGame>
   MascotMood _mood = MascotMood.idle;
 
   bool get _big => _mode == AgeMode.big;
-  List<int> get _goals => _big ? const [6, 8, 10] : const [4, 5, 6];
-  int get _goal => _goals[_level];
-  int get _lanes => 3 + _level.clamp(0, 1);
-  double get _speed => (_big ? 0.16 : 0.1) * (1 + _level * 0.25);
-  double get _spawnEvery => (_big ? 1.1 : 1.6) - _level * 0.15;
+  int get _goal => _big ? _tune.lerpInt(6, 14) : _tune.lerpInt(4, 11);
+  int get _lanes => _tune.from(0.75) ? 5 : (_tune.from(0.3) ? 4 : 3);
+  double get _speed => _tune.lerp(_big ? 0.16 : 0.1, _big ? 0.36 : 0.24);
+  double get _spawnEvery => _tune.lerp(_big ? 1.1 : 1.6, _big ? 0.55 : 0.8);
 
   @override
   void initState() {
     super.initState();
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
-    _pool = GamePools.items(CurriculumRepository.island(widget.islandId));
+    _tune = LevelTuning(widget.level, _mode);
+    _pool = GamePools.levelPool(
+      CurriculumRepository.island(widget.islandId),
+      _tune,
+    );
     _audio.prefetch(_pool.map((i) => i.assetPath));
     _target = _pool[_rnd.nextInt(_pool.length)];
     _ticker = createTicker(_tick)..start();
@@ -208,7 +213,8 @@ class _FishCatchGameState extends ConsumerState<FishCatchGame>
           : _pool.where((i) => i != _target).toList();
       item =
           similar.isNotEmpty &&
-              _rnd.nextDouble() < (_big ? 0.4 : 0.15) + _level * 0.15
+              _rnd.nextDouble() <
+                  _tune.lerp(_big ? 0.35 : 0.05, _big ? 0.85 : 0.6)
           ? similar[_rnd.nextInt(similar.length)]
           : others[_rnd.nextInt(others.length)];
       _sinceTarget++;
@@ -263,35 +269,18 @@ class _FishCatchGameState extends ConsumerState<FishCatchGame>
   }
 
   Future<void> _levelDone() async {
-    if (_level + 1 >= _goals.length) {
-      _finished = true;
-      _audio.playSfx(Sfx.correct);
-      await Future<void>.delayed(const Duration(milliseconds: 600));
-      if (!mounted) return;
-      await finishMiniGame(
-        context,
-        ref,
-        islandId: widget.islandId,
-        gameId: GamePools.fish,
-        stars: starsForRun(_mistakes, _goals.fold(0, (a, b) => a + b)),
-      );
-      return;
-    }
-    _paused = true;
-    _audio.playSfx(Sfx.unlock);
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    _finished = true;
+    _audio.playSfx(Sfx.correct);
+    await Future<void>.delayed(const Duration(milliseconds: 600));
     if (!mounted) return;
-    _fish.clear();
-    setState(() {
-      _level++;
-      _score = 0;
-      _mood = MascotMood.idle;
-    });
-    await showLevelUp(context, _level + 1);
-    if (!mounted) return;
-    _paused = false;
-    _spawnTimer = _spawnEvery;
-    _nextTarget();
+    await finishGameLevel(
+      context,
+      ref,
+      islandId: widget.islandId,
+      gameId: GamePools.fish,
+      level: widget.level,
+      stars: starsForRun(_mistakes, _goal),
+    );
   }
 
   @override
@@ -299,7 +288,7 @@ class _FishCatchGameState extends ConsumerState<FishCatchGame>
     return AdventureScaffold(
       fx: _fx,
       title: 'Balık Avı',
-      trailing: LevelBadge(level: _level + 1, progress: _score, goal: _goal),
+      trailing: LevelBadge(level: widget.level, progress: _score, goal: _goal),
       bottom: Row(
         children: [
           Expanded(

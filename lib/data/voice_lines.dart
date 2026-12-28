@@ -2,6 +2,7 @@ import '../models/island_model.dart';
 import '../models/lesson_unit_model.dart';
 import '../models/user_progress_model.dart';
 import 'curriculum_data.dart';
+import 'rhymes_data.dart';
 
 /// Bilge Baykuş'un söylediği tek bir cümle.
 ///
@@ -83,6 +84,26 @@ abstract final class VoiceLines {
     'race_intro',
     'Arabana bin! Duyduğun harfe doğru sür, yanlış levhalardan kaç.',
   );
+  static const moleIntro = VoiceLine(
+    'mole_intro',
+    'Köstebekler harf tabelasıyla çıkıyor! Duyduğun harfi tutana hemen vur.',
+  );
+
+  static const wheelIntro = VoiceLine(
+    'wheel_intro',
+    'Çarkı çevir! Gelen görevi yap, puanları topla. Hediye ve çift puan dilimleri sürpriz!',
+  );
+
+  static const rhymesIntro = VoiceLine(
+    'rhymes_intro',
+    'Tekerleme vakti! Önce dinle, sonra benimle birlikte tekrar et.',
+  );
+
+  static const rhymesYourTurn = VoiceLine(
+    'rhymes_your_turn',
+    'Şimdi sen söyle!',
+  );
+
   static const fishIntro = VoiceLine(
     'fish_intro',
     'Balıklar harf taşıyor! Duyduğun sesi taşıyan balığı yakala.',
@@ -189,6 +210,11 @@ abstract final class VoiceLines {
     gamesDone,
     balloonsIntro,
     fishIntro,
+    moleIntro,
+    wheelIntro,
+    rhymesIntro,
+    rhymesYourTurn,
+    ...RhymesData.voiceLines,
     matchIntro,
     raceIntro,
     for (final l in CurriculumRepository.letters)

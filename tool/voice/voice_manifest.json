@@ -1087,6 +1087,12 @@
   },
   {
     "category": "guide",
+    "path": "assets/audio/guide/mole_intro.mp3",
+    "lang": "tr",
+    "text": "Köstebekler harf tabelasıyla çıkıyor! Duyduğun harfi tutana hemen vur."
+  },
+  {
+    "category": "guide",
     "path": "assets/audio/guide/onboarding_0.mp3",
     "lang": "tr",
     "text": "Merhaba! Ben Bilge Baykuş. Elif-Ba Adası’na hoş geldin!"
@@ -1342,6 +1348,486 @@
     "path": "assets/audio/guide/race_intro.mp3",
     "lang": "tr",
     "text": "Arabana bin! Duyduğun harfe doğru sür, yanlış levhalardan kaç."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada1_0.mp3",
+    "lang": "tr",
+    "text": "Elif, Be, Te, Se, Cim,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada1_1.mp3",
+    "lang": "tr",
+    "text": "Harf adasına geldim!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada1_2.mp3",
+    "lang": "tr",
+    "text": "Elif dimdik ayakta,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada1_3.mp3",
+    "lang": "tr",
+    "text": "Be'nin noktası altta."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada1_4.mp3",
+    "lang": "tr",
+    "text": "Te'nin iki noktası üstte,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada1_5.mp3",
+    "lang": "tr",
+    "text": "Se'nin üç noktası tepede."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada1_6.mp3",
+    "lang": "tr",
+    "text": "Cim'in noktası karnında,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada1_7.mp3",
+    "lang": "tr",
+    "text": "Hepsi benim aklımda!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada2_0.mp3",
+    "lang": "tr",
+    "text": "Ha, Hı, Dal, Zel, Ra,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada2_1.mp3",
+    "lang": "tr",
+    "text": "Haydi dizelim sıra sıra!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada2_2.mp3",
+    "lang": "tr",
+    "text": "Ha'nın hiç noktası yok,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada2_3.mp3",
+    "lang": "tr",
+    "text": "Hı'nın üstünde bir nokta var."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada2_4.mp3",
+    "lang": "tr",
+    "text": "Dal küçük bir dağ gibi,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada2_5.mp3",
+    "lang": "tr",
+    "text": "Zel'in tepesinde bir nokta var."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada2_6.mp3",
+    "lang": "tr",
+    "text": "Ra kayar gider aşağı,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada2_7.mp3",
+    "lang": "tr",
+    "text": "Öğrendim beş harfi!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada3_0.mp3",
+    "lang": "tr",
+    "text": "Ze, Sin, Şın, Sad, Dad,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada3_1.mp3",
+    "lang": "tr",
+    "text": "Dalgalar gelir kat kat!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada3_2.mp3",
+    "lang": "tr",
+    "text": "Ze, Ra'ya benzer ama,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada3_3.mp3",
+    "lang": "tr",
+    "text": "Üstünde bir nokta var."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada3_4.mp3",
+    "lang": "tr",
+    "text": "Sin'in üç dişi vardır,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada3_5.mp3",
+    "lang": "tr",
+    "text": "Şın'ın üç noktası vardır."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada3_6.mp3",
+    "lang": "tr",
+    "text": "Sad'ın göbeği yuvarlak,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada3_7.mp3",
+    "lang": "tr",
+    "text": "Dad'ın noktası parlak!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada4_0.mp3",
+    "lang": "tr",
+    "text": "Tı, Zı, Ayn, Ğayn, Fe,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada4_1.mp3",
+    "lang": "tr",
+    "text": "Rüzgâr eser tepe tepe!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada4_2.mp3",
+    "lang": "tr",
+    "text": "Tı dimdik bir bayrak gibi,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada4_3.mp3",
+    "lang": "tr",
+    "text": "Zı'nın bir noktası üstte."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada4_4.mp3",
+    "lang": "tr",
+    "text": "Ayn'ın ağzı açık durur,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada4_5.mp3",
+    "lang": "tr",
+    "text": "Ğayn'ın noktası tepede durur."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada4_6.mp3",
+    "lang": "tr",
+    "text": "Fe'nin başında bir nokta,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada4_7.mp3",
+    "lang": "tr",
+    "text": "Haydi söyle, durma durma!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada5_0.mp3",
+    "lang": "tr",
+    "text": "Kaf, Kef, Lam, Mim, Nun,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada5_1.mp3",
+    "lang": "tr",
+    "text": "Hazineyi bul, oyna oyun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada5_2.mp3",
+    "lang": "tr",
+    "text": "Kaf'ın iki noktası üstte,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada5_3.mp3",
+    "lang": "tr",
+    "text": "Kef'in içinde küçük bir şapka."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada5_4.mp3",
+    "lang": "tr",
+    "text": "Lam uzun boylu bir çengel,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada5_5.mp3",
+    "lang": "tr",
+    "text": "Mim yuvarlak, minik bir top."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada5_6.mp3",
+    "lang": "tr",
+    "text": "Nun'un tek noktası üstte,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada5_7.mp3",
+    "lang": "tr",
+    "text": "Hazine artık elimde!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada6_0.mp3",
+    "lang": "tr",
+    "text": "Vav, He, Lamelif, Hemze, Ye,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada6_1.mp3",
+    "lang": "tr",
+    "text": "Zirveye çıktım işte!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada6_2.mp3",
+    "lang": "tr",
+    "text": "Vav'ın başı yuvarlak,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada6_3.mp3",
+    "lang": "tr",
+    "text": "He'nin yüzü güler bak."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada6_4.mp3",
+    "lang": "tr",
+    "text": "Lamelif iki harf birden,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada6_5.mp3",
+    "lang": "tr",
+    "text": "Hemze küçücük bir işaret."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada6_6.mp3",
+    "lang": "tr",
+    "text": "Ye'nin altında iki nokta,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ada6_7.mp3",
+    "lang": "tr",
+    "text": "Bütün harfler tamam artık!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_cezm_0.mp3",
+    "lang": "tr",
+    "text": "Cezm gelince harf durur,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_cezm_1.mp3",
+    "lang": "tr",
+    "text": "Elif üstün Be cezm: Eb olur."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_cezm_2.mp3",
+    "lang": "tr",
+    "text": "Şedde gelince harf ikiz olur,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_cezm_3.mp3",
+    "lang": "tr",
+    "text": "Re üstün Be şedde üstün: Rabbe olur."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_cezm_4.mp3",
+    "lang": "tr",
+    "text": "Dur dediğinde dururum,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_cezm_5.mp3",
+    "lang": "tr",
+    "text": "İkiz dediğinde basarım!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ezgi_0.mp3",
+    "lang": "tr",
+    "text": "Elif üstün E, Elif esre İ, Elif ötre U."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ezgi_1.mp3",
+    "lang": "tr",
+    "text": "Be üstün Be, Be esre Bi, Be ötre Bu."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ezgi_2.mp3",
+    "lang": "tr",
+    "text": "Te üstün Te, Te esre Ti, Te ötre Tu."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ezgi_3.mp3",
+    "lang": "tr",
+    "text": "Se üstün Se, Se esre Si, Se ötre Su."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ezgi_4.mp3",
+    "lang": "tr",
+    "text": "Cim üstün Ce, Cim esre Ci, Cim ötre Cu."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ezgi_5.mp3",
+    "lang": "tr",
+    "text": "Harekeler harfe ses verir,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_ezgi_6.mp3",
+    "lang": "tr",
+    "text": "Okudukça dilim tatlanır!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_med_0.mp3",
+    "lang": "tr",
+    "text": "Elif gelir uzatır,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_med_1.mp3",
+    "lang": "tr",
+    "text": "Bâ, Bâ, Bâ diye uzatır."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_med_2.mp3",
+    "lang": "tr",
+    "text": "Ye gelir uzatır,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_med_3.mp3",
+    "lang": "tr",
+    "text": "Bî, Bî, Bî diye uzatır."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_med_4.mp3",
+    "lang": "tr",
+    "text": "Vav gelir uzatır,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_med_5.mp3",
+    "lang": "tr",
+    "text": "Bû, Bû, Bû diye uzatır."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_med_6.mp3",
+    "lang": "tr",
+    "text": "Kısa okuma, uzun oku,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_med_7.mp3",
+    "lang": "tr",
+    "text": "Kur'an'ı güzel oku!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_tenvin_0.mp3",
+    "lang": "tr",
+    "text": "İki üstün \"en\" der,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_tenvin_1.mp3",
+    "lang": "tr",
+    "text": "Be iki üstün: Ben!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_tenvin_2.mp3",
+    "lang": "tr",
+    "text": "İki esre \"in\" der,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_tenvin_3.mp3",
+    "lang": "tr",
+    "text": "Be iki esre: Bin!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_tenvin_4.mp3",
+    "lang": "tr",
+    "text": "İki ötre \"un\" der,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_tenvin_5.mp3",
+    "lang": "tr",
+    "text": "Be iki ötre: Bun!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_tenvin_6.mp3",
+    "lang": "tr",
+    "text": "Ben, Bin, Bun, tenvin,"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhyme_tenvin_7.mp3",
+    "lang": "tr",
+    "text": "Öğrendim ben, sen de dinle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhymes_intro.mp3",
+    "lang": "tr",
+    "text": "Tekerleme vakti! Önce dinle, sonra benimle birlikte tekrar et."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/rhymes_your_turn.mp3",
+    "lang": "tr",
+    "text": "Şimdi sen söyle!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/wheel_intro.mp3",
+    "lang": "tr",
+    "text": "Çarkı çevir! Gelen görevi yap, puanları topla. Hediye ve çift puan dilimleri sürpriz!"
   },
   {
     "category": "guide",

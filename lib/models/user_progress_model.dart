@@ -45,6 +45,8 @@ class UserProgress {
     this.ageMode = AgeMode.little,
     this.unitStars = const {},
     this.gameStars = const {},
+    this.gameLevels = const {},
+    this.levelStars = const {},
     this.completedIslands = const {},
     this.correctAnswers = 0,
     this.wrongAnswers = 0,
@@ -65,6 +67,12 @@ class UserProgress {
 
   /// "`adaId:oyunId`" -> 0..3 yıldız.
   final Map<String, int> gameStars;
+
+  /// "`adaId:oyunId`" -> geçilen en yüksek seviye.
+  final Map<String, int> gameLevels;
+
+  /// "`adaId:oyunId:seviye`" -> 1..3 yıldız.
+  final Map<String, int> levelStars;
   final Set<String> completedIslands;
 
   final int correctAnswers;
@@ -97,11 +105,19 @@ class UserProgress {
   int gameStarsFor(String islandId, String gameId) =>
       gameStars['$islandId:$gameId'] ?? 0;
 
+  int levelReached(String islandId, String gameId) =>
+      gameLevels['$islandId:$gameId'] ?? 0;
+
+  int levelStarsFor(String islandId, String gameId, int level) =>
+      levelStars['$islandId:$gameId:$level'] ?? 0;
+
   UserProgress copyWith({
     ExplorerAvatar? avatar,
     AgeMode? ageMode,
     Map<String, int>? unitStars,
     Map<String, int>? gameStars,
+    Map<String, int>? gameLevels,
+    Map<String, int>? levelStars,
     Set<String>? completedIslands,
     int? correctAnswers,
     int? wrongAnswers,
@@ -118,6 +134,8 @@ class UserProgress {
       ageMode: ageMode ?? this.ageMode,
       unitStars: unitStars ?? this.unitStars,
       gameStars: gameStars ?? this.gameStars,
+      gameLevels: gameLevels ?? this.gameLevels,
+      levelStars: levelStars ?? this.levelStars,
       completedIslands: completedIslands ?? this.completedIslands,
       correctAnswers: correctAnswers ?? this.correctAnswers,
       wrongAnswers: wrongAnswers ?? this.wrongAnswers,
@@ -137,6 +155,8 @@ class UserProgress {
     'ageMode': ageMode.name,
     'unitStars': unitStars,
     'gameStars': gameStars,
+    'gameLevels': gameLevels,
+    'levelStars': levelStars,
     'completedIslands': completedIslands.toList(),
     'correctAnswers': correctAnswers,
     'wrongAnswers': wrongAnswers,
@@ -166,6 +186,8 @@ class UserProgress {
       ageMode: byName(AgeMode.values, json['ageMode']) ?? AgeMode.little,
       unitStars: intMap(json['unitStars']),
       gameStars: intMap(json['gameStars']),
+      gameLevels: intMap(json['gameLevels']),
+      levelStars: intMap(json['levelStars']),
       completedIslands: {
         for (final e in (json['completedIslands'] as List? ?? const []))
           e.toString(),

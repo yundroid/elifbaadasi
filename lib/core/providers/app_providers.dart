@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/curriculum_data.dart';
+import '../../data/game_levels.dart';
 import '../../data/game_pools.dart';
 import '../../models/island_model.dart';
 import '../../models/user_progress_model.dart';
@@ -118,6 +119,27 @@ class ProgressNotifier extends Notifier<UserProgress> {
     map[key] = math.max(map[key] ?? 0, stars.clamp(1, 3));
     _commit(state.copyWith(gameStars: map));
     return _checkCompletion(CurriculumRepository.island(islandId));
+  }
+
+  /// Bir oyun seviyesinin sonucu. [kLevelsForBridge]. seviye geçilince oyun
+  /// köprü için sayılır.
+  RecordResult recordLevel(
+    String islandId,
+    String gameId,
+    int level,
+    int stars,
+  ) {
+    final key = '$islandId:$gameId';
+    final levels = Map<String, int>.of(state.gameLevels);
+    levels[key] = math.max(levels[key] ?? 0, level);
+    final ls = Map<String, int>.of(state.levelStars);
+    final lk = '$key:$level';
+    ls[lk] = math.max(ls[lk] ?? 0, stars.clamp(1, 3));
+    _commit(state.copyWith(gameLevels: levels, levelStars: ls));
+    if ((levels[key] ?? 0) >= kLevelsForBridge) {
+      return recordGame(islandId, gameId, stars);
+    }
+    return const RecordResult(islandJustCompleted: false);
   }
 
   IslandModel? _islandOfUnit(String unitId) {

@@ -66,6 +66,7 @@ List<QuizQuestion> buildQuiz(
   required int count,
   required int optionCount,
   required bool hard,
+  List<QuizKind>? only,
 }) {
   final letters = CurriculumRepository.letters.map(GameItem.letter).toList();
   final short = [
@@ -194,6 +195,11 @@ List<QuizQuestion> buildQuiz(
     );
   }
 
+  if (only != null) {
+    return [
+      for (var i = 0; i < count; i++) make(only[rnd.nextInt(only.length)]),
+    ];
+  }
   final order = <QuizKind>[];
   while (order.length < count) {
     order.addAll(List.of(kinds)..shuffle(rnd));

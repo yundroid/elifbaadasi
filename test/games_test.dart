@@ -4,8 +4,11 @@ import 'dart:math' as math;
 
 import 'package:elif_ba_adasi/core/providers/app_providers.dart';
 import 'package:elif_ba_adasi/data/curriculum_data.dart';
+import 'package:elif_ba_adasi/data/game_levels.dart';
 import 'package:elif_ba_adasi/data/game_pools.dart';
+import 'package:elif_ba_adasi/data/rhymes_data.dart';
 import 'package:elif_ba_adasi/features/mini_games/grand_quiz_game.dart';
+import 'package:elif_ba_adasi/features/mini_games/letter_wheel_game.dart';
 import 'package:elif_ba_adasi/models/island_model.dart';
 import 'package:elif_ba_adasi/models/user_progress_model.dart';
 import 'package:elif_ba_adasi/features/mini_games/widgets/game_widgets.dart';
@@ -28,14 +31,19 @@ void main() {
     }
   });
 
-  test('Eğlence Adası deniz fenerinden sonra ve 8 oyunlu', () {
+  test('Eğlence Adası deniz fenerinden sonra ve 10 oyunlu', () {
     final last = CurriculumRepository.islands.last;
     expect(last.section, IslandSection.funfair);
     expect(
       CurriculumRepository.islands[last.index - 1].section,
       IslandSection.surahs,
     );
-    expect(GamePools.gamesFor(last), hasLength(8));
+    expect(GamePools.gamesFor(last), hasLength(10));
+    expect(GamePools.gamesFor(last).take(3), [
+      GamePools.quiz,
+      GamePools.mole,
+      GamePools.wheel,
+    ]);
   });
 
   test('hareke ustası turları: doğru seçenek cevabı oluşturur', () {
@@ -186,6 +194,80 @@ void main() {
         (o) => o.arabic.runes.any((r) => r >= 0x064B && r <= 0x064D),
       );
       expect(withTenvin, hasLength(1));
+    }
+  });
+
+  test('seviye zorluğu: 1 ısınma, 2 belirgin zor, 100 en zor', () {
+    for (final mode in AgeMode.values) {
+      final l1 = LevelTuning(1, mode);
+      final l2 = LevelTuning(2, mode);
+      final l50 = LevelTuning(50, mode);
+      final l100 = LevelTuning(100, mode);
+      expect(l1.d, 0);
+      expect(l2.d, greaterThan(0.25));
+      expect(l50.d, greaterThan(l2.d));
+      expect(l100.d, closeTo(1, 1e-9));
+      for (var l = 2; l <= kGameLevelCount; l++) {
+        expect(
+          LevelTuning(l, mode).d,
+          greaterThanOrEqualTo(LevelTuning(l - 1, mode).d),
+        );
+      }
+    }
+    expect(const LevelTuning(10, AgeMode.big).isBoss, isTrue);
+  });
+
+  test('seviye havuzu ileri seviyede önceki adaları da katar', () {
+    final island = CurriculumRepository.islands[2];
+    final easy = GamePools.levelPool(island, const LevelTuning(1, AgeMode.big));
+    final hard = GamePools.levelPool(
+      island,
+      const LevelTuning(80, AgeMode.big),
+    );
+    expect(hard.length, greaterThan(easy.length));
+    expect(hard.toSet().length, hard.length);
+  });
+
+  test('tekerlemeler: benzersiz kimlik, adaları mevcut', () {
+    final ids = RhymesData.all.map((r) => r.id).toSet();
+    expect(ids.length, RhymesData.all.length);
+    for (final r in RhymesData.all) {
+      expect(r.lines, isNotEmpty);
+      if (r.islandId != null) CurriculumRepository.island(r.islandId!);
+    }
+    expect(RhymesData.forIsland('island_1'), isNotNull);
+  });
+
+  test('seviye ilerlemesi JSON ile saklanır', () {
+    final p = const UserProgress().copyWith(
+      gameLevels: const {'island_1:fish': 12},
+      levelStars: const {'island_1:fish:12': 3},
+    );
+    final back = UserProgress.fromJson(p.toJson());
+    expect(back.levelReached('island_1', 'fish'), 12);
+    expect(back.levelStarsFor('island_1', 'fish', 12), 3);
+    expect(back.levelReached('island_1', 'race'), 0);
+  });
+
+  test('Şans Çarkı: her dilimin soru türü soru üretir', () {
+    final rnd = math.Random(3);
+    for (final slice in wheelSlices) {
+      final kinds = slice.kinds;
+      if (kinds == null) continue;
+      for (final hard in [false, true]) {
+        final q = buildQuiz(
+          rnd,
+          count: 5,
+          optionCount: hard ? 4 : 3,
+          hard: hard,
+          only: kinds,
+        );
+        expect(q, hasLength(5), reason: slice.label);
+        for (final x in q) {
+          expect(x.options.toSet(), hasLength(x.options.length));
+          expect(x.kind, isIn(kinds), reason: slice.label);
+        }
+      }
     }
   });
 }

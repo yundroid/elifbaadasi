@@ -4,6 +4,7 @@ import '../core/services/audio_service.dart';
 import '../models/island_model.dart';
 import '../models/lesson_unit_model.dart';
 import 'curriculum_data.dart';
+import 'game_levels.dart';
 
 enum GameItemKind { letter, syllable, word }
 
@@ -144,6 +145,12 @@ abstract final class GamePools {
   static const fish = 'fish';
   static const match = 'match';
   static const race = 'race';
+  static const mole = 'mole';
+  static const wheel = 'wheel';
+
+  /// 100 seviyeli oyunlar (Eğlence Adası'na özel oyunlar tek oturumluk).
+  static bool leveled(String gameId) =>
+      gameId != quiz && gameId != mole && gameId != wheel;
 
   /// Adada oynanan oyunlar (sırasıyla).
   static List<String> gamesFor(IslandModel island) => switch (island.section) {
@@ -153,6 +160,8 @@ abstract final class GamePools {
     IslandSection.surahs => const [],
     IslandSection.funfair => const [
       quiz,
+      mole,
+      wheel,
       race,
       match,
       balloons,
@@ -207,6 +216,29 @@ abstract final class GamePools {
       ...CurriculumRepository.words.map(GameItem.word),
     ],
   };
+
+  /// Seviyeye göre havuz: ileri seviyelerde önceki adaların öğeleri de
+  /// tekrar için oyuna katılır.
+  static List<GameItem> levelPool(IslandModel island, LevelTuning t) {
+    final base = items(island);
+    if (!t.from(0.45)) return base;
+    final extra = switch (island.section) {
+      IslandSection.letters => CurriculumRepository.lettersUpTo(
+        island,
+      ).map(GameItem.letter),
+      IslandSection.harakat => [
+        for (final h in CurriculumRepository.harakatLessons)
+          if (CurriculumRepository.island(h.islandId).index < island.index)
+            ...syllablesOf(h).map(GameItem.syllable),
+      ],
+      _ => const <GameItem>[],
+    };
+    return [
+      ...base,
+      for (final e in extra)
+        if (!base.contains(e)) e,
+    ];
+  }
 
   /// Usta modda çeldirici olarak seçilecek "kafa karıştıran" benzerler.
   static List<GameItem> similar(GameItem item, List<GameItem> pool) {

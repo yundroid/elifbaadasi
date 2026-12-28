@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../data/curriculum_data.dart';
+import '../../data/game_levels.dart';
+import '../../data/game_pools.dart';
 import '../../data/voice_lines.dart';
 import '../../models/lesson_unit_model.dart';
 import '../../models/user_progress_model.dart';
@@ -19,8 +21,9 @@ import 'widgets/game_widgets.dart';
 /// İkiz Harfler ve Nokta Avı: noktasız gövdeye (ٮ, ح, د...) istenen harfe göre
 /// doğru sayıda noktayı doğru yere yerleştir.
 class DotHunterGame extends ConsumerStatefulWidget {
-  const DotHunterGame({super.key, required this.islandId});
+  const DotHunterGame({super.key, required this.islandId, this.level = 1});
   final String islandId;
+  final int level;
 
   @override
   ConsumerState<DotHunterGame> createState() => _DotHunterGameState();
@@ -42,6 +45,7 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
     super.initState();
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
+    _tune = LevelTuning(widget.level, _mode);
     _rounds = _buildRounds();
     Future.delayed(const Duration(milliseconds: 3000), _announce);
   }
@@ -53,45 +57,37 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
     super.dispose();
   }
 
-  /// Seviye başına tur sayısı.
-  List<int> get _levelSizes =>
-      _mode == AgeMode.big ? const [4, 5, 6] : const [3, 3, 4];
+  late final LevelTuning _tune;
 
-  /// Bir seviyedeki "nokta koyma!" tuzakları.
-  int _trapsFor(int level) =>
-      _mode == AgeMode.big ? level : (level == 2 ? 1 : 0);
+  int get _roundCount =>
+      _mode == AgeMode.big ? _tune.lerpInt(5, 12) : _tune.lerpInt(3, 9);
 
-  int get _level {
-    var acc = 0;
-    for (var l = 0; l < _levelSizes.length; l++) {
-      acc += _levelSizes[l];
-      if (_round < acc) return l;
-    }
-    return _levelSizes.length - 1;
-  }
-
-  int get _levelStart => _levelSizes.take(_level).fold(0, (a, b) => a + b);
+  /// "Nokta koyma!" tuzakları seviyeyle artar.
+  int get _traps => _mode == AgeMode.big
+      ? _tune.lerpInt(1, 4)
+      : (_tune.from(0.3) ? _tune.lerpInt(0, 3) : 0);
 
   List<LetterModel> _buildRounds() {
     final island = CurriculumRepository.island(widget.islandId);
-    final pool = CurriculumRepository.dotHunterPool(island);
+    // İleri seviyelerde önceki adaların noktalı harfleri de gelir.
+    final pool = {
+      ...CurriculumRepository.dotHunterPool(island),
+      if (_tune.from(0.45))
+        for (final i in CurriculumRepository.islands)
+          if (i.section == island.section && i.index < island.index)
+            ...CurriculumRepository.dotHunterPool(i),
+    }.toList();
     final rnd = math.Random();
-    final dotted = pool.where((l) => l.hasDots).toList();
+    final dotted = pool.where((l) => l.hasDots).toList()..shuffle(rnd);
     final plain = pool.where((l) => !l.hasDots).toList();
-    final rounds = <LetterModel>[];
-    for (var level = 0; level < _levelSizes.length; level++) {
-      final count = _levelSizes[level];
-      final traps = plain.isEmpty ? 0 : _trapsFor(level);
-      final levelRounds = <LetterModel>[
-        for (var k = 0; k < traps; k++) plain[rnd.nextInt(plain.length)],
-      ];
-      final shuffled = List.of(dotted)..shuffle(rnd);
-      for (var k = 0; levelRounds.length < count && dotted.isNotEmpty; k++) {
-        levelRounds.add(shuffled[k % shuffled.length]);
-      }
-      rounds.addAll(levelRounds..shuffle(rnd));
+    final traps = plain.isEmpty ? 0 : _traps;
+    final rounds = <LetterModel>[
+      for (var k = 0; k < traps; k++) plain[rnd.nextInt(plain.length)],
+    ];
+    for (var k = 0; rounds.length < _roundCount && dotted.isNotEmpty; k++) {
+      rounds.add(dotted[k % dotted.length]);
     }
-    return rounds;
+    return rounds..shuffle(rnd);
   }
 
   LetterModel get _target => _rounds[_round];
@@ -123,25 +119,20 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
     if (!mounted) return;
     if (_round + 1 >= _rounds.length) {
       final stars = starsForRun(_mistakes, _rounds.length);
-      await finishMiniGame(
+      await finishGameLevel(
         context,
         ref,
         islandId: widget.islandId,
-        gameId: CurriculumRepository.gameDots,
+        gameId: GamePools.dots,
+        level: widget.level,
         stars: stars,
       );
       return;
     }
-    final levelBefore = _level;
     setState(() {
       _round++;
       _mood = MascotMood.idle;
     });
-    if (_level != levelBefore) {
-      _audio.playSfx(Sfx.unlock);
-      await showLevelUp(context, _level + 1);
-      if (!mounted) return;
-    }
     _busy = false;
     _announce();
   }
@@ -154,9 +145,9 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
       fx: _fx,
       title: 'Nokta Avı',
       trailing: LevelBadge(
-        level: _level + 1,
-        progress: _round - _levelStart + 1,
-        goal: _levelSizes[_level],
+        level: widget.level,
+        progress: _round + 1,
+        goal: _rounds.length,
       ),
       bottom: Row(
         children: [
@@ -195,7 +186,7 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
               child: DotPlacementBoard(
                 key: ValueKey('board_$_round'),
                 target: target,
-                showReference: _mode == AgeMode.little && _level < 2,
+                showReference: _mode == AgeMode.little && !_tune.from(0.5),
                 onChecked: _onChecked,
               ),
             ),

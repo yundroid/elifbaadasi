@@ -7,6 +7,7 @@ import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/curriculum_data.dart';
+import '../../data/game_levels.dart';
 import '../../data/game_pools.dart';
 import '../../data/voice_lines.dart';
 import '../../models/island_model.dart';
@@ -54,8 +55,9 @@ List<MemoryCard> buildMemoryDeck(
 
 /// Hazine Sandığı Hafıza Kartları.
 class MemoryChestGame extends ConsumerStatefulWidget {
-  const MemoryChestGame({super.key, required this.islandId});
+  const MemoryChestGame({super.key, required this.islandId, this.level = 1});
   final String islandId;
+  final int level;
 
   @override
   ConsumerState<MemoryChestGame> createState() => _MemoryChestGameState();
@@ -69,7 +71,7 @@ class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
   late List<MemoryCard> _cards;
   final List<MemoryCard> _open = [];
   final _rnd = math.Random();
-  int _level = 0;
+  late final LevelTuning _tune;
   int _mistakes = 0;
   int _totalPairs = 0;
   bool _locked = false;
@@ -78,22 +80,28 @@ class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
   int get _pairs => _cards.length ~/ 2;
 
   /// Seviye başına kart sayısı.
-  List<int> get _levelCards =>
-      _mode == AgeMode.big ? const [8, 12, 16] : const [4, 6, 8];
+  /// Seviyeye göre kart sayısı.
+  int get _cardCount {
+    final steps = _mode == AgeMode.big
+        ? const [8, 10, 12, 16, 20]
+        : const [4, 6, 8, 10, 12, 16];
+    return steps[(_tune.d * (steps.length - 1)).round()];
+  }
 
   @override
   void initState() {
     super.initState();
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
+    _tune = LevelTuning(widget.level, _mode);
     _deal();
     _audio.prefetch(_cards.map((c) => c.item.assetPath));
   }
 
   void _deal() {
     final island = CurriculumRepository.island(widget.islandId);
-    var pool = GamePools.items(island);
-    final need = _levelCards[_level] ~/ 2;
+    var pool = GamePools.levelPool(island, _tune);
+    final need = _cardCount ~/ 2;
     if (pool.length < need && island.section == IslandSection.letters) {
       // Adada 5 harf var; ileri seviyelerde önceki adaların harfleri de katılır.
       final earlier =
@@ -106,9 +114,9 @@ class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
     }
     _cards = buildMemoryDeck(
       pool,
-      cardCount: math.min(_levelCards[_level], pool.length * 2),
+      cardCount: math.min(_cardCount, pool.length * 2),
       // Usta mod 2. seviyeden itibaren: yazı ↔ adı/okunuşu.
-      nameCards: _mode == AgeMode.big && _level > 0,
+      nameCards: _mode == AgeMode.big ? widget.level > 1 : _tune.from(0.7),
       random: _rnd,
     );
     _totalPairs += _pairs;
@@ -161,28 +169,18 @@ class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
     if (_cards.every((c) => c.matched) && mounted) {
       await Future<void>.delayed(const Duration(milliseconds: 600));
       if (!mounted) return;
-      if (_level + 1 < _levelCards.length) {
-        _audio.playSfx(Sfx.unlock);
-        await showLevelUp(context, _level + 2);
-        if (!mounted) return;
-        setState(() {
-          _level++;
-          _mood = MascotMood.idle;
-          _deal();
-        });
-        return;
-      }
       // Hafıza oyununda birkaç yanlış eşleşme doğaldır.
       final stars = _mistakes <= _totalPairs ~/ 2
           ? 3
           : _mistakes <= _totalPairs + 2
           ? 2
           : 1;
-      await finishMiniGame(
+      await finishGameLevel(
         context,
         ref,
         islandId: widget.islandId,
-        gameId: CurriculumRepository.gameMemory,
+        gameId: GamePools.memory,
+        level: widget.level,
         stars: stars,
       );
     }
@@ -193,14 +191,18 @@ class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
     final columns = switch (_cards.length) {
       4 => 2,
       6 => 3,
-      10 => 5,
+      10 || 20 => 5,
       _ => 4,
     };
     final matched = _cards.where((c) => c.matched).length ~/ 2;
     return AdventureScaffold(
       fx: _fx,
       title: 'Hazine Sandığı',
-      trailing: LevelBadge(level: _level + 1, progress: matched, goal: _pairs),
+      trailing: LevelBadge(
+        level: widget.level,
+        progress: matched,
+        goal: _pairs,
+      ),
       bottom: Align(
         alignment: Alignment.centerLeft,
         child: MascotGuide(

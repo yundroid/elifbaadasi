@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/game_levels.dart';
 import '../../data/game_pools.dart';
 import '../../data/voice_lines.dart';
 import '../../models/user_progress_model.dart';
@@ -19,8 +20,9 @@ import 'widgets/game_widgets.dart';
 /// Eksik Parça: kelimeyi dinle, boş kutuya doğru harf parçasını koy.
 /// Çeldiriciler aynı harfin başka harekeli hâlleridir (كَ / كِ / كُ / كْ).
 class MissingPieceGame extends ConsumerStatefulWidget {
-  const MissingPieceGame({super.key, required this.islandId});
+  const MissingPieceGame({super.key, required this.islandId, this.level = 1});
   final String islandId;
+  final int level;
 
   @override
   ConsumerState<MissingPieceGame> createState() => _MissingPieceGameState();
@@ -41,27 +43,19 @@ class _MissingPieceGameState extends ConsumerState<MissingPieceGame> {
 
   bool get _big => _mode == AgeMode.big;
   MissingRound get _current => _rounds[_round];
-  LevelPlan get _plan =>
-      _big ? const LevelPlan([4, 5, 6]) : const LevelPlan([3, 4, 4]);
-  int get _level => _plan.levelOf(_round);
-
-  /// Seviye başına seçenek sayısı.
-  List<int> get _optionCounts => _big ? const [3, 4, 4] : const [3, 3, 4];
+  late final LevelTuning _tune;
 
   @override
   void initState() {
     super.initState();
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
-    final rnd = math.Random();
-    _rounds = [
-      for (var l = 0; l < _plan.sizes.length; l++)
-        ...GamePools.missingRounds(
-          rnd,
-          count: _plan.sizes[l],
-          optionCount: _optionCounts[l],
-        ),
-    ];
+    _tune = LevelTuning(widget.level, _mode);
+    _rounds = GamePools.missingRounds(
+      math.Random(),
+      count: _big ? _tune.lerpInt(5, 12) : _tune.lerpInt(3, 9),
+      optionCount: _tune.from(_big ? 0.15 : 0.5) ? 4 : 3,
+    );
     _audio.prefetch(_rounds.map((r) => AudioService.wordPath(r.word)).toSet());
     Future.delayed(const Duration(milliseconds: 2600), _announce);
   }
@@ -104,19 +98,15 @@ class _MissingPieceGameState extends ConsumerState<MissingPieceGame> {
     await Future<void>.delayed(Duration(milliseconds: _big ? 2200 : 1600));
     if (!mounted) return;
     if (_round + 1 >= _rounds.length) {
-      await finishMiniGame(
+      await finishGameLevel(
         context,
         ref,
         islandId: widget.islandId,
         gameId: GamePools.missing,
+        level: widget.level,
         stars: starsForRun(_mistakes, _rounds.length),
       );
       return;
-    }
-    if (_plan.startsLevel(_round + 1)) {
-      _audio.playSfx(Sfx.unlock);
-      await showLevelUp(context, _level + 2);
-      if (!mounted) return;
     }
     setState(() {
       _round++;
@@ -134,9 +124,9 @@ class _MissingPieceGameState extends ConsumerState<MissingPieceGame> {
       fx: _fx,
       title: 'Eksik Parça',
       trailing: LevelBadge(
-        level: _level + 1,
-        progress: _round - _plan.startOf(_level) + 1,
-        goal: _plan.sizes[_level],
+        level: widget.level,
+        progress: _round + 1,
+        goal: _rounds.length,
       ),
       bottom: Row(
         children: [

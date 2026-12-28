@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,8 +15,11 @@ import '../../shared/widgets/adventure_scaffold.dart';
 import '../../shared/widgets/confetti_overlay.dart';
 import '../../shared/widgets/mascot_guide_widget.dart';
 import '../../shared/widgets/star_reward_dialog.dart';
+import '../../shared/widgets/wooden_button.dart';
+import '../../data/game_levels.dart';
 
-/// Mini oyun sonucunu kaydeder, kutlar ve merkeze döner.
+/// Mini oyun sonucunu kaydeder, kutlar ve merkeze döner (tek oturumluk
+/// Eğlence Adası oyunları için).
 Future<void> finishMiniGame(
   BuildContext context,
   WidgetRef ref, {
@@ -37,8 +42,132 @@ Future<void> finishMiniGame(
   if (context.mounted) context.pop();
 }
 
-class _GameInfo {
-  const _GameInfo(this.id, this.title, this.emoji, this.description);
+/// Bir seviyeyi bitirir: kaydeder, yıldızları gösterir ve "Sonraki Seviye"
+/// ile bir sonrakine geçer.
+Future<void> finishGameLevel(
+  BuildContext context,
+  WidgetRef ref, {
+  required String islandId,
+  required String gameId,
+  required int level,
+  required int stars,
+}) async {
+  final result = ref
+      .read(progressProvider.notifier)
+      .recordLevel(islandId, gameId, level, stars);
+  final last = level >= kGameLevelCount;
+  final next = await showGeneralDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: const Color(0xAA0E7490),
+    transitionDuration: const Duration(milliseconds: 350),
+    pageBuilder: (context, _, _) => _LevelDoneDialog(
+      level: level,
+      stars: stars,
+      bridgeUnlocked: result.islandJustCompleted,
+      last: last,
+    ),
+    transitionBuilder: (_, a, _, child) => ScaleTransition(
+      scale: CurvedAnimation(parent: a, curve: Curves.elasticOut),
+      child: child,
+    ),
+  );
+  if (!context.mounted) return;
+  if (next == true && !last) {
+    context.pushReplacement(AppRoutes.game(islandId, gameId, level: level + 1));
+  } else {
+    context.pop();
+  }
+}
+
+class _LevelDoneDialog extends StatelessWidget {
+  const _LevelDoneDialog({
+    required this.level,
+    required this.stars,
+    required this.bridgeUnlocked,
+    required this.last,
+  });
+
+  final int level;
+  final int stars;
+  final bool bridgeUnlocked;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final boss = level % 10 == 0;
+    return Center(
+      child: Material(
+        color: Colors.transparent,
+        child: Container(
+          margin: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: AppColors.sand,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: AppColors.gold, width: 6),
+            boxShadow: softShadow(const Color(0x66000000)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(boss ? '👑' : '🎉', style: const TextStyle(fontSize: 56)),
+              Text(
+                last
+                    ? 'Bütün seviyeler bitti!'
+                    : boss
+                    ? 'Büyük seviye $level tamam!'
+                    : 'Seviye $level tamam!',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.wood,
+                ),
+              ),
+              const SizedBox(height: 8),
+              StarRow(stars: stars, size: 44),
+              if (bridgeUnlocked) ...[
+                const SizedBox(height: 8),
+                const Text(
+                  '🌉 Bir sonraki adaya giden köprü açıldı!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.success,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 18),
+              if (!last)
+                WoodenButton(
+                  label: 'Sonraki Seviye',
+                  icon: Icons.play_arrow_rounded,
+                  color: AppColors.success,
+                  darkColor: const Color(0xFF15803D),
+                  onPressed: () => Navigator.of(context).pop(true),
+                ),
+              const SizedBox(height: 10),
+              WoodenButton(
+                label: 'Seviyeler',
+                icon: Icons.grid_view_rounded,
+                fontSize: 18,
+                onPressed: () => Navigator.of(context).pop(false),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Oyun kartı bilgisi (başka ekranlar da kullanır).
+GameInfo gameInfo(String id) => _gameInfo[id]!;
+
+class GameInfo {
+  const GameInfo(this.id, this.title, this.emoji, this.description);
   final String id;
   final String title;
   final String emoji;
@@ -46,55 +175,67 @@ class _GameInfo {
 }
 
 const _gameInfo = {
-  GamePools.balloons: _GameInfo(
+  GamePools.balloons: GameInfo(
     GamePools.balloons,
     'Ses Balonları',
     '🎈',
     'Duyduğun sesin balonunu patlat!',
   ),
-  GamePools.dots: _GameInfo(
+  GamePools.dots: GameInfo(
     GamePools.dots,
     'İkiz Harfler ve Nokta Avı',
     '🔍',
     'Harfin noktalarını doğru yere koy!',
   ),
-  GamePools.memory: _GameInfo(
+  GamePools.memory: GameInfo(
     GamePools.memory,
     'Hazine Sandığı',
     '🧰',
     'Kartları çevir, eşleri bul!',
   ),
-  GamePools.marks: _GameInfo(
+  GamePools.marks: GameInfo(
     GamePools.marks,
     'Hareke Ustası',
     '🖌️',
     'Doğru işareti harfin üstüne sürükle!',
   ),
-  GamePools.missing: _GameInfo(
+  GamePools.missing: GameInfo(
     GamePools.missing,
     'Eksik Parça',
     '🧩',
     'Kelimenin kayıp parçasını bul!',
   ),
-  GamePools.race: _GameInfo(
+  GamePools.mole: GameInfo(
+    GamePools.mole,
+    'Köstebek Avı',
+    '🔨',
+    'Deliklerden çıkan harflerden doğrusuna çabuk vur!',
+  ),
+  GamePools.wheel: GameInfo(
+    GamePools.wheel,
+    'Şans Çarkı',
+    '🎡',
+    'Çarkı çevir, gelen görevi yap, puanları topla!',
+  ),
+  GamePools.race: GameInfo(
     GamePools.race,
     'Harf Rallisi',
     '🏎️',
     'Arabanı sür, duyduğun harfe ulaş!',
   ),
-  GamePools.match: _GameInfo(
+  GamePools.match: GameInfo(
     GamePools.match,
     'Şeker Bahçesi',
     '🍭',
     'Aynı şekerden üçünü yan yana getir, patlat!',
   ),
-  GamePools.fish: _GameInfo(
+  GamePools.fish: GameInfo(
     GamePools.fish,
     'Balık Avı',
     '🐟',
     'Duyduğun sesi taşıyan balığı yakala!',
   ),
-  GamePools.quiz: _GameInfo(
+  GamePools.quiz: GameInfo(
     GamePools.quiz,
     'Büyük Yarışma',
     '🏆',
@@ -135,13 +276,29 @@ class MiniGamesHubScreen extends ConsumerWidget {
                 final g = games[i];
                 final stars = p.gameStarsFor(islandId, g.id);
                 final unlocked = IslandRules.isGameUnlocked(p, island, i);
+                final leveled = GamePools.leveled(g.id);
+                final reached = p.levelReached(islandId, g.id);
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: _GameCard(
                     info: g,
                     stars: stars,
                     unlocked: unlocked,
-                    onTap: () => context.push(AppRoutes.game(islandId, g.id)),
+                    levelText: leveled
+                        ? 'Seviye $reached / $kGameLevelCount'
+                        : null,
+                    onTap: () => context.push(
+                      !leveled
+                          ? AppRoutes.game(islandId, g.id)
+                          : funfair
+                          // Eğlence Adası'nda seviye seçmeden kaldığın yerden.
+                          ? AppRoutes.game(
+                              islandId,
+                              g.id,
+                              level: math.min(reached + 1, kGameLevelCount),
+                            )
+                          : AppRoutes.levels(islandId, g.id),
+                    ),
                   ),
                 );
               },
@@ -158,11 +315,13 @@ class _GameCard extends StatelessWidget {
     required this.stars,
     required this.unlocked,
     required this.onTap,
+    this.levelText,
   });
 
-  final _GameInfo info;
+  final GameInfo info;
   final int stars;
   final bool unlocked;
+  final String? levelText;
   final VoidCallback onTap;
 
   @override
@@ -208,7 +367,22 @@ class _GameCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      StarRow(stars: stars, size: 22),
+                      Row(
+                        children: [
+                          StarRow(stars: stars, size: 22),
+                          if (levelText != null) ...[
+                            const SizedBox(width: 8),
+                            Text(
+                              '🏁 $levelText',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.oceanDeep,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ],
                   ),
                 ),

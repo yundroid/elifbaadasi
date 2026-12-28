@@ -7,7 +7,9 @@ import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/curriculum_data.dart';
+import '../../data/game_levels.dart';
 import '../../data/game_pools.dart';
+import '../../models/island_model.dart';
 import '../../data/voice_lines.dart';
 import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
@@ -20,8 +22,9 @@ import 'widgets/game_widgets.dart';
 /// Hareke Ustası: heceyi dinle, doğru işareti (üstün, esre, ötre, cezm,
 /// şedde) ya da med harfini harekesiz harfin üstüne sürükle.
 class HarakatMasterGame extends ConsumerStatefulWidget {
-  const HarakatMasterGame({super.key, required this.islandId});
+  const HarakatMasterGame({super.key, required this.islandId, this.level = 1});
   final String islandId;
+  final int level;
 
   @override
   ConsumerState<HarakatMasterGame> createState() => _HarakatMasterGameState();
@@ -52,19 +55,25 @@ class _HarakatMasterGameState extends ConsumerState<HarakatMasterGame> {
 
   bool get _big => _mode == AgeMode.big;
   MarkRound get _current => _rounds[_round];
-  LevelPlan get _plan =>
-      _big ? const LevelPlan([5, 6, 7]) : const LevelPlan([4, 4, 5]);
-  int get _level => _plan.levelOf(_round);
+  late final LevelTuning _tune;
+  int get _roundCount => _big ? _tune.lerpInt(6, 14) : _tune.lerpInt(4, 10);
 
   @override
   void initState() {
     super.initState();
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
-    final all = GamePools.markRoundsFor(
-      CurriculumRepository.island(widget.islandId),
-    )..shuffle(_rnd);
-    _rounds = [for (var i = 0; i < _plan.total; i++) all[i % all.length]];
+    _tune = LevelTuning(widget.level, _mode);
+    final island = CurriculumRepository.island(widget.islandId);
+    final all = [
+      ...GamePools.markRoundsFor(island),
+      // İleri seviyelerde önceki hareke adaları da tekrar edilir.
+      if (_tune.from(0.45) && island.section == IslandSection.harakat)
+        for (final h in CurriculumRepository.harakatLessons)
+          if (CurriculumRepository.island(h.islandId).index < island.index)
+            ...GamePools.markRounds(h),
+    ]..shuffle(_rnd);
+    _rounds = [for (var i = 0; i < _roundCount; i++) all[i % all.length]];
     _prepareOptions();
     _audio.prefetch(
       all.map((r) => AudioService.syllablePath(r.answer)).toSet(),
@@ -82,7 +91,7 @@ class _HarakatMasterGameState extends ConsumerState<HarakatMasterGame> {
   void _prepareOptions() {
     final opts = List.of(_current.options);
     // İleri seviyelerde bir çeldirici daha (med turları hariç).
-    if (_level >= (_big ? 1 : 2) && !opts.first.isLetter) {
+    if (_tune.from(_big ? 0.15 : 0.5) && !opts.first.isLetter) {
       final more = _extra.where((e) => !opts.any((o) => o.mark == e.mark));
       if (more.isNotEmpty) opts.add(more.first);
     }
@@ -113,19 +122,15 @@ class _HarakatMasterGameState extends ConsumerState<HarakatMasterGame> {
       await Future<void>.delayed(const Duration(milliseconds: 1400));
       if (!mounted) return;
       if (_round + 1 >= _rounds.length) {
-        await finishMiniGame(
+        await finishGameLevel(
           context,
           ref,
           islandId: widget.islandId,
           gameId: GamePools.marks,
+          level: widget.level,
           stars: starsForRun(_mistakes, _rounds.length),
         );
         return;
-      }
-      if (_plan.startsLevel(_round + 1)) {
-        _audio.playSfx(Sfx.unlock);
-        await showLevelUp(context, _level + 2);
-        if (!mounted) return;
       }
       setState(() {
         _round++;
@@ -155,9 +160,9 @@ class _HarakatMasterGameState extends ConsumerState<HarakatMasterGame> {
       fx: _fx,
       title: 'Hareke Ustası',
       trailing: LevelBadge(
-        level: _level + 1,
-        progress: _round - _plan.startOf(_level) + 1,
-        goal: _plan.sizes[_level],
+        level: widget.level,
+        progress: _round + 1,
+        goal: _rounds.length,
       ),
       bottom: Row(
         children: [
@@ -231,7 +236,7 @@ class _HarakatMasterGameState extends ConsumerState<HarakatMasterGame> {
                 for (var i = 0; i < _options.length; i++)
                   _MarkTile(
                     option: _options[i],
-                    showName: !_big || _level == 0,
+                    showName: _big ? widget.level == 1 : !_tune.from(0.6),
                     state: _placed?.mark == _options[i].mark
                         ? TileState.correct
                         : _wrong.contains(i)

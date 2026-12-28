@@ -328,6 +328,13 @@ class _TopBar extends StatelessWidget {
             ),
           ),
         const Spacer(),
+        RoundWoodIcon(
+          key: const Key('rhymes_button'),
+          icon: Icons.music_note_rounded,
+          semanticLabel: 'Tekerlemeler',
+          onTap: () => context.push(AppRoutes.rhymes),
+        ),
+        const SizedBox(width: 8),
         _Pill(
           child: Row(
             mainAxisSize: MainAxisSize.min,

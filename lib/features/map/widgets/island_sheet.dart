@@ -7,6 +7,7 @@ import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/curriculum_data.dart';
 import '../../../data/game_pools.dart';
+import '../../../data/rhymes_data.dart';
 import '../../../models/island_model.dart';
 import '../../../shared/widgets/arabic_text.dart';
 import '../../../shared/widgets/confetti_overlay.dart';
@@ -146,6 +147,21 @@ class IslandSheet extends ConsumerWidget {
                     }
                   : null,
             ),
+            if (RhymesData.forIsland(island.id) case final rhyme?) ...[
+              const SizedBox(height: 12),
+              WoodenButton(
+                label: 'Tekerleme: ${rhyme.title}',
+                icon: Icons.music_note_rounded,
+                color: const Color(0xFFA855F7),
+                darkColor: const Color(0xFF7E22CE),
+                expand: true,
+                onPressed: () {
+                  final router = GoRouter.of(context);
+                  Navigator.of(context).pop();
+                  router.push(AppRoutes.rhyme(rhyme.id));
+                },
+              ),
+            ],
           ],
         ),
       ),

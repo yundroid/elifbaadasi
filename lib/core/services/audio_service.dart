@@ -160,6 +160,10 @@ class AudioService {
     );
   }
 
+  /// Tekerleme dizesi: rehber sesi kapalı olsa da çalar (çocuk kendisi açtı).
+  Future<void> playRhymeLine(String text, String key) =>
+      _playOrSpeak(assetPath: '$_guideDir/$key.mp3', text: text, arabic: false);
+
   /// Bir ayeti çalar; karaoke için okunan kelimenin sırasını [onWord] ile bildirir.
   Future<void> playAyah(
     SurahModel surah,

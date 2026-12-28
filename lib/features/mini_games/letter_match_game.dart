@@ -8,6 +8,7 @@ import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/curriculum_data.dart';
+import '../../data/game_levels.dart';
 import '../../data/game_pools.dart';
 import '../../data/voice_lines.dart';
 import '../../models/user_progress_model.dart';
@@ -171,8 +172,9 @@ class MatchBoard {
 /// belli bir harfi (ya da heceyi) toplamak gerekir; harf her patladığında
 /// sesi okunur.
 class LetterMatchGame extends ConsumerStatefulWidget {
-  const LetterMatchGame({super.key, required this.islandId});
+  const LetterMatchGame({super.key, required this.islandId, this.level = 1});
   final String islandId;
+  final int level;
 
   @override
   ConsumerState<LetterMatchGame> createState() => _LetterMatchGameState();
@@ -189,7 +191,7 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
   late MatchBoard _board;
   late List<GameItem> _kinds;
   int _targetKind = 0;
-  int _level = 0;
+  late final LevelTuning _tune;
   int _collected = 0;
   int _moves = 0;
   int _badSwaps = 0;
@@ -204,11 +206,17 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
   bool get _big => _mode == AgeMode.big;
   int get _rows => _big ? 7 : 6;
   int get _cols => _big ? 6 : 5;
-  List<int> get _kindCounts => _big ? const [4, 5, 5] : const [3, 4, 4];
-  List<int> get _goals => _big ? const [10, 14, 18] : const [8, 10, 12];
+
+  /// Tahtadaki şeker türü sayısı: ne kadar çok tür, o kadar zor.
+  int get _kindCount => _big
+      ? (_tune.from(0.7) ? 6 : (_tune.from(0.2) ? 5 : 4))
+      : (_tune.from(0.7) ? 5 : (_tune.from(0.2) ? 4 : 3));
+  int get _goal => _big ? _tune.lerpInt(10, 26) : _tune.lerpInt(8, 22);
 
   /// Usta modda hamle sınırı.
-  int? get _moveLimit => _big ? const [18, 18, 20][_level] : null;
+  int? get _moveLimit => _big
+      ? (_goal * _tune.lerp(2.0, 1.25)).round()
+      : (_tune.from(0.4) ? (_goal * _tune.lerp(2.8, 1.9)).round() : null);
   GameItem get _target => _kinds[_targetKind];
 
   @override
@@ -216,7 +224,11 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
     super.initState();
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
-    _pool = GamePools.items(CurriculumRepository.island(widget.islandId));
+    _tune = LevelTuning(widget.level, _mode);
+    _pool = GamePools.levelPool(
+      CurriculumRepository.island(widget.islandId),
+      _tune,
+    );
     _audio.prefetch(_pool.map((i) => i.assetPath));
     _startLevel();
     Future.delayed(const Duration(milliseconds: 2600), _announce);
@@ -236,13 +248,13 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
     final short = _pool
         .where((i) => stripMarks(i.arabic).runes.length <= 2)
         .toList();
-    return short.length >= _kindCounts.last ? short : _pool;
+    return short.length >= _kindCount ? short : _pool;
   }
 
   void _startLevel() {
     final pool = _candyPool;
     final shuffled = List.of(pool)..shuffle(_rnd);
-    final n = math.min(_kindCounts[_level], shuffled.length);
+    final n = math.min(_kindCount, shuffled.length);
     // Usta modda benzer öğeler (ikiz harf, aynı harfin başka harekesi) aynı
     // tahtada: dikkat ister.
     final first = shuffled.first;
@@ -271,7 +283,7 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
     if (_hint.isNotEmpty) setState(() => _hint = {});
     // Minik kaşif uzun süre hamle yapmazsa bir hamle parlar.
     // İlk seviyenin başında nasıl oynanacağı hemen gösterilir.
-    final firstMove = _level == 0 && _moves == 0;
+    final firstMove = widget.level == 1 && _moves == 0;
     _hintTimer = Timer(Duration(seconds: firstMove ? 4 : (_big ? 12 : 7)), () {
       if (!mounted || _busy) return;
       final moves = _board.findMoves();
@@ -345,7 +357,7 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
         for (final (r, c) in matches) {
           _board.at(r, c)!.popping = true;
         }
-        _collected = math.min(_goals[_level], _collected + gotTarget);
+        _collected = math.min(_goal, _collected + gotTarget);
         _mood = MascotMood.happy;
       });
       _audio.playSfx(Sfx.pop);
@@ -376,7 +388,7 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
     if (!mounted) return;
     ref.read(progressProvider.notifier).recordAnswer(correct: true);
 
-    if (_collected >= _goals[_level]) {
+    if (_collected >= _goal) {
       await _levelDone();
       return;
     }
@@ -414,26 +426,14 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
     _fx.celebrate(streak: 3);
     await Future<void>.delayed(const Duration(milliseconds: 700));
     if (!mounted) return;
-    if (_level + 1 >= _goals.length) {
-      await finishMiniGame(
-        context,
-        ref,
-        islandId: widget.islandId,
-        gameId: GamePools.match,
-        stars: starsForRun(_badSwaps ~/ 2 + _restarts * 3, 15),
-      );
-      return;
-    }
-    _audio.playSfx(Sfx.unlock);
-    await showLevelUp(context, _level + 2);
-    if (!mounted) return;
-    setState(() {
-      _level++;
-      _mood = MascotMood.idle;
-      _startLevel();
-    });
-    _busy = false;
-    _announce();
+    await finishGameLevel(
+      context,
+      ref,
+      islandId: widget.islandId,
+      gameId: GamePools.match,
+      level: widget.level,
+      stars: starsForRun(_badSwaps ~/ 2 + _restarts * 3, 10),
+    );
   }
 
   @override
@@ -441,7 +441,7 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
     final limit = _moveLimit;
     return AdventureScaffold(
       title: 'Şeker Bahçesi',
-      trailing: RoundBadge(text: 'Sv ${_level + 1}'),
+      trailing: RoundBadge(text: 'Sv ${widget.level}'),
       bottom: MascotGuide(
         message: VoiceLines.matchIntro.text,
         audioKey: VoiceLines.matchIntro.key,
@@ -459,7 +459,7 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
                 kind: _targetKind,
                 color: _CandyPainter.colors[_targetKind],
                 collected: _collected,
-                goal: _goals[_level],
+                goal: _goal,
                 movesLeft: limit == null ? null : limit - _moves,
                 onListen: _announce,
               ),
