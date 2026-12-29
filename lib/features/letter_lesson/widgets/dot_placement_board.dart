@@ -256,7 +256,12 @@ class _Zone extends StatelessWidget {
                 ),
               ),
               if (!solved)
-                Center(
+                Align(
+                  // "İçinde" noktası harfin karnına (ör. Cim'in çanağına)
+                  // düşer; bölgenin ortası harfin üst çizgisine denk gelir.
+                  alignment: zone == DotZone.inside
+                      ? const Alignment(0, 0.85)
+                      : Alignment.center,
                   child: Wrap(
                     spacing: 6,
                     children: [
