@@ -50,14 +50,14 @@ class _MissingPieceGameState extends ConsumerState<MissingPieceGame> {
     super.initState();
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
-    _tune = LevelTuning(widget.level, _mode);
+    _tune = LevelTuning.of(widget.islandId, widget.level, _mode);
     _rounds = GamePools.missingRounds(
       math.Random(),
       count: _big ? _tune.lerpInt(5, 12) : _tune.lerpInt(3, 9),
       optionCount: _tune.from(_big ? 0.15 : 0.5) ? 4 : 3,
     );
     _audio.prefetch(_rounds.map((r) => AudioService.wordPath(r.word)).toSet());
-    Future.delayed(const Duration(milliseconds: 2600), _announce);
+    _audio.afterIntro(_announce);
   }
 
   @override

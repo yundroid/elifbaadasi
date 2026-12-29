@@ -101,7 +101,7 @@ class _LetterRaceGameState extends ConsumerState<LetterRaceGame>
     final p = ref.read(progressProvider);
     _mode = p.ageMode;
     _avatar = p.avatar;
-    _tune = LevelTuning(widget.level, _mode);
+    _tune = LevelTuning.of(widget.islandId, widget.level, _mode);
     _pool = GamePools.levelPool(
       CurriculumRepository.island(widget.islandId),
       _tune,
@@ -109,7 +109,7 @@ class _LetterRaceGameState extends ConsumerState<LetterRaceGame>
     _audio.prefetch(_pool.map((i) => i.assetPath));
     _target = _pool[_rnd.nextInt(_pool.length)];
     _ticker = createTicker(_tick)..start();
-    Future.delayed(const Duration(milliseconds: 2600), () {
+    _audio.afterIntro(() {
       if (!mounted) return;
       _paused = false;
       _spawnTimer = _spawnEvery;

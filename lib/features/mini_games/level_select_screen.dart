@@ -31,17 +31,18 @@ class LevelSelectScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = ref.watch(progressProvider);
     final reached = p.levelReached(islandId, gameId);
-    final next = math.min(reached + 1, kGameLevelCount);
+    final count = levelCountFor(islandId);
+    final next = math.min(reached + 1, count);
     final info = gameInfo(gameId);
     final island = CurriculumRepository.island(islandId);
     return AdventureScaffold(
       title: '${info.emoji} ${info.title}',
-      trailing: _Pill(text: '$reached / $kGameLevelCount'),
+      trailing: _Pill(text: '$reached / $count'),
       body: LayoutBuilder(
         builder: (context, box) {
           const perRow = 5;
           const rowH = 92.0;
-          final rows = (kGameLevelCount / perRow).ceil();
+          final rows = (count / perRow).ceil();
           final cellW = box.maxWidth / perRow;
           // Açılışta sıradaki seviyeye kaydır.
           final controller = ScrollController(
@@ -59,10 +60,10 @@ class LevelSelectScreen extends ConsumerWidget {
                 children: [
                   Positioned.fill(
                     child: CustomPaint(
-                      painter: _PathPainter(rows, perRow, cellW, rowH),
+                      painter: _PathPainter(count, perRow, cellW, rowH),
                     ),
                   ),
-                  for (var i = 0; i < kGameLevelCount; i++)
+                  for (var i = 0; i < count; i++)
                     _positioned(
                       i,
                       perRow,
@@ -115,8 +116,8 @@ class LevelSelectScreen extends ConsumerWidget {
 }
 
 class _PathPainter extends CustomPainter {
-  _PathPainter(this.rows, this.perRow, this.cellW, this.rowH);
-  final int rows;
+  _PathPainter(this.count, this.perRow, this.cellW, this.rowH);
+  final int count;
   final int perRow;
   final double cellW;
   final double rowH;
@@ -124,7 +125,7 @@ class _PathPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final path = Path();
-    for (var i = 0; i < kGameLevelCount; i++) {
+    for (var i = 0; i < count; i++) {
       final c = LevelSelectScreen.centerOf(i, perRow, cellW, rowH);
       i == 0 ? path.moveTo(c.dx, c.dy) : path.lineTo(c.dx, c.dy);
     }

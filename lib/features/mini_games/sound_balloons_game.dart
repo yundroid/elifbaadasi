@@ -124,12 +124,12 @@ class _SoundBalloonsGameState extends ConsumerState<SoundBalloonsGame>
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
     final island = CurriculumRepository.island(widget.islandId);
-    _tune = LevelTuning(widget.level, _mode);
+    _tune = LevelTuning.of(widget.islandId, widget.level, _mode);
     _pool = GamePools.levelPool(island, _tune);
     _audio.prefetch(_pool.map((i) => i.assetPath));
     _target = _pool[_rnd.nextInt(_pool.length)];
     _ticker = createTicker(_tick)..start();
-    Future.delayed(const Duration(milliseconds: 2600), () {
+    _audio.afterIntro(() {
       if (!mounted) return;
       _paused = false;
       _announce();

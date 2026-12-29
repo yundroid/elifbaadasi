@@ -6,7 +6,6 @@ import 'package:elif_ba_adasi/core/providers/app_providers.dart';
 import 'package:elif_ba_adasi/data/curriculum_data.dart';
 import 'package:elif_ba_adasi/data/game_levels.dart';
 import 'package:elif_ba_adasi/data/game_pools.dart';
-import 'package:elif_ba_adasi/data/rhymes_data.dart';
 import 'package:elif_ba_adasi/features/mini_games/grand_quiz_game.dart';
 import 'package:elif_ba_adasi/features/mini_games/letter_wheel_game.dart';
 import 'package:elif_ba_adasi/models/island_model.dart';
@@ -197,25 +196,30 @@ void main() {
     }
   });
 
-  test('seviye zorluğu: 1 ısınma, 2 belirgin zor, 100 en zor', () {
-    for (final mode in AgeMode.values) {
-      final l1 = LevelTuning(1, mode);
-      final l2 = LevelTuning(2, mode);
-      final l50 = LevelTuning(50, mode);
-      final l100 = LevelTuning(100, mode);
-      expect(l1.d, 0);
-      expect(l2.d, greaterThan(0.25));
-      expect(l50.d, greaterThan(l2.d));
-      expect(l100.d, closeTo(1, 1e-9));
-      for (var l = 2; l <= kGameLevelCount; l++) {
-        expect(
-          LevelTuning(l, mode).d,
-          greaterThanOrEqualTo(LevelTuning(l - 1, mode).d),
-        );
+  test(
+    'seviye zorluğu: 1 ısınma, 2 zor; adada 10, Eğlence Adası\'nda 100 seviye',
+    () {
+      expect(levelCountFor('island_1'), kIslandLevelCount);
+      expect(levelCountFor('island_12'), kFunfairLevelCount);
+      for (final mode in AgeMode.values) {
+        for (final id in ['island_1', 'island_12']) {
+          final max = levelCountFor(id);
+          expect(LevelTuning.of(id, 1, mode).d, 0);
+          expect(LevelTuning.of(id, 2, mode).d, greaterThan(0.25));
+          for (var l = 2; l <= max; l++) {
+            expect(
+              LevelTuning.of(id, l, mode).d,
+              greaterThanOrEqualTo(LevelTuning.of(id, l - 1, mode).d),
+            );
+          }
+          expect(LevelTuning.of(id, max, mode).isLast, isTrue);
+        }
+        // Ada oyunları alıştırmadır: en zor Eğlence Adası seviyelerine varmaz.
+        expect(LevelTuning.of('island_1', 10, mode).d, lessThan(0.75));
+        expect(LevelTuning.of('island_12', 100, mode).d, closeTo(1, 1e-9));
       }
-    }
-    expect(const LevelTuning(10, AgeMode.big).isBoss, isTrue);
-  });
+    },
+  );
 
   test('seviye havuzu ileri seviyede önceki adaları da katar', () {
     final island = CurriculumRepository.islands[2];
@@ -226,16 +230,6 @@ void main() {
     );
     expect(hard.length, greaterThan(easy.length));
     expect(hard.toSet().length, hard.length);
-  });
-
-  test('tekerlemeler: benzersiz kimlik, adaları mevcut', () {
-    final ids = RhymesData.all.map((r) => r.id).toSet();
-    expect(ids.length, RhymesData.all.length);
-    for (final r in RhymesData.all) {
-      expect(r.lines, isNotEmpty);
-      if (r.islandId != null) CurriculumRepository.island(r.islandId!);
-    }
-    expect(RhymesData.forIsland('island_1'), isNotNull);
   });
 
   test('seviye ilerlemesi JSON ile saklanır', () {

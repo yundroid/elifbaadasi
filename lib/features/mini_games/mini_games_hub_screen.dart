@@ -55,7 +55,7 @@ Future<void> finishGameLevel(
   final result = ref
       .read(progressProvider.notifier)
       .recordLevel(islandId, gameId, level, stars);
-  final last = level >= kGameLevelCount;
+  final last = level >= levelCountFor(islandId);
   final next = await showGeneralDialog<bool>(
     context: context,
     barrierDismissible: false,
@@ -285,7 +285,7 @@ class MiniGamesHubScreen extends ConsumerWidget {
                     stars: stars,
                     unlocked: unlocked,
                     levelText: leveled
-                        ? 'Seviye $reached / $kGameLevelCount'
+                        ? 'Seviye $reached / ${levelCountFor(islandId)}'
                         : null,
                     onTap: () => context.push(
                       !leveled
@@ -295,7 +295,10 @@ class MiniGamesHubScreen extends ConsumerWidget {
                           ? AppRoutes.game(
                               islandId,
                               g.id,
-                              level: math.min(reached + 1, kGameLevelCount),
+                              level: math.min(
+                                reached + 1,
+                                levelCountFor(islandId),
+                              ),
                             )
                           : AppRoutes.levels(islandId, g.id),
                     ),

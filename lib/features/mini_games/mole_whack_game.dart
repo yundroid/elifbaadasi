@@ -8,6 +8,7 @@ import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/curriculum_data.dart';
+import '../../data/game_levels.dart';
 import '../../data/game_pools.dart';
 import '../../data/voice_lines.dart';
 import '../../models/user_progress_model.dart';
@@ -46,8 +47,9 @@ class _Mole {
 /// sesi taşıyan köstebeğe çabucak vur! 3 tur boyunca köstebekler hızlanır,
 /// delikler çoğalır.
 class MoleWhackGame extends ConsumerStatefulWidget {
-  const MoleWhackGame({super.key, required this.islandId});
+  const MoleWhackGame({super.key, required this.islandId, this.level = 1});
   final String islandId;
+  final int level;
 
   @override
   ConsumerState<MoleWhackGame> createState() => _MoleWhackGameState();
@@ -69,7 +71,7 @@ class _MoleWhackGameState extends ConsumerState<MoleWhackGame>
   int _sinceTarget = 0;
 
   late GameItem _target;
-  int _stage = 0;
+  late final LevelTuning _tune;
   int _score = 0;
   int _mistakes = 0;
   int _streak = 0;
@@ -78,20 +80,21 @@ class _MoleWhackGameState extends ConsumerState<MoleWhackGame>
   MascotMood _mood = MascotMood.idle;
 
   bool get _big => _mode == AgeMode.big;
-  List<int> get _goals => _big ? const [8, 10, 12] : const [6, 7, 8];
-  int get _goal => _goals[_stage];
-  int get _holes => _stage == 0 ? 6 : 9;
-  double get _upTime =>
-      (_big ? const [1.7, 1.35, 1.05] : const [2.4, 2.0, 1.7])[_stage];
-  double get _spawnEvery =>
-      (_big ? const [0.75, 0.6, 0.5] : const [1.0, 0.85, 0.75])[_stage];
-  int get _maxUp => _stage + 2;
+  int get _goal => _big ? _tune.lerpInt(8, 20) : _tune.lerpInt(6, 16);
+  int get _holes => _tune.from(0.25) ? 9 : 6;
+  double get _upTime => _tune.lerp(_big ? 1.7 : 2.4, _big ? 0.75 : 1.15);
+  double get _spawnEvery => _tune.lerp(_big ? 0.75 : 1.0, _big ? 0.36 : 0.5);
+  int get _maxUp => 2 + (_tune.d * 3).round();
+
+  /// Hedef tabelası: ileri seviyelerde yalnızca ses.
+  bool get _showTarget => !_tune.from(_big ? 0.45 : 0.75);
 
   @override
   void initState() {
     super.initState();
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
+    _tune = LevelTuning.of(widget.islandId, widget.level, _mode);
     // Köstebeklerin tabelası küçük: harf ve kısa heceler.
     _pool = GamePools.items(CurriculumRepository.island(widget.islandId))
         .where((i) => i.kind != GameItemKind.word)
@@ -99,7 +102,7 @@ class _MoleWhackGameState extends ConsumerState<MoleWhackGame>
     _target = _pool[_rnd.nextInt(_pool.length)];
     _audio.prefetch(_pool.map((i) => i.assetPath));
     _ticker = createTicker(_tick)..start();
-    Future.delayed(const Duration(milliseconds: 2600), () {
+    _audio.afterIntro(() {
       if (!mounted) return;
       _paused = false;
       _announce();
@@ -167,7 +170,8 @@ class _MoleWhackGameState extends ConsumerState<MoleWhackGame>
           : _pool.where((i) => i != _target).toList();
       item =
           similar.isNotEmpty &&
-              _rnd.nextDouble() < (_big ? 0.5 : 0.2) + _stage * 0.1
+              _rnd.nextDouble() <
+                  _tune.lerp(_big ? 0.4 : 0.1, _big ? 0.85 : 0.6)
           ? similar[_rnd.nextInt(similar.length)]
           : list[_rnd.nextInt(list.length)];
       _sinceTarget++;
@@ -221,35 +225,18 @@ class _MoleWhackGameState extends ConsumerState<MoleWhackGame>
 
   Future<void> _stageDone() async {
     _paused = true;
-    if (_stage + 1 >= _goals.length) {
-      _finished = true;
-      _audio.playSfx(Sfx.correct);
-      await Future<void>.delayed(const Duration(milliseconds: 700));
-      if (!mounted) return;
-      await finishMiniGame(
-        context,
-        ref,
-        islandId: widget.islandId,
-        gameId: GamePools.mole,
-        stars: starsForRun(_mistakes, _goals.fold(0, (a, b) => a + b)),
-      );
-      return;
-    }
-    _audio.playSfx(Sfx.unlock);
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    _finished = true;
+    _audio.playSfx(Sfx.correct);
+    await Future<void>.delayed(const Duration(milliseconds: 700));
     if (!mounted) return;
-    _moles.clear();
-    setState(() {
-      _stage++;
-      _score = 0;
-      _mood = MascotMood.idle;
-    });
-    await showLevelUp(context, _stage + 1);
-    if (!mounted) return;
-    _paused = false;
-    final others = _pool.where((l) => l != _target).toList();
-    _target = others[_rnd.nextInt(others.length)];
-    _announce();
+    await finishGameLevel(
+      context,
+      ref,
+      islandId: widget.islandId,
+      gameId: GamePools.mole,
+      level: widget.level,
+      stars: starsForRun(_mistakes, _goal),
+    );
   }
 
   @override
@@ -258,7 +245,7 @@ class _MoleWhackGameState extends ConsumerState<MoleWhackGame>
       fx: _fx,
       title: 'Köstebek Avı',
       background: OceanBackgroundStyle.sand,
-      trailing: LevelBadge(level: _stage + 1, progress: _score, goal: _goal),
+      trailing: LevelBadge(level: widget.level, progress: _score, goal: _goal),
       bottom: Row(
         children: [
           Expanded(
@@ -275,7 +262,7 @@ class _MoleWhackGameState extends ConsumerState<MoleWhackGame>
       body: Column(
         children: [
           // Hedef tabelası (Usta modun son turunda yalnızca ses).
-          if (!_big || _stage < 2)
+          if (_showTarget)
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: _TargetBoard(item: _target, onTap: _announce),

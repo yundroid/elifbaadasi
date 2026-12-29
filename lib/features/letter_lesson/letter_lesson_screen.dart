@@ -604,7 +604,7 @@ class _QuickPickStepState extends ConsumerState<_QuickPickStep> {
   void initState() {
     super.initState();
     // Baykuş yönergesinden sonra harfin sesini çal.
-    Future.delayed(const Duration(milliseconds: 2600), () {
+    ref.read(audioServiceProvider).afterIntro(() {
       if (mounted) _ask();
     });
   }

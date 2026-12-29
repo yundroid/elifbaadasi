@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/game_levels.dart';
 import '../../data/game_pools.dart';
 import '../../data/voice_lines.dart';
 import '../../models/user_progress_model.dart';
@@ -109,8 +110,9 @@ const wheelSlices = [
 /// Şans Çarkı: çarkı çevir, gelen dilimin sorusunu bil, puan topla.
 /// Hediye ve çift puan dilimleri sürpriz yapar.
 class LetterWheelGame extends ConsumerStatefulWidget {
-  const LetterWheelGame({super.key, required this.islandId});
+  const LetterWheelGame({super.key, required this.islandId, this.level = 1});
   final String islandId;
+  final int level;
 
   @override
   ConsumerState<LetterWheelGame> createState() => _LetterWheelGameState();
@@ -142,7 +144,8 @@ class _LetterWheelGameState extends ConsumerState<LetterWheelGame>
   MascotMood _mood = MascotMood.idle;
 
   bool get _big => _mode == AgeMode.big;
-  int get _totalSpins => _big ? 10 : 8;
+  late final LevelTuning _tune;
+  int get _totalSpins => _big ? _tune.lerpInt(8, 15) : _tune.lerpInt(6, 12);
 
   double get _angle =>
       _from + (_to - _from) * Curves.easeOutCubic.transform(_spin.value);
@@ -152,6 +155,7 @@ class _LetterWheelGameState extends ConsumerState<LetterWheelGame>
     super.initState();
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
+    _tune = LevelTuning.of(widget.islandId, widget.level, _mode);
     _spin.addListener(_onSpinTick);
   }
 
@@ -233,8 +237,9 @@ class _LetterWheelGameState extends ConsumerState<LetterWheelGame>
         final q = buildQuiz(
           _rnd,
           count: 1,
-          optionCount: _big ? 4 : 3,
-          hard: _big,
+          optionCount: _big || _tune.from(0.4) ? 4 : 3,
+          // İleri seviyelerde çeldiriciler cevaba benzer.
+          hard: _big || _tune.from(0.6),
           only: slice.kinds,
         ).first;
         setState(() {
@@ -302,11 +307,12 @@ class _LetterWheelGameState extends ConsumerState<LetterWheelGame>
     if (_spins < _totalSpins) return;
     await Future<void>.delayed(const Duration(milliseconds: 600));
     if (!mounted) return;
-    await finishMiniGame(
+    await finishGameLevel(
       context,
       ref,
       islandId: widget.islandId,
       gameId: GamePools.wheel,
+      level: widget.level,
       stars: starsForRun(_mistakes, math.max(1, _questions)),
     );
   }
@@ -325,7 +331,7 @@ class _LetterWheelGameState extends ConsumerState<LetterWheelGame>
     return AdventureScaffold(
       fx: _fx,
       title: 'Şans Çarkı',
-      trailing: RoundBadge(text: '⭐ $_score'),
+      trailing: RoundBadge(text: 'Sv ${widget.level} · ⭐ $_score'),
       bottom: MascotGuide(
         message: VoiceLines.wheelIntro.text,
         audioKey: VoiceLines.wheelIntro.key,

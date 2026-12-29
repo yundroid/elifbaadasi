@@ -45,9 +45,9 @@ class _DotHunterGameState extends ConsumerState<DotHunterGame> {
     super.initState();
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
-    _tune = LevelTuning(widget.level, _mode);
+    _tune = LevelTuning.of(widget.islandId, widget.level, _mode);
     _rounds = _buildRounds();
-    Future.delayed(const Duration(milliseconds: 3000), _announce);
+    _audio.afterIntro(_announce);
   }
 
   @override

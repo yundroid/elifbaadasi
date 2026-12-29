@@ -24,6 +24,8 @@ class AssetRegistry {
 
   static bool has(String path) => _assets.contains(path);
 
+  static Iterable<String> get all => _assets;
+
   /// Testler için.
   static void debugSetAssets(Set<String> assets) {
     _assets = assets;

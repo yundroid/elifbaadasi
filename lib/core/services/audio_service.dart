@@ -48,8 +48,52 @@ class AudioService {
     if (_initialized) return;
     _initialized = true;
     await AssetRegistry.load();
+    await _setupAudioContext();
     await _preloadSfx();
     await _initTts();
+    unawaited(_warmUp());
+  }
+
+  /// Efekt ve konuşma oynatıcıları birbirini susturmasın: Android'de her
+  /// oynatıcı varsayılan olarak "ses odağı" ister ve odağı kaybeden oynatıcı
+  /// duraklar. Doğru/yanlış efekti çalınca harf sesinin yarıda kesilmesinin
+  /// sebebi buydu. Bütün oynatıcılar birbirine karışarak çalar.
+  static final _mixContext = AudioContextConfig(
+    focus: AudioContextConfigFocus.mixWithOthers,
+  ).build();
+
+  Future<void> _setupAudioContext() async {
+    try {
+      await AudioPlayer.global.setAudioContext(_mixContext);
+      final voice = AudioPlayer(playerId: 'voice');
+      await voice.setAudioContext(_mixContext);
+      await voice.setReleaseMode(ReleaseMode.stop);
+      _voicePlayer = voice;
+    } catch (e) {
+      debugPrint('Ses ayarı yapılamadı: $e');
+    }
+  }
+
+  /// Harf, hece, kelime ve rehber seslerini arka planda önbelleğe alır; ilk
+  /// dokunuşta dosya kopyalanırken oluşan gecikme ("ses geriden geliyor")
+  /// ortadan kalkar.
+  Future<void> _warmUp() async {
+    final files = [
+      for (final p in AssetRegistry.all)
+        if (p.endsWith('.mp3') &&
+            (p.startsWith(_lettersDir) ||
+                p.startsWith(_harakatDir) ||
+                p.startsWith(_wordsDir) ||
+                p.startsWith(_guideDir)))
+          _relative(p),
+    ];
+    for (var i = 0; i < files.length; i += 20) {
+      try {
+        await AudioCache.instance.loadAll(files.skip(i).take(20).toList());
+      } catch (e) {
+        debugPrint('Sesler önbelleğe alınamadı: $e');
+      }
+    }
   }
 
   Future<void> _preloadSfx() async {
@@ -58,6 +102,7 @@ class AudioService {
       if (!AssetRegistry.has(path)) continue;
       try {
         final player = AudioPlayer(playerId: 'sfx_${sfx.name}');
+        await player.setAudioContext(_mixContext);
         await player.setPlayerMode(PlayerMode.lowLatency);
         await player.setReleaseMode(ReleaseMode.stop);
         await player.setSource(AssetSource(_relative(path)));
@@ -151,18 +196,39 @@ class AudioService {
   );
 
   /// Bilge Baykuş'un Türkçe yönlendirmesi.
-  Future<void> speakGuide(String text, {String? key}) {
-    if (!voiceGuidance) return Future.value();
-    return _playOrSpeak(
-      assetPath: key == null ? null : '$_guideDir/$key.mp3',
-      text: text,
-      arabic: false,
-    );
+  Future<void> speakGuide(String text, {String? key}) async {
+    if (!voiceGuidance) return;
+    final done = Completer<void>();
+    _guideDone = done;
+    try {
+      await _playOrSpeak(
+        assetPath: key == null ? null : '$_guideDir/$key.mp3',
+        text: text,
+        arabic: false,
+      );
+    } finally {
+      if (!done.isCompleted) done.complete();
+    }
   }
 
-  /// Tekerleme dizesi: rehber sesi kapalı olsa da çalar (çocuk kendisi açtı).
-  Future<void> playRhymeLine(String text, String key) =>
-      _playOrSpeak(assetPath: '$_guideDir/$key.mp3', text: text, arabic: false);
+  Completer<void>? _guideDone;
+
+  /// Ekran açılışında baykuşun yönergesi bitince [then] çağrılır. Önceden
+  /// sabit 2,6 saniye bekleniyordu: uzun yönergeler yarıda kesiliyor, kısa
+  /// olanlardan sonra harf sesi geç geliyordu.
+  Future<void> afterIntro(
+    void Function() then, {
+    Duration max = const Duration(seconds: 9),
+  }) async {
+    // Baykuş ilk karede konuşmaya başlar; onu yakalamak için kısa bekleme.
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    final g = _guideDone;
+    if (g != null && !g.isCompleted) {
+      await g.future.timeout(max, onTimeout: () {});
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    then();
+  }
 
   /// Bir ayeti çalar; karaoke için okunan kelimenin sırasını [onWord] ile bildirir.
   Future<void> playAyah(
@@ -213,12 +279,35 @@ class AudioService {
     _voiceToken++;
     _ttsProgress = null;
     _completePending();
-    try {
-      await _voicePlayer?.stop();
-    } catch (_) {}
-    try {
-      await _tts?.stop();
-    } catch (_) {}
+    // Zaten susan oynatıcıyı durdurmak her seste gecikme ekliyordu.
+    if (_voiceBusy) {
+      _voiceBusy = false;
+      try {
+        await _voicePlayer?.stop();
+      } catch (_) {}
+    }
+    if (_ttsBusy) {
+      _ttsBusy = false;
+      try {
+        await _tts?.stop();
+      } catch (_) {}
+    }
+  }
+
+  bool _voiceBusy = false;
+  bool _ttsBusy = false;
+  String? _ttsLang;
+  double? _ttsRate;
+
+  Future<void> _ttsSetup(FlutterTts tts, String lang, double rate) async {
+    if (_ttsLang != lang) {
+      await tts.setLanguage(lang);
+      _ttsLang = lang;
+    }
+    if (_ttsRate != rate) {
+      await tts.setSpeechRate(rate);
+      _ttsRate = rate;
+    }
   }
 
   Future<void> dispose() async {
@@ -270,6 +359,7 @@ class AudioService {
     try {
       final player = _voice;
       sub = player.onPlayerComplete.listen((_) => _completePending());
+      _voiceBusy = true;
       await player.play(AssetSource(_relative(path)));
       if (!_alive(token)) return true;
       // Bitiş olayı bazı cihazlarda gecikebilir ya da hiç gelmez; dosyanın
@@ -282,6 +372,7 @@ class AudioService {
           ? const Duration(seconds: 8)
           : length + const Duration(milliseconds: 600);
       await completer.future.timeout(wait, onTimeout: () {});
+      if (_alive(token)) _voiceBusy = false;
       return true;
     } catch (e) {
       debugPrint('Ses çalınamadı ($path): $e');
@@ -300,10 +391,11 @@ class AudioService {
     final available = arabic ? _arabicTts : _turkishTts;
     if (tts == null || !available || !_alive(token)) return;
     try {
-      await tts.setLanguage(arabic ? 'ar-SA' : 'tr-TR');
-      await tts.setSpeechRate(arabic ? 0.35 : 0.48);
+      await _ttsSetup(tts, arabic ? 'ar-SA' : 'tr-TR', arabic ? 0.35 : 0.48);
       if (!_alive(token)) return;
+      _ttsBusy = true;
       await tts.speak(text);
+      if (_alive(token)) _ttsBusy = false;
     } catch (e) {
       debugPrint('TTS konuşamadı: $e');
     }
@@ -410,9 +502,12 @@ class AudioService {
 
     try {
       final tts = _tts!;
-      await tts.setLanguage('ar-SA');
-      await tts.setSpeechRate(0.38 * rate);
-      if (_alive(token)) await tts.speak(text);
+      await _ttsSetup(tts, 'ar-SA', 0.38 * rate);
+      if (_alive(token)) {
+        _ttsBusy = true;
+        await tts.speak(text);
+        if (_alive(token)) _ttsBusy = false;
+      }
     } catch (e) {
       debugPrint('TTS ayet okuyamadı: $e');
     } finally {

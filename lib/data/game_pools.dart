@@ -148,9 +148,8 @@ abstract final class GamePools {
   static const mole = 'mole';
   static const wheel = 'wheel';
 
-  /// 100 seviyeli oyunlar (Eğlence Adası'na özel oyunlar tek oturumluk).
-  static bool leveled(String gameId) =>
-      gameId != quiz && gameId != mole && gameId != wheel;
+  /// Seviyeli oyunlar (Büyük Yarışma kendi içinde 3 aşamalıdır).
+  static bool leveled(String gameId) => gameId != quiz;
 
   /// Adada oynanan oyunlar (sırasıyla).
   static List<String> gamesFor(IslandModel island) => switch (island.section) {

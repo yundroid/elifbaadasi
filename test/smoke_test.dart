@@ -1,7 +1,7 @@
 import 'package:elif_ba_adasi/core/router/app_router.dart';
 import 'package:elif_ba_adasi/data/curriculum_data.dart';
+import 'package:elif_ba_adasi/data/game_levels.dart';
 import 'package:elif_ba_adasi/data/game_pools.dart';
-import 'package:elif_ba_adasi/data/rhymes_data.dart';
 import 'package:elif_ba_adasi/features/map/widgets/island_sheet.dart';
 import 'package:elif_ba_adasi/models/island_model.dart';
 import 'package:flutter/services.dart';
@@ -56,7 +56,7 @@ void main() {
           }
           for (final g in GamePools.gamesFor(island)) {
             final leveled = GamePools.leveled(g);
-            for (final level in leveled ? const [1, 75] : const [1]) {
+            for (final level in leveled ? [1, levelCountFor(island.id)] : [1]) {
               router.push(AppRoutes.game(island.id, g, level: level));
               await settle(tester);
               await tester.pump(const Duration(seconds: 4));
@@ -88,21 +88,7 @@ void main() {
         }
         router.pop();
         await settle(tester);
-        router.push(AppRoutes.rhymes);
-        await settle(tester);
-        for (final r in RhymesData.all) {
-          router.push(AppRoutes.rhyme(r.id));
-          await settle(tester);
-          await tester.tap(find.byKey(const Key('rhyme_together')));
-          await tester.pump(const Duration(seconds: 3));
-          expect(tester.takeException(), isNull, reason: 'rhyme ${r.id}');
-          router.pop();
-          await settle(tester);
-        }
-        router.pop();
-        await settle(tester);
         await tester.pumpWidget(const SizedBox());
-        // Tekerlemenin "sıra sende" beklemesi gibi gecikmeler bitsin.
         await tester.pump(const Duration(seconds: 20));
       },
     );

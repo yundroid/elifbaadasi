@@ -93,7 +93,7 @@ class _MemoryChestGameState extends ConsumerState<MemoryChestGame> {
     super.initState();
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
-    _tune = LevelTuning(widget.level, _mode);
+    _tune = LevelTuning.of(widget.islandId, widget.level, _mode);
     _deal();
     _audio.prefetch(_cards.map((c) => c.item.assetPath));
   }

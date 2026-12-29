@@ -22,7 +22,6 @@ import '../../data/game_pools.dart';
 import '../../features/mini_games/sound_balloons_game.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/parent_dashboard/parent_dashboard_screen.dart';
-import '../../features/rhymes/rhymes_screen.dart';
 import '../../features/surahs/surah_player_screen.dart';
 import '../providers/app_providers.dart';
 
@@ -38,8 +37,6 @@ abstract final class AppRoutes {
   static String harakat(String islandId) => '/harakat/$islandId';
   static const words = '/words';
   static const surahs = '/surahs';
-  static const rhymes = '/rhymes';
-  static String rhyme(String id) => '/rhymes/$id';
   static const parent = '/parent';
 }
 
@@ -80,8 +77,12 @@ Widget buildGameScreen(String gameId, String islandId, int level) {
       level: level,
     ),
     GamePools.fish => FishCatchGame(key: key, islandId: islandId, level: level),
-    GamePools.mole => MoleWhackGame(key: key, islandId: islandId),
-    GamePools.wheel => LetterWheelGame(key: key, islandId: islandId),
+    GamePools.mole => MoleWhackGame(key: key, islandId: islandId, level: level),
+    GamePools.wheel => LetterWheelGame(
+      key: key,
+      islandId: islandId,
+      level: level,
+    ),
     _ => GrandQuizGame(key: key, islandId: islandId),
   };
 }
@@ -157,17 +158,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(path: 'words', builder: (_, _) => const WordBuilderScreen()),
           GoRoute(path: 'surahs', builder: (_, _) => const SurahPlayerScreen()),
-          GoRoute(
-            path: 'rhymes',
-            builder: (_, _) => const RhymesListScreen(),
-            routes: [
-              GoRoute(
-                path: ':rhymeId',
-                builder: (_, state) =>
-                    RhymeScreen(rhymeId: state.pathParameters['rhymeId']!),
-              ),
-            ],
-          ),
           GoRoute(
             path: 'parent',
             builder: (_, _) => const ParentDashboardScreen(),

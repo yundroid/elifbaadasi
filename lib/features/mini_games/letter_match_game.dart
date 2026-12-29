@@ -224,14 +224,14 @@ class _LetterMatchGameState extends ConsumerState<LetterMatchGame> {
     super.initState();
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
-    _tune = LevelTuning(widget.level, _mode);
+    _tune = LevelTuning.of(widget.islandId, widget.level, _mode);
     _pool = GamePools.levelPool(
       CurriculumRepository.island(widget.islandId),
       _tune,
     );
     _audio.prefetch(_pool.map((i) => i.assetPath));
     _startLevel();
-    Future.delayed(const Duration(milliseconds: 2600), _announce);
+    _audio.afterIntro(_announce);
   }
 
   @override

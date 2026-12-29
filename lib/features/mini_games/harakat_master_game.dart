@@ -63,7 +63,7 @@ class _HarakatMasterGameState extends ConsumerState<HarakatMasterGame> {
     super.initState();
     _audio = ref.read(audioServiceProvider);
     _mode = ref.read(progressProvider).ageMode;
-    _tune = LevelTuning(widget.level, _mode);
+    _tune = LevelTuning.of(widget.islandId, widget.level, _mode);
     final island = CurriculumRepository.island(widget.islandId);
     final all = [
       ...GamePools.markRoundsFor(island),
@@ -78,7 +78,7 @@ class _HarakatMasterGameState extends ConsumerState<HarakatMasterGame> {
     _audio.prefetch(
       all.map((r) => AudioService.syllablePath(r.answer)).toSet(),
     );
-    Future.delayed(const Duration(milliseconds: 2600), _announce);
+    _audio.afterIntro(_announce);
   }
 
   @override
