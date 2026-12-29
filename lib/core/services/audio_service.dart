@@ -196,8 +196,18 @@ class AudioService {
   );
 
   /// Bilge Baykuş'un Türkçe yönlendirmesi.
-  Future<void> speakGuide(String text, {String? key}) async {
+  ///
+  /// Çocuğun adını içeren cümlelerin kaydı olamaz: [key] verilmez, cümle
+  /// cihazın Türkçe sesiyle okunur. Cihazda Türkçe ses yoksa adsız kayıtlı
+  /// [fallbackKey] çalınır.
+  Future<void> speakGuide(
+    String text, {
+    String? key,
+    String? fallbackKey,
+  }) async {
     if (!voiceGuidance) return;
+    if (key != null && key.isEmpty) key = null;
+    if (key == null && fallbackKey != null && !_turkishTts) key = fallbackKey;
     final done = Completer<void>();
     _guideDone = done;
     try {

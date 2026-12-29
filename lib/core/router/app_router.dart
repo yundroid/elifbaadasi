@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/adult/adult_screens.dart';
 import '../../features/harakat_words/harakat_lesson_screen.dart';
 import '../../features/harakat_words/word_builder_screen.dart';
 import '../../features/letter_lesson/letter_lesson_screen.dart';
@@ -38,6 +39,9 @@ abstract final class AppRoutes {
   static const words = '/words';
   static const surahs = '/surahs';
   static const parent = '/parent';
+  static const adult = '/adult';
+  static String adultChapter(String id) => '/adult/chapter/$id';
+  static String adultQuiz(String id) => '/adult/quiz/$id';
 }
 
 /// Oyun kimliğinden ekranı kurar. Seviye değişince ekran yeniden kurulsun
@@ -90,7 +94,7 @@ Widget buildGameScreen(String gameId, String islandId, int level) {
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
   ref.listen(
-    progressProvider.select((p) => p.hasProfile),
+    progressProvider.select((p) => (p.hasProfile, p.adult)),
     (_, _) => refresh.value++,
   );
   ref.onDispose(refresh.dispose);
@@ -102,10 +106,35 @@ final routerProvider = Provider<GoRouter>((ref) {
       final hasProfile = ref.read(progressProvider).hasProfile;
       final atOnboarding = state.matchedLocation == AppRoutes.onboarding;
       if (!hasProfile && !atOnboarding) return AppRoutes.onboarding;
-      if (hasProfile && atOnboarding) return AppRoutes.map;
+      final adult = ref.read(progressProvider).adult;
+      final loc = state.matchedLocation;
+      if (hasProfile && atOnboarding) {
+        return adult ? AppRoutes.adult : AppRoutes.map;
+      }
+      // Yetişkin modunda ana sayfa sade bölüm listesidir.
+      if (adult && loc == AppRoutes.map) return AppRoutes.adult;
+      if (!adult && loc.startsWith(AppRoutes.adult)) return AppRoutes.map;
       return null;
     },
     routes: [
+      GoRoute(
+        path: AppRoutes.adult,
+        builder: (_, _) => const AdultHomeScreen(),
+        routes: [
+          GoRoute(
+            path: 'chapter/:id',
+            builder: (_, s) =>
+                AdultChapterScreen(chapterId: s.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'quiz/:id',
+            builder: (_, s) => AdultQuizScreen(
+              key: UniqueKey(),
+              chapterId: s.pathParameters['id']!,
+            ),
+          ),
+        ],
+      ),
       GoRoute(
         path: AppRoutes.onboarding,
         builder: (_, _) => const OnboardingScreen(),

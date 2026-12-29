@@ -6,6 +6,7 @@ import 'package:elif_ba_adasi/core/providers/app_providers.dart';
 import 'package:elif_ba_adasi/data/curriculum_data.dart';
 import 'package:elif_ba_adasi/data/game_levels.dart';
 import 'package:elif_ba_adasi/data/game_pools.dart';
+import 'package:elif_ba_adasi/data/voice_lines.dart';
 import 'package:elif_ba_adasi/features/mini_games/grand_quiz_game.dart';
 import 'package:elif_ba_adasi/features/mini_games/letter_wheel_game.dart';
 import 'package:elif_ba_adasi/models/island_model.dart';
@@ -263,5 +264,24 @@ void main() {
         }
       }
     }
+  });
+
+  test('karşılama: adıyla selamlar ve kaldığı yeri söyler', () {
+    var p = const UserProgress(
+      avatar: ExplorerAvatar.elif,
+      childName: 'Zeynep',
+    );
+    expect(VoiceLines.greeting(p).text, contains('Merhaba Zeynep'));
+    expect(VoiceLines.greeting(p).key, isEmpty);
+    expect(VoiceLines.greeting(p).fallbackKey, VoiceLines.welcomeFirst.key);
+    p = p.copyWith(unitStars: const {'elif': 3, 'be': 2});
+    final g = VoiceLines.greeting(
+      p,
+      previousVisit: DateTime.now().subtract(const Duration(days: 2)),
+    );
+    expect(g.text, contains('özledim'));
+    expect(g.text, contains('Te harfi'));
+    expect(VoiceLines.praise(p).text, contains('Zeynep'));
+    expect(const UserProgress(avatar: ExplorerAvatar.kerem).callName, 'Kerem');
   });
 }

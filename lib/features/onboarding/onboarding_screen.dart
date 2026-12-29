@@ -8,9 +8,10 @@ import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
 import '../../shared/widgets/explorer_avatar.dart';
 import '../../shared/widgets/mascot_guide_widget.dart';
+import '../../shared/widgets/name_entry.dart';
 import '../../shared/widgets/wooden_button.dart';
 
-/// İlk açılış: hoş geldin → kaşif seçimi → yaş modu.
+/// İlk açılış: hoş geldin → kim öğrenecek → (çocuksa) kaşif → ad.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -18,13 +19,31 @@ class OnboardingScreen extends ConsumerStatefulWidget {
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
+enum _Step { welcome, who, avatar, name }
+
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _pages = PageController();
+  final _name = TextEditingController();
   int _page = 0;
   ExplorerAvatar? _avatar;
   AgeMode? _mode;
+  bool _adult = false;
+
+  List<_Step> get _steps => [
+    _Step.welcome,
+    _Step.who,
+    if (!_adult) _Step.avatar,
+    _Step.name,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _name.addListener(() => setState(() {}));
+  }
 
   void _go(int page) {
+    FocusScope.of(context).unfocus();
     setState(() => _page = page);
     _pages.animateToPage(
       page,
@@ -33,42 +52,74 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
+  void _next() => _go(_page + 1);
+
   void _finish() {
-    ref.read(progressProvider.notifier).completeOnboarding(_avatar!, _mode!);
+    ref
+        .read(progressProvider.notifier)
+        .completeOnboarding(
+          _adult ? null : _avatar!,
+          _mode ?? AgeMode.big,
+          name: _name.text,
+          adult: _adult,
+        );
     // Yönlendirici profil oluşunca haritaya geçer.
   }
+
+  VoiceLine _lineFor(_Step step) => switch (step) {
+    _Step.welcome => VoiceLines.onboarding[0],
+    _Step.who => VoiceLines.onboarding[2],
+    _Step.avatar => VoiceLines.onboarding[1],
+    _Step.name => _adult ? VoiceLines.adultAskName : VoiceLines.askName,
+  };
 
   @override
   void dispose() {
     _pages.dispose();
+    _name.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final steps = _steps;
+    final line = _lineFor(steps[_page]);
     return Scaffold(
       body: OceanBackground(
         child: SafeArea(
           child: Column(
             children: [
               const SizedBox(height: 12),
-              _Dots(count: 3, index: _page),
+              _Dots(count: steps.length, index: _page),
               Expanded(
                 child: PageView(
                   controller: _pages,
                   physics: const NeverScrollableScrollPhysics(),
                   children: [
-                    _WelcomePage(onNext: () => _go(1)),
-                    _AvatarPage(
-                      selected: _avatar,
-                      onSelect: (a) => setState(() => _avatar = a),
-                      onNext: _avatar == null ? null : () => _go(2),
-                    ),
-                    _AgePage(
-                      selected: _mode,
-                      onSelect: (m) => setState(() => _mode = m),
-                      onFinish: _mode == null ? null : _finish,
-                    ),
+                    for (final step in steps)
+                      switch (step) {
+                        _Step.welcome => _WelcomePage(onNext: _next),
+                        _Step.who => _AgePage(
+                          selected: _mode,
+                          adult: _adult,
+                          onSelect: (m, adult) => setState(() {
+                            _mode = m;
+                            _adult = adult;
+                          }),
+                          onFinish: _mode == null ? null : _next,
+                        ),
+                        _Step.avatar => _AvatarPage(
+                          selected: _avatar,
+                          onSelect: (a) => setState(() => _avatar = a),
+                          onNext: _avatar == null ? null : _next,
+                        ),
+                        _Step.name => _NamePage(
+                          controller: _name,
+                          adult: _adult,
+                          avatar: _avatar,
+                          onFinish: _name.text.trim().isEmpty ? null : _finish,
+                        ),
+                      },
                   ],
                 ),
               ),
@@ -77,15 +128,58 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: MascotGuide(
-                    key: ValueKey(_page),
-                    message: VoiceLines.onboarding[_page].text,
-                    audioKey: VoiceLines.onboarding[_page].key,
+                    key: ValueKey('${steps[_page]}'),
+                    message: line.text,
+                    audioKey: line.key,
                   ),
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _NamePage extends StatelessWidget {
+  const _NamePage({
+    required this.controller,
+    required this.adult,
+    required this.avatar,
+    required this.onFinish,
+  });
+
+  final TextEditingController controller;
+  final bool adult;
+  final ExplorerAvatar? avatar;
+  final VoidCallback? onFinish;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          const SizedBox(height: 12),
+          if (avatar != null)
+            ExplorerAvatarView(avatar: avatar!, size: 150, fullBody: true)
+          else
+            const Text('📖', style: TextStyle(fontSize: 90)),
+          const SizedBox(height: 12),
+          _PageTitle(adult ? 'Adınız nedir?' : 'Senin adın ne?'),
+          const SizedBox(height: 18),
+          NameField(
+            controller: controller,
+            onSubmitted: (_) => onFinish?.call(),
+          ),
+          const SizedBox(height: 24),
+          WoodenButton.green(
+            label: adult ? 'Öğrenmeye Başla' : 'Maceraya Başla',
+            icon: Icons.sailing_rounded,
+            onPressed: onFinish,
+          ),
+        ],
       ),
     );
   }
@@ -249,12 +343,14 @@ class _AvatarPage extends StatelessWidget {
 class _AgePage extends StatelessWidget {
   const _AgePage({
     required this.selected,
+    required this.adult,
     required this.onSelect,
     required this.onFinish,
   });
 
   final AgeMode? selected;
-  final ValueChanged<AgeMode> onSelect;
+  final bool adult;
+  final void Function(AgeMode mode, bool adult) onSelect;
   final VoidCallback? onFinish;
 
   @override
@@ -263,11 +359,11 @@ class _AgePage extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       child: Column(
         children: [
-          const _PageTitle('Macera Modu'),
+          const _PageTitle('Kim Öğrenecek?'),
           const SizedBox(height: 16),
           _ChoiceCard(
             selected: selected == AgeMode.little,
-            onTap: () => onSelect(AgeMode.little),
+            onTap: () => onSelect(AgeMode.little, false),
             child: const _ModeInfo(
               emoji: '🐣',
               title: '4–6 Yaş · Minik Kaşif',
@@ -280,8 +376,8 @@ class _AgePage extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _ChoiceCard(
-            selected: selected == AgeMode.big,
-            onTap: () => onSelect(AgeMode.big),
+            selected: selected == AgeMode.big && !adult,
+            onTap: () => onSelect(AgeMode.big, false),
             child: const _ModeInfo(
               emoji: '🦅',
               title: '7–10 Yaş · Usta Kaşif',
@@ -292,10 +388,24 @@ class _AgePage extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          _ChoiceCard(
+            selected: adult,
+            onTap: () => onSelect(AgeMode.big, true),
+            child: const _ModeInfo(
+              emoji: '🧑‍🏫',
+              title: 'Yetişkin',
+              lines: [
+                'Anne, baba ve büyükler için',
+                'Oyunsuz, sayfa sayfa hızlı anlatım',
+                'Her bölüm sonunda kısa sınav',
+              ],
+            ),
+          ),
           const SizedBox(height: 24),
           WoodenButton.green(
-            label: 'Maceraya Başla',
-            icon: Icons.sailing_rounded,
+            label: 'Devam',
+            icon: Icons.arrow_forward_rounded,
             onPressed: onFinish,
           ),
         ],

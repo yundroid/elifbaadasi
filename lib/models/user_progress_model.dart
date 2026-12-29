@@ -42,6 +42,8 @@ extension AgeModeRules on AgeMode {
 class UserProgress {
   const UserProgress({
     this.avatar,
+    this.childName = '',
+    this.adult = false,
     this.ageMode = AgeMode.little,
     this.unitStars = const {},
     this.gameStars = const {},
@@ -60,6 +62,12 @@ class UserProgress {
   });
 
   final ExplorerAvatar? avatar;
+
+  /// Çocuğun kendi adı (boşsa kaşifin adı kullanılır).
+  final String childName;
+
+  /// Yetişkin modu: oyunsuz, sayfa sayfa hızlı öğrenme ve sınav.
+  final bool adult;
   final AgeMode ageMode;
 
   /// Birim kimliği -> 0..3 yıldız (harf, hareke dersi, kelime, sure).
@@ -90,7 +98,13 @@ class UserProgress {
   /// Ebeveyn ayarı: tüm adaları kilitsiz aç.
   final bool unlockAll;
 
-  bool get hasProfile => avatar != null;
+  bool get hasProfile => avatar != null || adult;
+
+  bool get hasName => childName.trim().isNotEmpty;
+
+  /// Baykuşun çocuğa seslendiği ad.
+  String get callName =>
+      hasName ? childName.trim() : (avatar?.displayName ?? 'Kaşif');
 
   int get totalStars =>
       unitStars.values.fold(0, (a, b) => a + b) +
@@ -113,6 +127,8 @@ class UserProgress {
 
   UserProgress copyWith({
     ExplorerAvatar? avatar,
+    String? childName,
+    bool? adult,
     AgeMode? ageMode,
     Map<String, int>? unitStars,
     Map<String, int>? gameStars,
@@ -131,6 +147,8 @@ class UserProgress {
   }) {
     return UserProgress(
       avatar: avatar ?? this.avatar,
+      childName: childName ?? this.childName,
+      adult: adult ?? this.adult,
       ageMode: ageMode ?? this.ageMode,
       unitStars: unitStars ?? this.unitStars,
       gameStars: gameStars ?? this.gameStars,
@@ -152,6 +170,8 @@ class UserProgress {
   Map<String, dynamic> toJson() => {
     'version': 1,
     'avatar': avatar?.name,
+    'childName': childName,
+    'adult': adult,
     'ageMode': ageMode.name,
     'unitStars': unitStars,
     'gameStars': gameStars,
@@ -183,6 +203,8 @@ class UserProgress {
 
     return UserProgress(
       avatar: byName(ExplorerAvatar.values, json['avatar']),
+      childName: json['childName'] as String? ?? '',
+      adult: json['adult'] as bool? ?? false,
       ageMode: byName(AgeMode.values, json['ageMode']) ?? AgeMode.little,
       unitStars: intMap(json['unitStars']),
       gameStars: intMap(json['gameStars']),

@@ -10,6 +10,7 @@ import '../../shared/widgets/adventure_scaffold.dart';
 import '../../shared/widgets/arabic_text.dart';
 import '../../shared/widgets/confetti_overlay.dart';
 import '../../shared/widgets/explorer_avatar.dart';
+import '../../shared/widgets/name_entry.dart';
 
 /// Ebeveyn kilidi arkasındaki "Gelişim Raporu" ve ayarlar.
 class ParentDashboardScreen extends ConsumerWidget {
@@ -52,7 +53,7 @@ class ParentDashboardScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Kaşif ${p.avatar?.displayName ?? ''}',
+                            explorerTitle(p),
                             style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w900,
@@ -221,6 +222,15 @@ class ParentDashboardScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Yetişkin modu'),
+                  subtitle: const Text(
+                    'Oyunsuz, sayfa sayfa anlatım ve bölüm sınavları',
+                  ),
+                  value: p.adult,
+                  onChanged: notifier.setAdult,
+                ),
                 SegmentedButton<AgeMode>(
                   segments: const [
                     ButtonSegment(
@@ -257,6 +267,14 @@ class ParentDashboardScreen extends ConsumerWidget {
                   onSelectionChanged: (s) {
                     if (s.isNotEmpty) notifier.setAvatar(s.first);
                   },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.badge_rounded),
+                  title: const Text('Çocuğun adı'),
+                  subtitle: Text(p.hasName ? p.childName : 'Henüz yazılmadı'),
+                  trailing: const Icon(Icons.edit_rounded),
+                  onTap: () => askChildName(context),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,

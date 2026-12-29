@@ -285,10 +285,10 @@ class _Back extends StatelessWidget {
       gradient: const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [AppColors.woodLight, AppColors.wood],
+        colors: [Color(0xFFA855F7), Color(0xFF6D28D9)],
       ),
       borderRadius: AppRadii.cardRadius,
-      border: Border.all(color: AppColors.goldLight, width: 4),
+      border: Border.all(color: const Color(0xFFFFE066), width: 4),
       boxShadow: softShadow(const Color(0x55000000)),
     ),
     child: const Center(child: Text('🧰', style: TextStyle(fontSize: 44))),
@@ -303,11 +303,13 @@ class _Front extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedContainer(
     duration: const Duration(milliseconds: 300),
     decoration: BoxDecoration(
-      color: card.matched ? const Color(0xFFD1FAE5) : AppColors.sand,
+      color: card.matched ? const Color(0xFFD1FAE5) : const Color(0xFFFFFBEB),
       borderRadius: AppRadii.cardRadius,
       border: Border.all(
-        color: card.matched ? AppColors.success : AppColors.gold,
-        width: 4,
+        color: card.matched
+            ? AppColors.success
+            : AppColors.vividFor(card.item.id),
+        width: 5,
       ),
       boxShadow: softShadow(const Color(0x55000000)),
     ),

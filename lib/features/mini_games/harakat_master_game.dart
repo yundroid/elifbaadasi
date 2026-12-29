@@ -191,16 +191,20 @@ class _HarakatMasterGameState extends ConsumerState<HarakatMasterGame> {
                     duration: const Duration(milliseconds: 200),
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: _placed != null
-                          ? const Color(0xFFD1FAE5)
-                          : AppColors.sand,
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: _placed != null
+                            ? const [Color(0xFFD1FAE5), Color(0xFF86EFAC)]
+                            : const [Color(0xFFFFF7AE), Color(0xFFFFC2E2)],
+                      ),
                       borderRadius: BorderRadius.circular(32),
                       border: Border.all(
                         color: _placed != null
                             ? AppColors.success
                             : hovering
                             ? AppColors.gold
-                            : AppColors.woodLight,
+                            : const Color(0xFFFF4D9D),
                         width: hovering ? 8 : 6,
                       ),
                       boxShadow: softShadow(

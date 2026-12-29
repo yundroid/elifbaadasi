@@ -1,6 +1,18 @@
 [
   {
     "category": "guide",
+    "path": "assets/audio/guide/adult_ask_name.mp3",
+    "lang": "tr",
+    "text": "Adınızı yazın, size adınızla hitap edeyim."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/ask_name.mp3",
+    "lang": "tr",
+    "text": "Senin adın ne? Adını yaz, ben de seni adınla çağırayım."
+  },
+  {
+    "category": "guide",
     "path": "assets/audio/guide/balloons_intro.mp3",
     "lang": "tr",
     "text": "Duyduğun harfin balonunu patlat!"
@@ -1111,6 +1123,12 @@
   },
   {
     "category": "guide",
+    "path": "assets/audio/guide/praise_generic.mp3",
+    "lang": "tr",
+    "text": "Aferin sana! Çok iyi gidiyorsun."
+  },
+  {
+    "category": "guide",
     "path": "assets/audio/guide/quiz_cezm.mp3",
     "lang": "tr",
     "text": "Hangisinde cezm var?"
@@ -1348,6 +1366,18 @@
     "path": "assets/audio/guide/race_intro.mp3",
     "lang": "tr",
     "text": "Arabana bin! Duyduğun harfe doğru sür, yanlış levhalardan kaç."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/welcome_back.mp3",
+    "lang": "tr",
+    "text": "Tekrar hoş geldin! Seninle çok iyi ilerliyoruz. Haydi kaldığımız yerden devam edelim!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/welcome_first.mp3",
+    "lang": "tr",
+    "text": "Merhaba! Nasılsın? Bugün seninle Kur’an-ı Kerim’in harflerini öğrenmeye başlayacağız. Haydi ilk adaya dokun!"
   },
   {
     "category": "guide",

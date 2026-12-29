@@ -17,6 +17,7 @@ class ArabicChoiceTile extends StatefulWidget {
     this.state = TileState.normal,
     this.fontSize = 48,
     this.semanticLabel,
+    this.color,
   });
 
   final String text;
@@ -25,6 +26,9 @@ class ArabicChoiceTile extends StatefulWidget {
   final TileState state;
   final double fontSize;
   final String? semanticLabel;
+
+  /// Kutunun rengi; verilmezse metne göre canlı bir renk seçilir.
+  final Color? color;
 
   @override
   State<ArabicChoiceTile> createState() => _ArabicChoiceTileState();
@@ -53,15 +57,14 @@ class _ArabicChoiceTileState extends State<ArabicChoiceTile>
 
   @override
   Widget build(BuildContext context) {
-    final (fill, border) = switch (widget.state) {
-      TileState.correct => (const Color(0xFFD1FAE5), AppColors.success),
-      TileState.wrong => (const Color(0xFFFEE2E2), AppColors.error),
-      TileState.faded => (
-        AppColors.sand.withValues(alpha: 0.6),
-        AppColors.woodLight,
-      ),
-      TileState.normal => (AppColors.sand, AppColors.woodLight),
+    final base = widget.color ?? AppColors.vividFor(widget.text);
+    final color = switch (widget.state) {
+      TileState.correct => const Color(0xFF22C55E),
+      TileState.wrong => const Color(0xFFEF4444),
+      TileState.faded => const Color(0xFFB8C4D6),
+      TileState.normal => base,
     };
+    final border = AppColors.deep(color);
     return Semantics(
       button: true,
       label: widget.semanticLabel ?? widget.caption ?? widget.text,
@@ -80,11 +83,15 @@ class _ArabicChoiceTileState extends State<ArabicChoiceTile>
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: fill,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color.lerp(color, Colors.white, 0.25)!, color],
+                ),
                 borderRadius: AppRadii.cardRadius,
-                border: Border.all(color: border, width: 5),
+                border: Border.all(color: Colors.white, width: 4),
                 boxShadow: [
-                  BoxShadow(color: border, offset: const Offset(0, 5)),
+                  BoxShadow(color: border, offset: const Offset(0, 6)),
                 ],
               ),
               child: Column(
@@ -96,6 +103,10 @@ class _ArabicChoiceTileState extends State<ArabicChoiceTile>
                       widget.text,
                       fontSize: widget.fontSize,
                       height: 1.7,
+                      color: Colors.white,
+                      shadows: const [
+                        Shadow(color: Color(0x66000000), offset: Offset(0, 2)),
+                      ],
                     ),
                   ),
                   if (widget.caption != null)
@@ -104,7 +115,7 @@ class _ArabicChoiceTileState extends State<ArabicChoiceTile>
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w900,
-                        color: AppColors.wood,
+                        color: Colors.white,
                       ),
                     ),
                 ],

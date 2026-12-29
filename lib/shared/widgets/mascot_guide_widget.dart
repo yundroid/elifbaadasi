@@ -22,6 +22,7 @@ class MascotGuide extends ConsumerStatefulWidget {
     super.key,
     required this.message,
     this.audioKey,
+    this.fallbackAudioKey,
     this.autoSpeak = true,
     this.mood = MascotMood.idle,
     this.size = 92,
@@ -31,6 +32,9 @@ class MascotGuide extends ConsumerStatefulWidget {
 
   final String message;
   final String? audioKey;
+
+  /// Adsız yedek kayıt (bkz. [AudioService.speakGuide]).
+  final String? fallbackAudioKey;
   final bool autoSpeak;
   final MascotMood mood;
   final double size;
@@ -79,7 +83,11 @@ class _MascotGuideState extends ConsumerState<MascotGuide>
     _jump.forward(from: 0);
     await ref
         .read(audioServiceProvider)
-        .speakGuide(widget.message, key: widget.audioKey);
+        .speakGuide(
+          widget.message,
+          key: widget.audioKey,
+          fallbackKey: widget.fallbackAudioKey,
+        );
     if (!mounted) return;
     setState(() => _talking = false);
     widget.onSpoken?.call();

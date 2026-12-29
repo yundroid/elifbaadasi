@@ -15,6 +15,7 @@ import '../../shared/widgets/adventure_scaffold.dart';
 import '../../shared/widgets/confetti_overlay.dart';
 import '../../shared/widgets/mascot_guide_widget.dart';
 import '../../shared/widgets/star_reward_dialog.dart';
+import '../../shared/widgets/name_entry.dart';
 import '../../shared/widgets/wooden_button.dart';
 import '../../data/game_levels.dart';
 
@@ -125,6 +126,8 @@ class _LevelDoneDialog extends StatelessWidget {
                   color: AppColors.wood,
                 ),
               ),
+              const SizedBox(height: 4),
+              const PersonalPraise(),
               const SizedBox(height: 8),
               StarRow(stars: stars, size: 44),
               if (bridgeUnlocked) ...[

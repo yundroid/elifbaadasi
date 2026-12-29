@@ -1,3 +1,5 @@
+import 'package:elif_ba_adasi/core/router/app_router.dart';
+import 'package:elif_ba_adasi/features/adult/adult_screens.dart';
 import 'package:elif_ba_adasi/core/providers/app_providers.dart';
 import 'package:elif_ba_adasi/core/services/storage_service.dart';
 import 'package:elif_ba_adasi/main.dart';
@@ -54,6 +56,61 @@ void main() {
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  testWidgets('yetişkin: bölümler, anlatım ve sınav açılır', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.6;
+    addTearDown(tester.view.reset);
+    final container = await pumpApp(tester);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Başlayalım'));
+    await settle(tester);
+    await tester.tap(find.text('Yetişkin'));
+    await tester.pump();
+    await tester.tap(find.text('Devam').hitTestable());
+    await settle(tester);
+    await tester.enterText(find.byKey(const Key('name_field')), 'Ayşe');
+    await tester.pump();
+    await tester.tap(find.text('Öğrenmeye Başla'));
+    await settle(tester);
+    expect(container.read(progressProvider).adult, isTrue);
+    expect(find.text('Merhaba Ayşe'), findsOneWidget);
+
+    final router = container.read(routerProvider);
+    for (final c in adultChapters) {
+      if (c.id != 'sinav') {
+        router.push(AppRoutes.adultChapter(c.id));
+        await settle(tester);
+        for (var i = 0; i < 12; i++) {
+          final next = find.byKey(const Key('adult_next'));
+          if (find.text('Bölüm Sınavı').evaluate().isNotEmpty) break;
+          await tester.tap(next);
+          await settle(tester);
+        }
+        expect(tester.takeException(), isNull, reason: c.id);
+        router.pop();
+        await settle(tester);
+      }
+      router.push(AppRoutes.adultQuiz(c.id));
+      await settle(tester);
+      // İlk soruyu cevapla.
+      final tile = find.byKey(const ValueKey('a0_0'));
+      await tester.tap(tile);
+      await tester.pump(const Duration(seconds: 3));
+      expect(tester.takeException(), isNull, reason: 'quiz ${c.id}');
+      router.pop();
+      await settle(tester);
+    }
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('to_child_mode')),
+      300,
+    );
+    await tester.tap(find.byKey(const Key('to_child_mode')));
+    await settle(tester);
+    expect(container.read(progressProvider).adult, isFalse);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 20));
+  });
+
   testWidgets('ilk açılış: kaşif ve yaş seçimi haritaya götürür', (
     tester,
   ) async {
@@ -68,12 +125,17 @@ void main() {
     await tester.tap(find.text('Başlayalım'));
     await settle(tester);
 
-    await tester.tap(find.text('Kerem'));
+    await tester.tap(find.text('7–10 Yaş · Usta Kaşif'));
     await tester.pump();
-    await tester.tap(find.text('Devam'));
+    await tester.tap(find.text('Devam').hitTestable());
     await settle(tester);
 
-    await tester.tap(find.text('7–10 Yaş · Usta Kaşif'));
+    await tester.tap(find.text('Kerem'));
+    await tester.pump();
+    await tester.tap(find.text('Devam').hitTestable());
+    await settle(tester);
+
+    await tester.enterText(find.byKey(const Key('name_field')), 'Ahmet');
     await tester.pump();
     await tester.tap(find.text('Maceraya Başla'));
     await settle(tester);
@@ -82,9 +144,12 @@ void main() {
     final p = container.read(progressProvider);
     expect(p.avatar, ExplorerAvatar.kerem);
     expect(p.ageMode, AgeMode.big);
+    expect(p.childName, 'Ahmet');
+    expect(p.adult, isFalse);
 
-    // Harita: ilk ada açık, toplam yıldız 0.
-    expect(find.text('Kaşif Kerem'), findsOneWidget);
+    // Harita: ada açık, adıyla karşılanır.
+    expect(find.text('Ahmet'), findsOneWidget);
+    expect(find.textContaining('Merhaba Ahmet'), findsOneWidget);
     expect(find.byKey(const Key('total_stars')), findsOneWidget);
     expect(find.text('1. Başlangıç Kumsalı'), findsOneWidget);
 

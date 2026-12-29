@@ -8,6 +8,7 @@ import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import 'confetti_overlay.dart';
 import 'mascot_guide_widget.dart';
+import 'name_entry.dart';
 import 'wooden_button.dart';
 
 /// Yıldız kazanma kutlaması. Tamamlanınca kapanır.
@@ -129,6 +130,8 @@ class _StarRewardDialogState extends ConsumerState<StarRewardDialog>
                     style: Theme.of(context).textTheme.headlineMedium
                         ?.copyWith(color: AppColors.wood),
                   ),
+                  const SizedBox(height: 4),
+                  const PersonalPraise(),
                   const SizedBox(height: 12),
                   AnimatedBuilder(
                     animation: _c,

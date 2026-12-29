@@ -18,6 +18,7 @@ import '../../shared/widgets/explorer_avatar.dart';
 import '../../shared/widgets/mascot_guide_widget.dart';
 import '../../shared/widgets/parental_gate.dart';
 import '../../shared/widgets/wooden_button.dart';
+import '../../shared/widgets/name_entry.dart';
 import 'widgets/island_sheet.dart';
 import 'widgets/island_tile.dart';
 import 'widgets/ocean_life.dart';
@@ -43,8 +44,34 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrent());
+    final p = ref.read(progressProvider);
+    // Karşılama uygulama her açıldığında bir kez söylenir.
+    final notifier = ref.read(progressProvider.notifier);
+    if (!notifier.greeted && p.hasName) {
+      notifier.greeted = true;
+      _guide = _greeting(p);
+      _mood = MascotMood.happy;
+    } else if (!p.hasName) {
+      _guide = VoiceLines.askName;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      _scrollToCurrent();
+      if (!ref.read(progressProvider).hasName && mounted) {
+        await askChildName(context);
+        if (!mounted) return;
+        ref.read(progressProvider.notifier).greeted = true;
+        setState(() {
+          _guide = _greeting(ref.read(progressProvider));
+          _mood = MascotMood.happy;
+        });
+      }
+    });
   }
+
+  VoiceLine _greeting(UserProgress p) => VoiceLines.greeting(
+    p,
+    previousVisit: ref.read(progressProvider.notifier).previousVisit,
+  );
 
   @override
   void dispose() {
@@ -286,6 +313,7 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
                   child: MascotGuide(
                     message: _guide.text,
                     audioKey: _guide.key,
+                    fallbackAudioKey: _guide.fallbackKey,
                     mood: _mood,
                   ),
                 ),
@@ -319,7 +347,7 @@ class _TopBar extends StatelessWidget {
         if (progress.avatar != null)
           _Pill(
             child: Text(
-              'Kaşif ${progress.avatar!.displayName}',
+              explorerTitle(progress),
               style: const TextStyle(
                 color: AppColors.sand,
                 fontWeight: FontWeight.w900,

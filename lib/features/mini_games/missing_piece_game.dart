@@ -254,11 +254,32 @@ class _Piece extends StatelessWidget {
     width: 78,
     height: 96,
     decoration: BoxDecoration(
-      color: AppColors.sand,
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color.lerp(AppColors.vividFor(text), Colors.white, 0.25)!,
+          AppColors.vividFor(text),
+        ],
+      ),
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: AppColors.woodLight, width: 4),
+      border: Border.all(color: Colors.white, width: 4),
+      boxShadow: [
+        BoxShadow(
+          color: AppColors.deep(AppColors.vividFor(text)),
+          offset: const Offset(0, 5),
+        ),
+      ],
     ),
-    child: Center(child: ArabicText(text, fontSize: 48, height: 1.7)),
+    child: Center(
+      child: ArabicText(
+        text,
+        fontSize: 48,
+        height: 1.7,
+        color: Colors.white,
+        shadows: const [Shadow(color: Color(0x66000000), offset: Offset(0, 2))],
+      ),
+    ),
   );
 }
 

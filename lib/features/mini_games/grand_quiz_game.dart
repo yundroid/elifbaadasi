@@ -518,6 +518,8 @@ class _GrandQuizGameState extends ConsumerState<GrandQuizGame>
                           for (var i = 0; i < _q.options.length; i++)
                             ArabicChoiceTile(
                               key: ValueKey('q${_index}_$i'),
+                              color: AppColors
+                                  .vivid[(i * 3 + 1) % AppColors.vivid.length],
                               text: _q.options[i].arabic,
                               semanticLabel: _q.options[i].label,
                               fontSize:

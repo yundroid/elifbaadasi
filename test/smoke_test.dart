@@ -27,70 +27,66 @@ void main() {
   });
 
   for (final big in [false, true]) {
-    testWidgets(
-      'bütün adalar ve oyunlar açılıyor (${big ? 'usta' : 'minik'})',
-      (tester) async {
-        SharedPreferences.setMockInitialValues({
-          'elifba.progress.v1':
-              '{"avatar":"kerem","ageMode":"${big ? 'big' : 'little'}"}',
-        });
-        tester.view.physicalSize = const Size(1080, 2340);
-        tester.view.devicePixelRatio = 2.6;
-        addTearDown(tester.view.reset);
+    testWidgets('bütün adalar ve oyunlar açılıyor (${big ? 'usta' : 'minik'})', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({
+        'elifba.progress.v1':
+            '{"avatar":"kerem","childName":"Deniz","ageMode":"${big ? 'big' : 'little'}"}',
+      });
+      tester.view.physicalSize = const Size(1080, 2340);
+      tester.view.devicePixelRatio = 2.6;
+      addTearDown(tester.view.reset);
 
-        final container = await pumpApp(tester);
-        await settle(tester);
-        final router = container.read(routerProvider);
+      final container = await pumpApp(tester);
+      await settle(tester);
+      final router = container.read(routerProvider);
 
-        for (final island in CurriculumRepository.islands) {
-          if (island.section != IslandSection.surahs &&
-              island.section != IslandSection.funfair) {
-            showIslandSheet(
-              tester.element(find.byType(Scaffold).first),
-              island,
+      for (final island in CurriculumRepository.islands) {
+        if (island.section != IslandSection.surahs &&
+            island.section != IslandSection.funfair) {
+          showIslandSheet(tester.element(find.byType(Scaffold).first), island);
+          await settle(tester);
+          expect(find.byType(IslandSheet), findsOneWidget, reason: island.id);
+          Navigator.of(tester.element(find.byType(IslandSheet))).pop();
+          await settle(tester);
+        }
+        for (final g in GamePools.gamesFor(island)) {
+          final leveled = GamePools.leveled(g);
+          for (final level in leveled ? [1, levelCountFor(island.id)] : [1]) {
+            router.push(AppRoutes.game(island.id, g, level: level));
+            await settle(tester);
+            await tester.pump(const Duration(seconds: 4));
+            expect(
+              tester.takeException(),
+              isNull,
+              reason: '${island.id}/$g/$level',
             );
-            await settle(tester);
-            expect(find.byType(IslandSheet), findsOneWidget, reason: island.id);
-            Navigator.of(tester.element(find.byType(IslandSheet))).pop();
+            router.pop();
             await settle(tester);
           }
-          for (final g in GamePools.gamesFor(island)) {
-            final leveled = GamePools.leveled(g);
-            for (final level in leveled ? [1, levelCountFor(island.id)] : [1]) {
-              router.push(AppRoutes.game(island.id, g, level: level));
-              await settle(tester);
-              await tester.pump(const Duration(seconds: 4));
-              expect(
-                tester.takeException(),
-                isNull,
-                reason: '${island.id}/$g/$level',
-              );
-              router.pop();
-              await settle(tester);
-            }
-            if (leveled && island.section != IslandSection.funfair) {
-              router.push(AppRoutes.levels(island.id, g));
-              await settle(tester);
-              expect(tester.takeException(), isNull, reason: 'levels/$g');
-              router.pop();
-              await settle(tester);
-            }
+          if (leveled && island.section != IslandSection.funfair) {
+            router.push(AppRoutes.levels(island.id, g));
+            await settle(tester);
+            expect(tester.takeException(), isNull, reason: 'levels/$g');
+            router.pop();
+            await settle(tester);
           }
         }
-        // Şans Çarkı birkaç kez çevrilir.
-        router.push(AppRoutes.game('island_12', GamePools.wheel));
-        await settle(tester);
-        for (var k = 0; k < 3; k++) {
-          final spin = find.text('Çevir!');
-          if (spin.evaluate().isNotEmpty) await tester.tap(spin);
-          await tester.pump(const Duration(seconds: 5));
-          expect(tester.takeException(), isNull, reason: 'wheel spin $k');
-        }
-        router.pop();
-        await settle(tester);
-        await tester.pumpWidget(const SizedBox());
-        await tester.pump(const Duration(seconds: 20));
-      },
-    );
+      }
+      // Şans Çarkı birkaç kez çevrilir.
+      router.push(AppRoutes.game('island_12', GamePools.wheel));
+      await settle(tester);
+      for (var k = 0; k < 3; k++) {
+        final spin = find.text('Çevir!');
+        if (spin.evaluate().isNotEmpty) await tester.tap(spin);
+        await tester.pump(const Duration(seconds: 5));
+        expect(tester.takeException(), isNull, reason: 'wheel spin $k');
+      }
+      router.pop();
+      await settle(tester);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 20));
+    });
   }
 }

@@ -16,6 +16,23 @@ abstract final class AppColors {
   static const ink = Color(0xFF3B2410);
   static const fog = Color(0xFFCBD5E1);
   static const white = Color(0xFFFFFFFF);
+
+  /// Çocukların dikkatini çeken canlı renkler (oyun kutuları için).
+  static const vivid = [
+    Color(0xFFFF5A5F), // kırmızı
+    Color(0xFFFF9F1C), // turuncu
+    Color(0xFF2EC4B6), // turkuaz
+    Color(0xFF3A86FF), // mavi
+    Color(0xFF8338EC), // mor
+    Color(0xFFFF4D9D), // pembe
+    Color(0xFF06D6A0), // yeşil
+    Color(0xFFFFBE0B), // sarı
+  ];
+
+  static Color vividFor(Object key) => vivid[key.hashCode.abs() % vivid.length];
+
+  /// Rengin koyu tonu (gölge ve kenar için).
+  static Color deep(Color c) => Color.lerp(c, const Color(0xFF000000), 0.28)!;
 }
 
 abstract final class AppRadii {

@@ -476,6 +476,8 @@ class _LetterWheelGameState extends ConsumerState<LetterWheelGame>
                 for (var i = 0; i < q.options.length; i++)
                   ArabicChoiceTile(
                     key: ValueKey('w${_questions}_$i'),
+                    color:
+                        AppColors.vivid[(i * 3 + 1) % AppColors.vivid.length],
                     text: q.options[i].arabic,
                     semanticLabel: q.options[i].label,
                     fontSize: q.options[i].kind == GameItemKind.letter

@@ -42,9 +42,16 @@ class RecordResult {
 class ProgressNotifier extends Notifier<UserProgress> {
   StorageService get _storage => ref.read(storageServiceProvider);
 
+  /// Bu oturumdan önceki son ziyaret (karşılamada "seni özledim" için).
+  DateTime? previousVisit;
+
+  /// Baykuş bu açılışta çocuğu karşıladı mı?
+  bool greeted = false;
+
   @override
   UserProgress build() {
     final p = _storage.loadProgress();
+    previousVisit = p.lastPlayedAt;
     return AppConfig.unlockAllForTesting ? p.copyWith(unlockAll: true) : p;
   }
 
@@ -55,8 +62,27 @@ class ProgressNotifier extends Notifier<UserProgress> {
 
   // --- Profil ----------------------------------------------------------------
 
-  void completeOnboarding(ExplorerAvatar avatar, AgeMode mode) =>
-      _commit(state.copyWith(avatar: avatar, ageMode: mode));
+  void completeOnboarding(
+    ExplorerAvatar? avatar,
+    AgeMode mode, {
+    String name = '',
+    bool adult = false,
+  }) => _commit(
+    state.copyWith(
+      avatar: avatar,
+      ageMode: mode,
+      childName: name.trim(),
+      adult: adult,
+    ),
+  );
+
+  void setAdult(bool v) => _commit(
+    // Çocuk moduna geçen yetişkine bir kaşif gerekir.
+    state.copyWith(adult: v, avatar: state.avatar ?? ExplorerAvatar.kerem),
+  );
+
+  void setChildName(String name) =>
+      _commit(state.copyWith(childName: name.trim()));
 
   void setAvatar(ExplorerAvatar avatar) =>
       _commit(state.copyWith(avatar: avatar));

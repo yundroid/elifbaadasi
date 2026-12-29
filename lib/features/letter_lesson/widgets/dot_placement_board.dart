@@ -114,8 +114,8 @@ class _DotPlacementBoardState extends ConsumerState<DotPlacementBoard>
                 color: Colors.white,
                 borderRadius: AppRadii.cardRadius,
                 border: Border.all(
-                  color: _solved ? AppColors.success : AppColors.woodLight,
-                  width: 5,
+                  color: _solved ? AppColors.success : const Color(0xFF8338EC),
+                  width: 6,
                 ),
                 boxShadow: softShadow(const Color(0x44000000)),
               ),
@@ -231,13 +231,14 @@ class _Zone extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           margin: const EdgeInsets.all(4),
           decoration: BoxDecoration(
+            // Her bölge kendi canlı rengiyle: üst mavi, iç sarı, alt pembe.
             color: hovering
-                ? AppColors.goldLight.withValues(alpha: 0.35)
-                : Colors.transparent,
+                ? AppColors.goldLight.withValues(alpha: 0.55)
+                : zone.tint,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: hovering ? AppColors.gold : const Color(0x22000000),
-              width: hovering ? 3 : 1,
+              color: hovering ? AppColors.gold : zone.tint.withAlpha(255),
+              width: hovering ? 4 : 2,
             ),
           ),
           child: Stack(
@@ -247,10 +248,10 @@ class _Zone extends StatelessWidget {
                 top: 4,
                 child: Text(
                   zone.label,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0x66000000),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.deep(zone.tint.withAlpha(255)),
                   ),
                 ),
               ),
@@ -314,9 +315,13 @@ class _DotSource extends StatelessWidget {
       width: 84,
       height: 64,
       decoration: BoxDecoration(
-        color: AppColors.sandDark,
+        gradient: const LinearGradient(
+          colors: [Color(0xFFFFE066), Color(0xFFFF9F1C)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.woodLight, width: 3),
+        border: Border.all(color: Colors.white, width: 3),
       ),
       child: const Stack(
         alignment: Alignment.center,
@@ -378,8 +383,8 @@ class _ShadowMatchBoardState extends ConsumerState<ShadowMatchBoard> {
                         margin: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: candidate.isNotEmpty
-                              ? AppColors.goldLight.withValues(alpha: 0.4)
-                              : Colors.white,
+                              ? AppColors.goldLight.withValues(alpha: 0.5)
+                              : const Color(0xFFE0F2FE),
                           borderRadius: AppRadii.cardRadius,
                           border: Border.all(
                             color: filled
@@ -469,4 +474,14 @@ class _Tile extends StatelessWidget {
       ),
     ),
   );
+}
+
+extension on DotZone {
+  /// Bölgenin hafif renkli zemini.
+  Color get tint => switch (this) {
+    DotZone.above => const Color(0x553A86FF),
+    DotZone.inside => const Color(0x55FFBE0B),
+    DotZone.below => const Color(0x55FF4D9D),
+    DotZone.none => const Color(0x00000000),
+  };
 }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../models/island_model.dart';
 import '../models/lesson_unit_model.dart';
 import '../models/user_progress_model.dart';
@@ -9,9 +11,16 @@ import 'curriculum_data.dart';
 /// o çalınır, yoksa [text] cihazın Türkçe TTS motoruyla okunur. Aynı anahtar
 /// her zaman aynı metni taşır; böylece kayıtlı ses ile ekrandaki yazı uyuşur.
 class VoiceLine {
-  const VoiceLine(this.key, this.text);
+  const VoiceLine(this.key, this.text, {this.fallbackKey});
+
+  /// Çocuğun adını içeren, kaydı olmayan cümle: cihazın Türkçe sesiyle
+  /// okunur; cihazda Türkçe ses yoksa [fallbackKey] kaydı çalınır.
+  const VoiceLine.personal(this.text, {required String this.fallbackKey})
+    : key = '';
+
   final String key;
   final String text;
+  final String? fallbackKey;
 }
 
 /// Uygulamadaki bütün baykuş cümleleri. Ekranlar metinleri buradan alır;
@@ -27,6 +36,115 @@ abstract final class VoiceLines {
     VoiceLine('onboarding_1', 'Seninle birlikte keşfe çıkacak kaşifi seç!'),
     VoiceLine('onboarding_2', 'Kaç yaşındasın? Sana uygun macerayı seçelim.'),
   ];
+
+  static const askName = VoiceLine(
+    'ask_name',
+    'Senin adın ne? Adını yaz, ben de seni adınla çağırayım.',
+  );
+
+  static const adultAskName = VoiceLine(
+    'adult_ask_name',
+    'Adınızı yazın, size adınızla hitap edeyim.',
+  );
+
+  // --- Kişisel karşılama ve övgüler -------------------------------------------
+
+  static const welcomeFirst = VoiceLine(
+    'welcome_first',
+    'Merhaba! Nasılsın? Bugün seninle Kur’an-ı Kerim’in harflerini öğrenmeye başlayacağız. Haydi ilk adaya dokun!',
+  );
+
+  static const welcomeBack = VoiceLine(
+    'welcome_back',
+    'Tekrar hoş geldin! Seninle çok iyi ilerliyoruz. Haydi kaldığımız yerden devam edelim!',
+  );
+
+  static const praiseGeneric = VoiceLine(
+    'praise_generic',
+    'Aferin sana! Çok iyi gidiyorsun.',
+  );
+
+  /// Harita açılınca baykuşun karşılaması: adıyla selamlar, kaldığı yeri
+  /// hatırlatır ve cesaret verir.
+  static VoiceLine greeting(
+    UserProgress p, {
+    DateTime? previousVisit,
+    math.Random? random,
+  }) {
+    final rnd = random ?? math.Random();
+    final name = p.callName;
+    if (p.totalStars == 0) {
+      return VoiceLine.personal(
+        'Merhaba $name! Ben Bilge Baykuş. Nasılsın? Bugün seninle '
+        'Kur’an-ı Kerim’in harflerini öğrenmeye başlayacağız. '
+        'Haydi ilk adaya dokun!',
+        fallbackKey: welcomeFirst.key,
+      );
+    }
+    final missed =
+        previousVisit != null &&
+        DateTime.now().difference(previousVisit) > const Duration(hours: 20);
+    final hello = missed
+        ? 'Merhaba $name, hoş geldin! Seni çok özledim. Nasılsın?'
+        : 'Merhaba $name, nasılsın?';
+    final resume = resumePoint(p);
+    final where = resume == null
+        ? 'Bütün adaları bitirdin! Eğlence Adası’nda oyunlarla tekrar yapalım.'
+        : 'Bugün seninle Kur’an-ı Kerim’i öğrenmeye devam edeceğiz. '
+              'Kaldığımız yer: $resume.';
+    const cheers = [
+      'Seninle çok iyi ilerliyoruz!',
+      'Çok güzel işler çıkarıyorsun!',
+      'Seninle gurur duyuyorum!',
+      'Maşallah, harika gidiyorsun!',
+      'Her gün biraz daha iyi oluyorsun!',
+    ];
+    return VoiceLine.personal(
+      '$hello $where ${cheers[rnd.nextInt(cheers.length)]}',
+      fallbackKey: welcomeBack.key,
+    );
+  }
+
+  /// Sıradaki ders: ilk bitmemiş adadaki ilk bitmemiş birim.
+  static String? resumePoint(UserProgress p) {
+    for (final island in CurriculumRepository.islands) {
+      if (island.section == IslandSection.funfair) continue;
+      for (final u in island.unitIds) {
+        if (p.starsFor(u) > 0) continue;
+        switch (island.section) {
+          case IslandSection.letters:
+            final l = CurriculumRepository.tryLetter(u);
+            if (l != null) return '${l.name} harfi';
+          case IslandSection.harakat:
+            return '${CurriculumRepository.harakatLessonForIsland(island.id).title} dersi';
+          case IslandSection.words:
+            return island.title;
+          case IslandSection.surahs:
+            return CurriculumRepository.surah(u).title;
+          case IslandSection.funfair:
+            break;
+        }
+      }
+    }
+    return null;
+  }
+
+  /// Ders ve seviye sonunda adıyla övgü.
+  static VoiceLine praise(UserProgress p, {math.Random? random}) {
+    final rnd = random ?? math.Random();
+    final n = p.callName;
+    final lines = [
+      'Aferin $n! Çok iyi gidiyorsun.',
+      'Maşallah $n, harika iş çıkardın!',
+      'Bravo $n! Seninle gurur duyuyorum.',
+      'Süpersin $n! Her gün daha iyi oluyorsun.',
+      'Çok güzel $n! Seninle çok iyi ilerliyoruz.',
+    ];
+    return VoiceLine.personal(
+      lines[rnd.nextInt(lines.length)],
+      fallbackKey: praiseGeneric.key,
+    );
+  }
 
   // --- Harita -----------------------------------------------------------------
 
@@ -189,6 +307,11 @@ abstract final class VoiceLines {
   /// Ses üretimi için tüm cümleler (anahtarlar benzersizdir).
   static List<VoiceLine> all() => [
     ...onboarding,
+    askName,
+    adultAskName,
+    welcomeFirst,
+    welcomeBack,
+    praiseGeneric,
     mapIntro,
     // İlk ada hiç kilitli olmaz.
     for (final i in CurriculumRepository.islands.skip(1)) mapLocked(i),
