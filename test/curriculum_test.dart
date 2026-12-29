@@ -107,7 +107,7 @@ void main() {
     });
 
     test('sureler: 7 sure/dua, ayetlerde kelime var', () {
-      expect(CurriculumRepository.surahs, hasLength(7));
+      expect(CurriculumRepository.surahs, hasLength(13));
       for (final s in CurriculumRepository.surahs) {
         expect(s.ayahs, isNotEmpty);
         for (final a in s.ayahs) {
@@ -118,6 +118,12 @@ void main() {
       expect(CurriculumRepository.surah('fatiha').ayahs, hasLength(7));
       expect(CurriculumRepository.surah('ihlas').ayahs, hasLength(4));
       expect(CurriculumRepository.surah('kevser').ayahs, hasLength(3));
+      expect(CurriculumRepository.surah('fil').ayahs, hasLength(5));
+      expect(CurriculumRepository.surah('kureys').ayahs, hasLength(4));
+      expect(CurriculumRepository.surah('maun').ayahs, hasLength(7));
+      expect(CurriculumRepository.surah('kafirun').ayahs, hasLength(6));
+      expect(CurriculumRepository.surah('nasr').ayahs, hasLength(3));
+      expect(CurriculumRepository.surah('tebbet').ayahs, hasLength(5));
       expect(CurriculumRepository.surah('felak').ayahs, hasLength(5));
       expect(CurriculumRepository.surah('nas').ayahs, hasLength(6));
     });

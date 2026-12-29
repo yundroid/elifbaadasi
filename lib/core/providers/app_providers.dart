@@ -164,6 +164,9 @@ class ProgressNotifier extends Notifier<UserProgress> {
 }
 
 /// Ada kilit/tamamlanma kuralları (saf fonksiyonlar, test edilebilir).
+/// Deniz Feneri'nin tamamlanması için öğrenilmesi gereken sure/dua sayısı.
+const int kSurahsForBridge = 7;
+
 abstract final class IslandRules {
   static bool isUnlocked(UserProgress p, IslandModel island) {
     if (p.unlockAll || island.index == 0) return true;
@@ -172,7 +175,11 @@ abstract final class IslandRules {
   }
 
   static bool isComplete(UserProgress p, IslandModel island) {
-    final unitsDone = island.unitIds.every((u) => p.starsFor(u) > 0);
+    final unitsDone = island.section == IslandSection.surahs
+        // Deniz Feneri'nde sure çok: herhangi 7 sure/dua yeter.
+        ? island.unitIds.where((u) => p.starsFor(u) > 0).length >=
+              math.min(kSurahsForBridge, island.unitIds.length)
+        : island.unitIds.every((u) => p.starsFor(u) > 0);
     return unitsDone && gamesDone(p, island) >= requiredGames(island);
   }
 
