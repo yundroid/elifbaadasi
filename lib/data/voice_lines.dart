@@ -1,3 +1,5 @@
+import 'letter_stories.dart';
+
 import 'dart:math' as math;
 
 import '../models/island_model.dart';
@@ -179,6 +181,10 @@ abstract final class VoiceLines {
     _ => 'Hangisi ${l.name}? Doğru taşa dokun!',
   });
 
+  /// Harf çizgi filminde harfin kendini tanıtması.
+  static VoiceLine letterCartoon(LetterModel l) =>
+      VoiceLine('cartoon_${l.id}', LetterStories.of(l));
+
   // --- Mini oyunlar -----------------------------------------------------------
 
   static const gamesIntro = VoiceLine(
@@ -346,6 +352,7 @@ abstract final class VoiceLines {
     comingSoon,
     for (final l in CurriculumRepository.letters)
       for (var s = 0; s < 4; s++) lessonStep(l, s),
+    for (final l in CurriculumRepository.letters) letterCartoon(l),
     gamesIntro,
     gamesDone,
     balloonsIntro,

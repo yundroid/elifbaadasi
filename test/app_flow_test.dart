@@ -296,4 +296,33 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
   });
+
+  testWidgets('harf dersi çizgi filmle başlar, sonra keşfe geçer', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.6;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({
+      'elifba.progress.v1':
+          '{"avatar":"elif","childName":"Ali","ageMode":"little"}',
+    });
+    final container = await pumpApp(tester);
+    await settle(tester);
+    container.read(routerProvider).push('/lesson/be');
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byKey(const Key('cartoon_done')), findsOneWidget);
+    expect(find.textContaining('Altımda bir nokta var'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('cartoon_replay')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('cartoon_done')));
+    await settle(tester);
+    expect(find.byKey(const Key('cartoon_done')), findsNothing);
+    expect(find.text('Devam'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 20));
+  });
 }

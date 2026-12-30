@@ -18,6 +18,7 @@ import '../../shared/widgets/mascot_guide_widget.dart';
 import '../../shared/widgets/star_reward_dialog.dart';
 import '../../shared/widgets/wooden_button.dart';
 import 'widgets/dot_placement_board.dart';
+import 'widgets/letter_cartoon.dart';
 import 'widgets/letter_tracing_canvas.dart';
 
 /// Tekil harf öğrenme akışı: Keşfet → Çiz → Nokta/Parça → Hızlı Seçim.
@@ -34,6 +35,9 @@ class _LetterLessonScreenState extends ConsumerState<LetterLessonScreen> {
   int _step = 0;
   int _mistakes = 0;
   MascotMood _mood = MascotMood.idle;
+
+  /// Ders, harfin kendini tanıttığı çizgi filmle başlar.
+  bool _cartoon = true;
 
   late final LetterModel _letter = CurriculumRepository.letter(widget.letterId);
   late final AudioService _audio;
@@ -111,46 +115,60 @@ class _LetterLessonScreenState extends ConsumerState<LetterLessonScreen> {
     return AdventureScaffold(
       title: '${_letter.name} Harfi',
       trailing: _StepDots(step: _step),
-      bottom: Align(
-        alignment: Alignment.centerLeft,
-        child: MascotGuide(
-          key: ValueKey('guide_$_step'),
-          message: _line.text,
-          audioKey: _line.key,
-          mood: _mood,
-        ),
-      ),
-      body: PageView(
-        controller: _pages,
-        physics: const NeverScrollableScrollPhysics(),
-        children: [
-          _DiscoverStep(letter: _letter, mode: mode, onNext: _next),
-          _TraceStep(letter: _letter, mode: mode, onComplete: () => _correct()),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: _letter.hasDots
-                ? DotPlacementBoard(
-                    target: _letter,
-                    showReference: true,
-                    onChecked: (ok) => ok ? _correct() : _wrong(),
-                  )
-                : ShadowMatchBoard(
-                    target: _letter,
-                    distractor: _distractorFor(_letter),
-                    onChecked: (ok) => ok ? _correct() : _wrong(),
-                  ),
-          ),
-          _QuickPickStep(
-            letter: _letter,
-            onCorrect: () async {
-              _correct(advance: false);
-              await Future<void>.delayed(const Duration(milliseconds: 600));
-              if (mounted) unawaited(_finish());
-            },
-            onWrong: _wrong,
-          ),
-        ],
-      ),
+      // Çizgi film sırasında harf konuşur; rehber sonra devreye girer.
+      bottom: _cartoon
+          ? null
+          : Align(
+              alignment: Alignment.centerLeft,
+              child: MascotGuide(
+                key: ValueKey('guide_$_step'),
+                message: _line.text,
+                audioKey: _line.key,
+                mood: _mood,
+              ),
+            ),
+      body: _cartoon
+          ? LetterCartoon(
+              letter: _letter,
+              onDone: () => setState(() => _cartoon = false),
+            )
+          : PageView(
+              controller: _pages,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                _DiscoverStep(letter: _letter, mode: mode, onNext: _next),
+                _TraceStep(
+                  letter: _letter,
+                  mode: mode,
+                  onComplete: () => _correct(),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: _letter.hasDots
+                      ? DotPlacementBoard(
+                          target: _letter,
+                          showReference: true,
+                          onChecked: (ok) => ok ? _correct() : _wrong(),
+                        )
+                      : ShadowMatchBoard(
+                          target: _letter,
+                          distractor: _distractorFor(_letter),
+                          onChecked: (ok) => ok ? _correct() : _wrong(),
+                        ),
+                ),
+                _QuickPickStep(
+                  letter: _letter,
+                  onCorrect: () async {
+                    _correct(advance: false);
+                    await Future<void>.delayed(
+                      const Duration(milliseconds: 600),
+                    );
+                    if (mounted) unawaited(_finish());
+                  },
+                  onWrong: _wrong,
+                ),
+              ],
+            ),
     );
   }
 

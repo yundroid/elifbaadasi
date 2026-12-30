@@ -2,6 +2,7 @@ import 'package:elif_ba_adasi/data/curriculum_data.dart';
 import 'package:elif_ba_adasi/features/harakat_words/word_builder_screen.dart';
 import 'package:elif_ba_adasi/models/island_model.dart';
 import 'package:elif_ba_adasi/models/lesson_unit_model.dart';
+import 'package:elif_ba_adasi/data/letter_stories.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -163,5 +164,27 @@ void main() {
       expect(contextualPiece(v, 2), 'ـوَ');
       expect(contextualPiece(v, 3), 'سَ');
     });
+  });
+
+  test('harf çizgi filmi: her harfin cümlesi var, nokta bilgisi doğru', () {
+    const counts = ['bir nokta', 'iki nokta', 'üç nokta'];
+    for (final l in CurriculumRepository.letters) {
+      expect(LetterStories.has(l.id), isTrue, reason: l.id);
+      final line = LetterStories.of(l);
+      expect(line, contains(l.name), reason: l.id);
+      if (l.dotCount == 0) {
+        expect(line, isNot(contains(' nokta var')), reason: l.id);
+        expect(line, isNot(contains('noktayı')), reason: l.id);
+      } else {
+        expect(
+          line,
+          anyOf(contains(counts[l.dotCount - 1]), contains('noktayı')),
+          reason: l.id,
+        );
+        if (l.dotZone.name == 'below') {
+          expect(line, contains('Altımda'), reason: l.id);
+        }
+      }
+    }
   });
 }

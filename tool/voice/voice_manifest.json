@@ -19,6 +19,186 @@
   },
   {
     "category": "guide",
+    "path": "assets/audio/guide/cartoon_ayn.mp3",
+    "lang": "tr",
+    "text": "Selam! Ben Ayn. Ağzını açmış küçük bir balık gibiyim. Hiç noktam yok."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_be.mp3",
+    "lang": "tr",
+    "text": "Selam! Ben Be. Suda yüzen bir kayık gibiyim. Altımda bir nokta var."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_cim.mp3",
+    "lang": "tr",
+    "text": "Merhaba! Ben Cim. Kocaman bir kancam var. Bir noktayı karnımın içinde saklarım."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_dad.mp3",
+    "lang": "tr",
+    "text": "Merhaba! Ben Dad, Sad’ın kardeşiyim. Yumurtamın üstünde bir nokta var."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_dal.mp3",
+    "lang": "tr",
+    "text": "Selam! Ben Dal. Eğilmiş küçük bir dal gibiyim. Hiç noktam yok."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_elif.mp3",
+    "lang": "tr",
+    "text": "Merhaba! Ben Elif. Dümdüz bir çizgiyim, dimdik dururum. Hiç noktam yok!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_fe.mp3",
+    "lang": "tr",
+    "text": "Selam! Ben Fe. Yuvarlak başımın üstünde bir nokta parlar."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_gayn.mp3",
+    "lang": "tr",
+    "text": "Merhaba! Ben Ğayn, Ayn’ın kardeşiyim. Başımın üstünde bir nokta var."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_ha.mp3",
+    "lang": "tr",
+    "text": "Selam! Ben Ha. Cim’e çok benzerim ama hiç noktam yok. Sesim boğazdan gelir."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_he.mp3",
+    "lang": "tr",
+    "text": "Merhaba! Ben He. Yuvarlak bir simit gibiyim. Hiç noktam yok."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_hemze.mp3",
+    "lang": "tr",
+    "text": "Merhaba! Ben Hemze. Küçük bir kanca gibiyim. Bazen başka harflerin üstüne otururum."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_hi.mp3",
+    "lang": "tr",
+    "text": "Merhaba! Ben Hı. Ha’nın kardeşiyim. Başımın üstünde bir nokta var."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_kaf.mp3",
+    "lang": "tr",
+    "text": "Merhaba! Ben Kaf. Başımın üstünde iki nokta var, gövdem derin bir çanak."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_kef.mp3",
+    "lang": "tr",
+    "text": "Selam! Ben Kef. İçimde küçük bir şapka taşırım. Hiç noktam yok."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_lam.mp3",
+    "lang": "tr",
+    "text": "Merhaba! Ben Lam. Ucu kıvrık, uzun bir oltayım. Hiç noktam yok."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_lamelif.mp3",
+    "lang": "tr",
+    "text": "Selam! Biz Lamelif’iz. Lam ile Elif el ele tutuştuk, hiç ayrılmayız!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_mim.mp3",
+    "lang": "tr",
+    "text": "Selam! Ben Mim. Kuyruklu küçük bir boncuk gibiyim. Hiç noktam yok."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_nun.mp3",
+    "lang": "tr",
+    "text": "Merhaba! Ben Nun. Bir çanak gibiyim, üstümde bir nokta var."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_ra.mp3",
+    "lang": "tr",
+    "text": "Selam! Ben Ra. Aşağı kayan bir kaydırak gibiyim. Hiç noktam yok."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_sad.mp3",
+    "lang": "tr",
+    "text": "Selam! Ben Sad. Başım yumurta gibi yuvarlaktır, kalın okunurum. Hiç noktam yok."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_se.mp3",
+    "lang": "tr",
+    "text": "Selam! Ben Se. Üstümde üç nokta var, küçük bir kule gibi dizilir."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_sin.mp3",
+    "lang": "tr",
+    "text": "Selam! Ben Sin. Üç küçük dişim var, dalga gibi. Hiç noktam yok."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_sin2.mp3",
+    "lang": "tr",
+    "text": "Merhaba! Ben Şın, Sin’in kardeşiyim. Dişlerimin üstünde üç nokta var."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_te.mp3",
+    "lang": "tr",
+    "text": "Merhaba! Ben Te, Be’nin kardeşiyim. Üstümde iki nokta var, iki göz gibi!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_ti.mp3",
+    "lang": "tr",
+    "text": "Selam! Ben Tı. Bayrak direği olan bir gemi gibiyim. Hiç noktam yok."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_vav.mp3",
+    "lang": "tr",
+    "text": "Selam! Ben Vav. Kuyruğunu sallayan bir yavru kuş gibiyim. Hiç noktam yok."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_ye.mp3",
+    "lang": "tr",
+    "text": "Selam! Ben Ye. Kıvrık bir kuyruğum var. Altımda iki nokta var, iki göz gibi."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_ze.mp3",
+    "lang": "tr",
+    "text": "Merhaba! Ben Ze, Ra’nın kardeşiyim. Kaydırağımın tepesinde bir nokta var."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_zel.mp3",
+    "lang": "tr",
+    "text": "Merhaba! Ben Zel, Dal’ın kardeşiyim. Başımın üstünde bir nokta var."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/cartoon_zi.mp3",
+    "lang": "tr",
+    "text": "Merhaba! Ben Zı, Tı’nın kardeşiyim. Üstümde bir nokta var."
+  },
+  {
+    "category": "guide",
     "path": "assets/audio/guide/coming_soon.mp3",
     "lang": "tr",
     "text": "Bu ada yapım aşamasında. Çok yakında açılacak, sürprizler seni bekliyor!"
