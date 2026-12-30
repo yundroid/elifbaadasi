@@ -76,6 +76,46 @@ flutter pub get
 flutter run
 ```
 
+> **Önemli:** `flutter run` uygulamayı geliştirici (debug) modunda açar; bu modda
+> animasyonlar takılır ve uygulama gerçek hızından çok daha yavaştır. Telefonda
+> denemek ve dağıtmak için **release** derlemesi kullanın:
+
+```bash
+flutter run --release
+```
+
+```bash
+flutter build apk --release
+```
+
+```bash
+flutter build appbundle --release
+```
+
+### Google Play için imzalama
+
+Google Play, geliştirici anahtarıyla imzalanmış paketi kabul etmez. Bir kez kendi
+yükleme anahtarınızı oluşturun (şifreyi kaybetmeyin, anahtarı kimseyle paylaşmayın):
+
+```bash
+keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+Sonra `android/key.properties` dosyasını oluşturun (bu dosya depoya gönderilmez):
+
+```
+storePassword=<anahtar deposu şifresi>
+keyPassword=<anahtar şifresi>
+keyAlias=upload
+storeFile=<upload-keystore.jks dosyasının tam yolu>
+```
+
+Bu dosya varken `flutter build appbundle --release` paketi sizin anahtarınızla
+imzalar; yoksa deneme için debug anahtarı kullanılır.
+
+Oluşan APK `build/app/outputs/flutter-apk/app-release.apk`, Google Play'e
+yüklenecek paket `build/app/outputs/bundle/release/app-release.aab` konumundadır.
+
 ```bash
 flutter test
 ```

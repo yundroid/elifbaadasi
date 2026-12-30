@@ -16,16 +16,46 @@ class OceanLife extends StatelessWidget {
   Widget build(BuildContext context) => IgnorePointer(
     child: RepaintBoundary(
       child: AmbientBuilder(
-        builder: (_, t) => CustomPaint(
-          painter: OceanLifePainter(t: t, islands: islandCenters),
+        builder: (context, t) => CustomPaint(
+          painter: OceanLifePainter(
+            t: t,
+            islands: islandCenters,
+            visible: _visibleRect(context),
+          ),
         ),
       ),
     ),
   );
+
+  /// Uzun harita tuvalinin ekranda görünen kısmı (yerel koordinatlarda).
+  /// Görünmeyen canlılar hiç çizilmez.
+  static Rect? _visibleRect(BuildContext context) {
+    final box = context.findRenderObject();
+    final view = View.maybeOf(context);
+    if (box is! RenderBox || !box.hasSize || !box.attached || view == null) {
+      return null;
+    }
+    final screen = view.physicalSize / view.devicePixelRatio;
+    final origin = box.localToGlobal(Offset.zero);
+    return Rect.fromLTWH(
+      -origin.dx,
+      -origin.dy,
+      screen.width,
+      screen.height,
+    ).inflate(120);
+  }
 }
 
 class OceanLifePainter extends CustomPainter {
-  OceanLifePainter({required this.t, required this.islands});
+  OceanLifePainter({required this.t, required this.islands, this.visible});
+
+  /// Çizilecek alan; dışındaki canlılar atlanır. Boşsa her şey çizilir.
+  final Rect? visible;
+
+  bool _shows(double y) {
+    final v = visible;
+    return v == null || (y >= v.top && y <= v.bottom);
+  }
 
   /// Saniye cinsinden zaman.
   final double t;
@@ -55,13 +85,14 @@ class OceanLifePainter extends CustomPainter {
       final rise = (t * (14 + i % 5 * 3) + i * 131) % 260;
       final baseY = (i * 233.0) % h;
       final y = baseY - rise;
-      if (y < 0) continue;
+      if (y < 0 || !_shows(y)) continue;
       canvas.drawCircle(Offset(x, y), 2.5 + (i % 3), bubble);
     }
 
     // Balık sürüleri: her şeritte farklı yön ve renk.
     var lane = 0;
     for (var y = 120.0; y < h - 60; y += 150, lane++) {
+      if (!_shows(y)) continue;
       final dir = lane.isEven ? 1.0 : -1.0;
       final speed = 22.0 + (lane % 4) * 7;
       final colors = _fishColors[lane % _fishColors.length];
@@ -82,6 +113,7 @@ class OceanLifePainter extends CustomPainter {
     // Adaların boş tarafında yunus, kaplumbağa ve denizanası.
     for (var i = 0; i < islands.length; i++) {
       final c = islands[i];
+      if (!_shows(c.dy)) continue;
       final freeLeft = c.dx > w / 2;
       final sideX = freeLeft ? w * 0.17 : w * 0.83;
       switch (i % 4) {
@@ -131,6 +163,7 @@ class OceanLifePainter extends CustomPainter {
       final span = w + 120;
       final x = ((t * (30 + i * 6) + i * 211) % span) - 60;
       final y = (i * 613.0 + 90) % h + math.sin(t * 1.3 + i) * 12;
+      if (!_shows(y)) continue;
       _gull(canvas, Offset(x, y), t * 6 + i);
     }
   }

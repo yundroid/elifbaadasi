@@ -107,28 +107,32 @@ class _MascotGuideState extends ConsumerState<MascotGuide>
     );
     final mood = _talking ? MascotMood.talking : widget.mood;
 
-    final owl = AnimatedBuilder(
-      animation: Listenable.merge([_idle, _jump]),
-      builder: (context, _) {
-        final jumpT = Curves.easeOut.transform(
-          math.sin(_jump.value * math.pi).clamp(0.0, 1.0),
-        );
-        final bob = math.sin(_idle.value * 2 * math.pi) * 3;
-        final tilt = widget.mood == MascotMood.oops
-            ? math.sin(_jump.value * math.pi * 4) * 0.12
-            : 0.0;
-        return Transform.translate(
-          offset: Offset(0, bob - jumpT * 18),
-          child: Transform.rotate(
-            angle: tilt,
-            child: SizedBox(
-              width: widget.size,
-              height: widget.size,
-              child: _OwlVisual(mood: mood, phase: _idle.value, flap: jumpT),
+    // Kendi katmanında: baykuş her karede kıpırdarken ekranın geri kalanı
+    // yeniden çizilmez.
+    final owl = RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: Listenable.merge([_idle, _jump]),
+        builder: (context, _) {
+          final jumpT = Curves.easeOut.transform(
+            math.sin(_jump.value * math.pi).clamp(0.0, 1.0),
+          );
+          final bob = math.sin(_idle.value * 2 * math.pi) * 3;
+          final tilt = widget.mood == MascotMood.oops
+              ? math.sin(_jump.value * math.pi * 4) * 0.12
+              : 0.0;
+          return Transform.translate(
+            offset: Offset(0, bob - jumpT * 18),
+            child: Transform.rotate(
+              angle: tilt,
+              child: SizedBox(
+                width: widget.size,
+                height: widget.size,
+                child: _OwlVisual(mood: mood, phase: _idle.value, flap: jumpT),
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
 
     return Semantics(

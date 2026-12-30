@@ -230,18 +230,20 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
                           ),
                         ),
                         Positioned.fill(
-                          child: CustomPaint(
-                            painter: BridgesPainter(
-                              centers: [
-                                for (var i = 0; i < total; i++) center(i),
-                              ],
-                              open: [
-                                for (final island in islands)
-                                  p.unlockAll ||
-                                      p.completedIslands.contains(island.id),
-                                // Yakında adalarına giden köprüler yapımda.
-                                for (var k = 0; k < soon.length; k++) false,
-                              ],
+                          child: RepaintBoundary(
+                            child: CustomPaint(
+                              painter: BridgesPainter(
+                                centers: [
+                                  for (var i = 0; i < total; i++) center(i),
+                                ],
+                                open: [
+                                  for (final island in islands)
+                                    p.unlockAll ||
+                                        p.completedIslands.contains(island.id),
+                                  // Yakında adalarına giden köprüler yapımda.
+                                  for (var k = 0; k < soon.length; k++) false,
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -251,13 +253,19 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
                             top: center(island.index).dy - _tileSize / 2,
                             width: _tileSize,
                             height: _tileSize + 40,
-                            child: IslandTile(
-                              island: island,
-                              unlocked: IslandRules.isUnlocked(p, island),
-                              completed: p.completedIslands.contains(island.id),
-                              isCurrent: island.index == current,
-                              stars: IslandRules.islandStars(p, island),
-                              onTap: () => _openIsland(island, p),
+                            // Her ada kendi katmanında: süsleri oynarken
+                            // haritanın geri kalanı yeniden çizilmez.
+                            child: RepaintBoundary(
+                              child: IslandTile(
+                                island: island,
+                                unlocked: IslandRules.isUnlocked(p, island),
+                                completed: p.completedIslands.contains(
+                                  island.id,
+                                ),
+                                isCurrent: island.index == current,
+                                stars: IslandRules.islandStars(p, island),
+                                onTap: () => _openIsland(island, p),
+                              ),
                             ),
                           ),
                         for (var k = 0; k < soon.length; k++)
@@ -266,9 +274,11 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
                             top: center(islands.length + k).dy - _tileSize / 2,
                             width: _tileSize,
                             height: _tileSize + 40,
-                            child: ComingSoonTile(
-                              island: soon[k],
-                              onTap: () => _openComingSoon(soon[k]),
+                            child: RepaintBoundary(
+                              child: ComingSoonTile(
+                                island: soon[k],
+                                onTap: () => _openComingSoon(soon[k]),
+                              ),
                             ),
                           ),
                         // Kaşif, şu anki adanın yanında bekler.

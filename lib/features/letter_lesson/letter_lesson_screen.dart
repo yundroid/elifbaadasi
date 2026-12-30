@@ -243,25 +243,27 @@ class _DiscoverStepState extends ConsumerState<_DiscoverStep>
         children: [
           GestureDetector(
             onTap: _tap,
-            child: AnimatedBuilder(
-              animation: Listenable.merge([_bounce, _glow]),
-              builder: (_, _) {
-                final t = _bounce.value;
-                final jump = math.sin(t * math.pi) * 30 * (1 - t * 0.5);
-                final squash = 1 + math.sin(t * math.pi * 2) * 0.06;
-                return Transform.translate(
-                  offset: Offset(0, -jump),
-                  child: Transform(
-                    alignment: Alignment.center,
-                    transform: Matrix4.identity()
-                      ..setEntry(3, 2, 0.0012)
-                      ..rotateX(-0.12)
-                      ..rotateY(math.sin(_glow.value * math.pi) * 0.08)
-                      ..scaleByDouble(squash, 2 - squash, 1, 1),
-                    child: _Letter3DCard(letter: l, glow: _glow.value),
-                  ),
-                );
-              },
+            child: RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: Listenable.merge([_bounce, _glow]),
+                builder: (_, _) {
+                  final t = _bounce.value;
+                  final jump = math.sin(t * math.pi) * 30 * (1 - t * 0.5);
+                  final squash = 1 + math.sin(t * math.pi * 2) * 0.06;
+                  return Transform.translate(
+                    offset: Offset(0, -jump),
+                    child: Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()
+                        ..setEntry(3, 2, 0.0012)
+                        ..rotateX(-0.12)
+                        ..rotateY(math.sin(_glow.value * math.pi) * 0.08)
+                        ..scaleByDouble(squash, 2 - squash, 1, 1),
+                      child: _Letter3DCard(letter: l, glow: _glow.value),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -285,7 +287,9 @@ class _DiscoverStepState extends ConsumerState<_DiscoverStep>
               ),
             ),
           const SizedBox(height: 10),
-          _DotHintChip(letter: l, glow: _glow),
+          RepaintBoundary(
+            child: _DotHintChip(letter: l, glow: _glow),
+          ),
           if (widget.mode == AgeMode.big) ...[
             const SizedBox(height: 12),
             _FormsRow(letter: l),

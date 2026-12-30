@@ -249,17 +249,19 @@ class LetterTracingCanvasState extends State<LetterTracingCanvas>
                 ),
                 child: ClipRRect(
                   borderRadius: AppRadii.cardRadius,
-                  child: AnimatedBuilder(
-                    animation: Listenable.merge([_arrows, _shine]),
-                    builder: (_, _) => CustomPaint(
-                      painter: TracingPainter(
-                        model: _model,
-                        ink: _ink,
-                        dots: widget.letter.dots,
-                        arrowPhase: _arrows.value,
-                        shine: _shine.value,
-                        done: _done,
-                        tolerance: widget.tolerance,
+                  child: RepaintBoundary(
+                    child: AnimatedBuilder(
+                      animation: Listenable.merge([_arrows, _shine]),
+                      builder: (_, _) => CustomPaint(
+                        painter: TracingPainter(
+                          model: _model,
+                          ink: _ink,
+                          dots: widget.letter.dots,
+                          arrowPhase: _arrows.value,
+                          shine: _shine.value,
+                          done: _done,
+                          tolerance: widget.tolerance,
+                        ),
                       ),
                     ),
                   ),
