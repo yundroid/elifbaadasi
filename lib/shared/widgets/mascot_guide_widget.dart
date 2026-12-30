@@ -8,6 +8,7 @@ import '../../core/providers/app_providers.dart';
 import '../../core/services/asset_registry.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/user_progress_model.dart';
+import 'guide_characters.dart';
 
 enum MascotMood { idle, talking, happy, oops }
 
@@ -106,6 +107,7 @@ class _MascotGuideState extends ConsumerState<MascotGuide>
       progressProvider.select((p) => p.ageMode.minimalText),
     );
     final mood = _talking ? MascotMood.talking : widget.mood;
+    final guide = ref.watch(progressProvider.select((p) => p.guide));
 
     // Kendi katmanında: baykuş her karede kıpırdarken ekranın geri kalanı
     // yeniden çizilmez.
@@ -127,7 +129,12 @@ class _MascotGuideState extends ConsumerState<MascotGuide>
               child: SizedBox(
                 width: widget.size,
                 height: widget.size,
-                child: _OwlVisual(mood: mood, phase: _idle.value, flap: jumpT),
+                child: _GuideVisual(
+                  guide: guide,
+                  mood: mood,
+                  phase: _idle.value,
+                  flap: jumpT,
+                ),
               ),
             ),
           );
@@ -137,7 +144,7 @@ class _MascotGuideState extends ConsumerState<MascotGuide>
 
     return Semantics(
       button: true,
-      label: 'Bilge Baykuş: ${widget.message}',
+      label: '${guide.displayName}: ${widget.message}',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _speak,
@@ -206,9 +213,10 @@ class _SpeechBubble extends StatelessWidget {
   }
 }
 
-/// Lottie dosyası varsa onu, yoksa CustomPainter baykuşu gösterir.
-class _OwlVisual extends StatelessWidget {
-  const _OwlVisual({
+/// Seçilen rehberi çizer. Baykuş için Lottie dosyası varsa onu kullanır.
+class _GuideVisual extends StatelessWidget {
+  const _GuideVisual({
+    required this.guide,
     required this.mood,
     required this.phase,
     required this.flap,
@@ -216,6 +224,7 @@ class _OwlVisual extends StatelessWidget {
 
   static const _lottiePath = 'assets/animations/owl.json';
 
+  final GuideCharacter guide;
   final MascotMood mood;
   final double phase;
   final double flap;
@@ -223,9 +232,11 @@ class _OwlVisual extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final painter = CustomPaint(
-      painter: OwlPainter(mood: mood, phase: phase, flap: flap),
+      painter: guidePainter(guide, mood: mood, phase: phase, flap: flap),
     );
-    if (!AssetRegistry.has(_lottiePath)) return painter;
+    if (guide != GuideCharacter.owl || !AssetRegistry.has(_lottiePath)) {
+      return painter;
+    }
     return Lottie.asset(
       _lottiePath,
       fit: BoxFit.contain,

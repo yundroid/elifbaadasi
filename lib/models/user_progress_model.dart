@@ -8,6 +8,20 @@ extension ExplorerAvatarInfo on ExplorerAvatar {
   };
 }
 
+/// Ekranda eşlik eden rehber karakter.
+enum GuideCharacter { owl, teacherF, teacherM, cat, book, rose }
+
+extension GuideCharacterInfo on GuideCharacter {
+  String get displayName => switch (this) {
+    GuideCharacter.owl => 'Bilge Baykuş',
+    GuideCharacter.teacherF => 'Meryem Öğretmen',
+    GuideCharacter.teacherM => 'Yusuf Hoca',
+    GuideCharacter.cat => 'Pamuk Kedi',
+    GuideCharacter.book => 'Kitap Dostu',
+    GuideCharacter.rose => 'Gül Kız',
+  };
+}
+
 /// Yaş modu.
 enum AgeMode {
   /// 4–6 yaş: sesli yönlendirme, geniş çizim toleransı, 6 kartlı hafıza oyunu.
@@ -59,7 +73,11 @@ class UserProgress {
     this.soundEffects = true,
     this.voiceGuidance = true,
     this.unlockAll = false,
+    this.guide = GuideCharacter.owl,
   });
+
+  /// Rehber karakter (ayarlardan değiştirilebilir).
+  final GuideCharacter guide;
 
   final ExplorerAvatar? avatar;
 
@@ -144,6 +162,7 @@ class UserProgress {
     bool? soundEffects,
     bool? voiceGuidance,
     bool? unlockAll,
+    GuideCharacter? guide,
   }) {
     return UserProgress(
       avatar: avatar ?? this.avatar,
@@ -164,6 +183,7 @@ class UserProgress {
       soundEffects: soundEffects ?? this.soundEffects,
       voiceGuidance: voiceGuidance ?? this.voiceGuidance,
       unlockAll: unlockAll ?? this.unlockAll,
+      guide: guide ?? this.guide,
     );
   }
 
@@ -187,6 +207,7 @@ class UserProgress {
     'soundEffects': soundEffects,
     'voiceGuidance': voiceGuidance,
     'unlockAll': unlockAll,
+    'guide': guide.name,
   };
 
   factory UserProgress.fromJson(Map<String, dynamic> json) {
@@ -223,6 +244,7 @@ class UserProgress {
       soundEffects: json['soundEffects'] as bool? ?? true,
       voiceGuidance: json['voiceGuidance'] as bool? ?? true,
       unlockAll: json['unlockAll'] as bool? ?? false,
+      guide: byName(GuideCharacter.values, json['guide']) ?? GuideCharacter.owl,
     );
   }
 }

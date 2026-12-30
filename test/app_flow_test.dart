@@ -159,7 +159,17 @@ void main() {
     expect(reloaded.avatar, ExplorerAvatar.kerem);
 
     // Ebeveyn kilidi açılır.
-    await tester.tap(find.bySemanticsLabel('Ebeveyn alanı'));
+    await tester.tap(find.byKey(const Key('settings_button')));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Rehberini seç'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('guide_cat')));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.byKey(const Key('guide_cat')));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(container.read(progressProvider).guide, GuideCharacter.cat);
+    await tester.ensureVisible(find.byKey(const Key('parent_area')));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.byKey(const Key('parent_area')));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Ebeveyn Kontrolü'), findsOneWidget);
 

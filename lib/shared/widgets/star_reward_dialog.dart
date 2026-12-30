@@ -7,7 +7,7 @@ import '../../core/services/asset_registry.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import 'confetti_overlay.dart';
-import 'mascot_guide_widget.dart';
+import 'guide_characters.dart';
 import 'name_entry.dart';
 import 'wooden_button.dart';
 
@@ -117,12 +117,9 @@ class _StarRewardDialogState extends ConsumerState<StarRewardDialog>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SizedBox(
-                    width: 96,
-                    height: 96,
-                    child: CustomPaint(
-                      painter: OwlPainter(mood: MascotMood.happy, flap: 0.6),
-                    ),
+                  GuidePortrait(
+                    guide: ref.watch(progressProvider.select((p) => p.guide)),
+                    size: 96,
                   ),
                   Text(
                     widget.title,

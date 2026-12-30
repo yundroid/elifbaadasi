@@ -278,7 +278,7 @@ class ParentDashboardScreen extends ConsumerWidget {
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Sesli yönlendirme (Bilge Baykuş)'),
+                  title: const Text('Sesli yönlendirme (rehber karakter)'),
                   value: p.voiceGuidance,
                   onChanged: notifier.setVoiceGuidance,
                 ),

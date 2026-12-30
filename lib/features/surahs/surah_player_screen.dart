@@ -5,10 +5,10 @@ import '../../core/providers/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/curriculum_data.dart';
+import '../../shared/widgets/guide_characters.dart';
 import '../../models/surah_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
 import '../../shared/widgets/arabic_text.dart';
-import '../../shared/widgets/mascot_guide_widget.dart';
 import '../../shared/widgets/star_reward_dialog.dart';
 
 /// Deniz Feneri: namaz sureleri ve dualar. Ayet ayet dinleme, tekrar (loop),
@@ -239,10 +239,11 @@ class _Header extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(
-                width: 56,
-                height: 56,
-                child: CustomPaint(painter: _SmallOwl()),
+              Consumer(
+                builder: (_, ref, _) => GuidePortrait(
+                  guide: ref.watch(progressProvider.select((p) => p.guide)),
+                  size: 56,
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -260,17 +261,6 @@ class _Header extends StatelessWidget {
       ),
     );
   }
-}
-
-class _SmallOwl extends CustomPainter {
-  const _SmallOwl();
-
-  @override
-  void paint(Canvas canvas, Size size) =>
-      OwlPainter(mood: MascotMood.happy).paint(canvas, size);
-
-  @override
-  bool shouldRepaint(_SmallOwl oldDelegate) => false;
 }
 
 class _AyahCard extends StatelessWidget {

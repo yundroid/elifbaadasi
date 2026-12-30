@@ -10,7 +10,7 @@ import '../../core/services/audio_service.dart';
 import '../../data/curriculum_data.dart';
 import '../../models/lesson_unit_model.dart';
 import '../../shared/widgets/arabic_text.dart';
-import '../../shared/widgets/parental_gate.dart';
+import '../../shared/widgets/quick_settings.dart';
 import '../mini_games/grand_quiz_game.dart';
 
 // Yetişkin modu: oyunsuz, sade ve hızlı. Her bölüm birkaç sayfalık anlatım
@@ -173,15 +173,7 @@ class AdultHomeScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Ayarlar',
-                  icon: const Icon(Icons.settings_rounded, color: _muted),
-                  onPressed: () async {
-                    if (await showParentalGate(context) && context.mounted) {
-                      context.push(AppRoutes.parent);
-                    }
-                  },
-                ),
+                const SettingsButton(),
               ],
             ),
             const Text(

@@ -16,9 +16,9 @@ import '../../shared/widgets/adventure_scaffold.dart';
 import '../../shared/widgets/confetti_overlay.dart';
 import '../../shared/widgets/explorer_avatar.dart';
 import '../../shared/widgets/mascot_guide_widget.dart';
-import '../../shared/widgets/parental_gate.dart';
 import '../../shared/widgets/wooden_button.dart';
 import '../../shared/widgets/name_entry.dart';
+import '../../shared/widgets/quick_settings.dart';
 import 'widgets/island_sheet.dart';
 import 'widgets/island_tile.dart';
 import 'widgets/ocean_life.dart';
@@ -186,12 +186,6 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
     );
   }
 
-  Future<void> _openParent() async {
-    if (await showParentalGate(context) && mounted) {
-      context.push(AppRoutes.parent);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final p = ref.watch(progressProvider);
@@ -308,7 +302,7 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
             SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                child: _TopBar(progress: p, onParent: _openParent),
+                child: _TopBar(progress: p),
               ),
             ),
             // Bilge Baykuş
@@ -337,9 +331,8 @@ class _IslandMapScreenState extends ConsumerState<IslandMapScreen> {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.progress, required this.onParent});
+  const _TopBar({required this.progress});
   final UserProgress progress;
-  final VoidCallback onParent;
 
   @override
   Widget build(BuildContext context) {
@@ -385,11 +378,7 @@ class _TopBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        RoundWoodIcon(
-          icon: Icons.lock_rounded,
-          semanticLabel: 'Ebeveyn alanı',
-          onTap: onParent,
-        ),
+        SettingsButton(compact: MediaQuery.sizeOf(context).width < 380),
       ],
     );
   }

@@ -89,6 +89,8 @@ class ProgressNotifier extends Notifier<UserProgress> {
 
   void setAgeMode(AgeMode mode) => _commit(state.copyWith(ageMode: mode));
 
+  void setGuide(GuideCharacter guide) => _commit(state.copyWith(guide: guide));
+
   void setShowTransliteration(bool v) =>
       _commit(state.copyWith(showTransliteration: v));
 

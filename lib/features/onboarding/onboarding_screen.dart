@@ -7,6 +7,7 @@ import '../../data/voice_lines.dart';
 import '../../models/user_progress_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
 import '../../shared/widgets/explorer_avatar.dart';
+import '../../shared/widgets/guide_characters.dart';
 import '../../shared/widgets/mascot_guide_widget.dart';
 import '../../shared/widgets/name_entry.dart';
 import '../../shared/widgets/wooden_button.dart';
@@ -142,7 +143,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 }
 
-class _NamePage extends StatelessWidget {
+class _NamePage extends ConsumerWidget {
   const _NamePage({
     required this.controller,
     required this.adult,
@@ -156,7 +157,8 @@ class _NamePage extends StatelessWidget {
   final VoidCallback? onFinish;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final guide = ref.watch(progressProvider.select((p) => p.guide));
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -173,7 +175,52 @@ class _NamePage extends StatelessWidget {
             controller: controller,
             onSubmitted: (_) => onFinish?.call(),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 18),
+          _PageTitle(adult ? 'Rehberinizi seçin' : 'Rehberini seç'),
+          const SizedBox(height: 8),
+          // Seçilen rehber hemen aşağıdaki konuşma balonunda da görünür.
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              for (final g in GuideCharacter.values)
+                Semantics(
+                  button: true,
+                  selected: g == guide,
+                  label: g.displayName,
+                  child: GestureDetector(
+                    onTap: () =>
+                        ref.read(progressProvider.notifier).setGuide(g),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: g == guide
+                            ? AppColors.goldLight
+                            : const Color(0x33FFFFFF),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: g == guide ? Colors.white : Colors.transparent,
+                          width: 3,
+                        ),
+                      ),
+                      child: GuidePortrait(guide: g, size: 58),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            guide.displayName,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w900,
+              fontSize: 18,
+            ),
+          ),
+          const SizedBox(height: 18),
           WoodenButton.green(
             label: adult ? 'Öğrenmeye Başla' : 'Maceraya Başla',
             icon: Icons.sailing_rounded,

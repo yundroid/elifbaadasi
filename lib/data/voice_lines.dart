@@ -75,7 +75,7 @@ abstract final class VoiceLines {
     final name = p.callName;
     if (p.totalStars == 0) {
       return VoiceLine.personal(
-        'Merhaba $name! Ben Bilge Baykuş. Nasılsın? Bugün seninle '
+        'Merhaba $name! Ben ${p.guide.displayName}. Nasılsın? Bugün seninle '
         'Kur’an-ı Kerim’in harflerini öğrenmeye başlayacağız. '
         'Haydi ilk adaya dokun!',
         fallbackKey: welcomeFirst.key,
