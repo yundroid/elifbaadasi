@@ -65,11 +65,10 @@ void main() {
     addTearDown(tester.view.reset);
     final container = await pumpApp(tester);
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.text('Başlayalım'));
-    await settle(tester);
-    await tester.tap(find.text('Yetişkin'));
-    await tester.pump();
-    await tester.tap(find.text('Devam').hitTestable());
+    // İlk ekran: üç büyük giriş; yetişkin kartına dokununca ad sorulur.
+    expect(find.byKey(const Key('entry_little')), findsOneWidget);
+    expect(find.byKey(const Key('entry_big')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('entry_adult')));
     await settle(tester);
     await tester.enterText(find.byKey(const Key('name_field')), 'Ayşe');
     await tester.pump();
@@ -135,12 +134,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Elif-Ba Adası'), findsOneWidget);
-    await tester.tap(find.text('Başlayalım'));
-    await settle(tester);
-
-    await tester.tap(find.text('7–10 Yaş · Usta Kaşif'));
-    await tester.pump();
-    await tester.tap(find.text('Devam').hitTestable());
+    expect(find.textContaining('Sürüm'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('entry_big')));
     await settle(tester);
 
     await tester.tap(find.text('Kerem'));

@@ -1287,7 +1287,7 @@
     "category": "guide",
     "path": "assets/audio/guide/onboarding_0.mp3",
     "lang": "tr",
-    "text": "Merhaba! Ben Bilge Baykuş. Elif-Ba Adası’na hoş geldin!"
+    "text": "Elif-Ba Adası’na hoş geldin! Kim öğrenecek? Minik Kaşif, Usta Kaşif ya da Yetişkin girişinden birini seç."
   },
   {
     "category": "guide",
@@ -1299,7 +1299,7 @@
     "category": "guide",
     "path": "assets/audio/guide/onboarding_2.mp3",
     "lang": "tr",
-    "text": "Kaç yaşındasın? Sana uygun macerayı seçelim."
+    "text": "Kim öğrenecek? Kendine uygun girişi seç."
   },
   {
     "category": "guide",

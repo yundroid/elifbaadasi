@@ -33,10 +33,10 @@ abstract final class VoiceLines {
   static const onboarding = [
     VoiceLine(
       'onboarding_0',
-      'Merhaba! Ben Bilge Baykuş. Elif-Ba Adası’na hoş geldin!',
+      'Elif-Ba Adası’na hoş geldin! Kim öğrenecek? Minik Kaşif, Usta Kaşif ya da Yetişkin girişinden birini seç.',
     ),
     VoiceLine('onboarding_1', 'Seninle birlikte keşfe çıkacak kaşifi seç!'),
-    VoiceLine('onboarding_2', 'Kaç yaşındasın? Sana uygun macerayı seçelim.'),
+    VoiceLine('onboarding_2', 'Kim öğrenecek? Kendine uygun girişi seç.'),
   ];
 
   static const askName = VoiceLine(

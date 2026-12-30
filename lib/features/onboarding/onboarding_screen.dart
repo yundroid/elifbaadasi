@@ -11,8 +11,9 @@ import '../../shared/widgets/guide_characters.dart';
 import '../../shared/widgets/mascot_guide_widget.dart';
 import '../../shared/widgets/name_entry.dart';
 import '../../shared/widgets/wooden_button.dart';
+import '../../core/app_version.dart';
 
-/// İlk açılış: hoş geldin → kim öğrenecek → (çocuksa) kaşif → ad.
+/// İlk açılış: kim öğrenecek (üç büyük giriş) → (çocuksa) kaşif → ad.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -20,7 +21,7 @@ class OnboardingScreen extends ConsumerStatefulWidget {
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-enum _Step { welcome, who, avatar, name }
+enum _Step { who, avatar, name }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _pages = PageController();
@@ -30,12 +31,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   AgeMode? _mode;
   bool _adult = false;
 
-  List<_Step> get _steps => [
-    _Step.welcome,
-    _Step.who,
-    if (!_adult) _Step.avatar,
-    _Step.name,
-  ];
+  List<_Step> get _steps => [_Step.who, if (!_adult) _Step.avatar, _Step.name];
 
   @override
   void initState() {
@@ -68,8 +64,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   VoiceLine _lineFor(_Step step) => switch (step) {
-    _Step.welcome => VoiceLines.onboarding[0],
-    _Step.who => VoiceLines.onboarding[2],
+    _Step.who => VoiceLines.onboarding[0],
     _Step.avatar => VoiceLines.onboarding[1],
     _Step.name => _adult ? VoiceLines.adultAskName : VoiceLines.askName,
   };
@@ -99,15 +94,22 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   children: [
                     for (final step in steps)
                       switch (step) {
-                        _Step.welcome => _WelcomePage(onNext: _next),
-                        _Step.who => _AgePage(
+                        _Step.who => _WhoPage(
                           selected: _mode,
                           adult: _adult,
-                          onSelect: (m, adult) => setState(() {
-                            _mode = m;
-                            _adult = adult;
-                          }),
-                          onFinish: _mode == null ? null : _next,
+                          onSelect: (m, adult) {
+                            setState(() {
+                              _mode = m;
+                              _adult = adult;
+                            });
+                            // Seçim görünsün, sonra kendiliğinden ilerle.
+                            Future<void>.delayed(
+                              const Duration(milliseconds: 350),
+                              () {
+                                if (mounted && _page == 0) _next();
+                              },
+                            );
+                          },
                         ),
                         _Step.avatar => _AvatarPage(
                           selected: _avatar,
@@ -167,7 +169,7 @@ class _NamePage extends ConsumerWidget {
           if (avatar != null)
             ExplorerAvatarView(avatar: avatar!, size: 150, fullBody: true)
           else
-            const Text('📖', style: TextStyle(fontSize: 90)),
+            GuidePortrait(guide: guide, size: 130),
           const SizedBox(height: 12),
           _PageTitle(adult ? 'Adınız nedir?' : 'Senin adın ne?'),
           const SizedBox(height: 18),
@@ -254,49 +256,6 @@ class _Dots extends StatelessWidget {
         ),
     ],
   );
-}
-
-class _WelcomePage extends StatelessWidget {
-  const _WelcomePage({required this.onNext});
-  final VoidCallback onNext;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const SizedBox(width: 180, height: 180, child: _BigOwl()),
-          const SizedBox(height: 12),
-          Text(
-            'Elif-Ba Adası',
-            style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-              color: Colors.white,
-              shadows: const [
-                Shadow(color: Color(0x88000000), offset: Offset(0, 3)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Harfleri keşfet, adaları fethet!',
-            style: TextStyle(
-              color: AppColors.sand,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 32),
-          WoodenButton.green(
-            label: 'Başlayalım',
-            icon: Icons.play_arrow_rounded,
-            onPressed: onNext,
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _BigOwl extends StatefulWidget {
@@ -387,73 +346,89 @@ class _AvatarPage extends StatelessWidget {
   }
 }
 
-class _AgePage extends StatelessWidget {
-  const _AgePage({
+class _WhoPage extends StatelessWidget {
+  const _WhoPage({
     required this.selected,
     required this.adult,
     required this.onSelect,
-    required this.onFinish,
   });
 
   final AgeMode? selected;
   final bool adult;
   final void Function(AgeMode mode, bool adult) onSelect;
-  final VoidCallback? onFinish;
 
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 12),
       child: Column(
         children: [
-          const _PageTitle('Kim Öğrenecek?'),
-          const SizedBox(height: 16),
-          _ChoiceCard(
-            selected: selected == AgeMode.little,
+          const SizedBox(width: 110, height: 110, child: _BigOwl()),
+          Text(
+            'Elif-Ba Adası',
+            style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+              color: Colors.white,
+              shadows: const [
+                Shadow(color: Color(0x88000000), offset: Offset(0, 3)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Kim öğrenecek? Kendine uygun girişi seç.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.sand,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 14),
+          _EntryCard(
+            key: const Key('entry_little'),
+            selected: selected == AgeMode.little && !adult,
+            colors: const [Color(0xFFFF7EB3), Color(0xFFFF9F43)],
+            guide: GuideCharacter.cat,
+            title: 'Minik Kaşif',
+            badge: '4–6 yaş',
+            subtitle: 'Sesli rehber, kolay oyunlar, bol renk',
             onTap: () => onSelect(AgeMode.little, false),
-            child: const _ModeInfo(
-              emoji: '🐣',
-              title: '4–6 Yaş · Minik Kaşif',
-              lines: [
-                'Sesli yönlendirme',
-                'Kolay çizim',
-                '6 kartlı hafıza oyunu',
-              ],
-            ),
           ),
-          const SizedBox(height: 12),
-          _ChoiceCard(
+          _EntryCard(
+            key: const Key('entry_big'),
             selected: selected == AgeMode.big && !adult,
+            colors: const [Color(0xFF4FACFE), Color(0xFF7C3AED)],
+            guide: GuideCharacter.owl,
+            title: 'Usta Kaşif',
+            badge: '7–10 yaş',
+            subtitle: 'Hızlı oyunlar, harf çizimi, kelimeler',
             onTap: () => onSelect(AgeMode.big, false),
-            child: const _ModeInfo(
-              emoji: '🦅',
-              title: '7–10 Yaş · Usta Kaşif',
-              lines: [
-                'Hızlı geçişler',
-                'Hassas harf çizimi',
-                '8 kart ve kelime bulmacaları',
-              ],
-            ),
           ),
-          const SizedBox(height: 12),
-          _ChoiceCard(
+          _EntryCard(
+            key: const Key('entry_adult'),
             selected: adult,
+            colors: const [Color(0xFF10B981), Color(0xFF0E7490)],
+            guide: GuideCharacter.teacherM,
+            title: 'Yetişkin',
+            badge: 'Büyükler',
+            subtitle: 'Kur’an okumayı sıfırdan, sayfa sayfa kendim öğreneceğim',
             onTap: () => onSelect(AgeMode.big, true),
-            child: const _ModeInfo(
-              emoji: '🧑‍🏫',
-              title: 'Yetişkin',
-              lines: [
-                'Anne, baba ve büyükler için',
-                'Oyunsuz, sayfa sayfa hızlı anlatım',
-                'Her bölüm sonunda kısa sınav',
-              ],
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Sonra Ayarlar’dan istediğin zaman değiştirebilirsin.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.white70,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 24),
-          WoodenButton.green(
-            label: 'Devam',
-            icon: Icons.arrow_forward_rounded,
-            onPressed: onFinish,
+          const SizedBox(height: 4),
+          const Text(
+            'Sürüm $kAppVersion',
+            key: Key('app_version'),
+            style: TextStyle(color: Colors.white54, fontSize: 12),
           ),
         ],
       ),
@@ -461,42 +436,139 @@ class _AgePage extends StatelessWidget {
   }
 }
 
-class _ModeInfo extends StatelessWidget {
-  const _ModeInfo({
-    required this.emoji,
+/// İlk açılıştaki büyük, renkli giriş kartı.
+class _EntryCard extends StatelessWidget {
+  const _EntryCard({
+    super.key,
+    required this.selected,
+    required this.colors,
+    required this.guide,
     required this.title,
-    required this.lines,
+    required this.badge,
+    required this.subtitle,
+    required this.onTap,
   });
-  final String emoji;
+
+  final bool selected;
+  final List<Color> colors;
+  final GuideCharacter guide;
   final String title;
-  final List<String> lines;
+  final String badge;
+  final String subtitle;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Text(emoji, style: const TextStyle(fontSize: 52)),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
-            ),
-            for (final l in lines)
-              Text(
-                '• $l',
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '$title, $badge',
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedScale(
+          scale: selected ? 1.04 : 1,
+          duration: const Duration(milliseconds: 200),
+          child: Container(
+            margin: const EdgeInsets.symmetric(vertical: 7),
+            padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: colors,
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-          ],
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                color: selected ? AppColors.goldLight : Colors.white,
+                width: selected ? 6 : 4,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: colors.last.withValues(alpha: 0.5),
+                  blurRadius: 16,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: const BoxDecoration(
+                    color: Color(0x40FFFFFF),
+                    shape: BoxShape.circle,
+                  ),
+                  child: GuidePortrait(guide: guide, size: 76),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        children: [
+                          Text(
+                            title,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 25,
+                              fontWeight: FontWeight.w900,
+                              shadows: [
+                                Shadow(
+                                  color: Color(0x55000000),
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Text(
+                              badge,
+                              style: TextStyle(
+                                color: AppColors.deep(colors.last),
+                                fontWeight: FontWeight.w900,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitle,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  selected
+                      ? Icons.check_circle_rounded
+                      : Icons.arrow_forward_ios_rounded,
+                  color: Colors.white,
+                  size: selected ? 34 : 24,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
-    ],
-  );
+    );
+  }
 }
 
 class _PageTitle extends StatelessWidget {

@@ -1,3 +1,5 @@
+import '../../core/app_version.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -267,6 +269,13 @@ class _QuickSettingsSheet extends ConsumerWidget {
               text: 'Ebeveyn Paneli (rapor ve diğer ayarlar)',
               semanticLabel: 'Ebeveyn alanı',
               onTap: () => _openParent(context),
+            ),
+            const SizedBox(height: 10),
+            const Center(
+              child: Text(
+                'Sürüm $kAppVersion',
+                style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+              ),
             ),
           ],
         ),
