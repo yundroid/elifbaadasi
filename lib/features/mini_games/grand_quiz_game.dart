@@ -67,13 +67,23 @@ List<QuizQuestion> buildQuiz(
   required int optionCount,
   required bool hard,
   List<QuizKind>? only,
+
+  /// Verilirse harf soruları yalnızca bu harflerden sorulur.
+  List<LetterModel>? letterPool,
+
+  /// Verilirse hece soruları yalnızca bu hecelerden sorulur.
+  List<SyllableExample>? syllablePool,
 }) {
-  final letters = CurriculumRepository.letters.map(GameItem.letter).toList();
-  final short = [
-    ..._concept('ustun'),
-    ..._concept('esre'),
-    ..._concept('otre'),
-  ].where((s) => stripMarks(s.arabic).runes.length == 1).toList();
+  final letters = (letterPool ?? CurriculumRepository.letters)
+      .map(GameItem.letter)
+      .toList();
+  final short = syllablePool != null
+      ? syllablePool.map(GameItem.syllable).toList()
+      : [
+          ..._concept('ustun'),
+          ..._concept('esre'),
+          ..._concept('otre'),
+        ].where((s) => stripMarks(s.arabic).runes.length == 1).toList();
   final sedde = _concept('sedde');
   final tenvin = [
     ..._concept('tenvin_ustun'),

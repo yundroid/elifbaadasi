@@ -80,13 +80,23 @@ void main() {
       if (c.id != 'sinav') {
         router.push(AppRoutes.adultChapter(c.id));
         await settle(tester);
-        for (var i = 0; i < 12; i++) {
+        for (var i = 0; i < 30; i++) {
           final next = find.byKey(const Key('adult_next'));
           if (find.text('Bölüm Sınavı').evaluate().isNotEmpty) break;
+          if (find.text('Bölümü Tamamla').evaluate().isNotEmpty) {
+            // Sınavsız anlatım bölümü: tamamlayınca listeye döner.
+            await tester.tap(next);
+            await settle(tester);
+            break;
+          }
           await tester.tap(next);
           await settle(tester);
         }
         expect(tester.takeException(), isNull, reason: c.id);
+        if (!c.hasQuiz) {
+          expect(container.read(progressProvider).starsFor(c.unitId), 3);
+          continue;
+        }
         router.pop();
         await settle(tester);
       }
