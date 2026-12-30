@@ -10,6 +10,7 @@ import '../../models/surah_model.dart';
 import '../../shared/widgets/adventure_scaffold.dart';
 import '../../shared/widgets/arabic_text.dart';
 import '../../shared/widgets/star_reward_dialog.dart';
+import 'read_aloud_sheet.dart';
 
 /// Deniz Feneri: namaz sureleri ve dualar. Ayet ayet dinleme, tekrar (loop),
 /// karaoke vurgusu, Türkçe okunuş ve kısa meal.
@@ -263,6 +264,14 @@ class _SurahPlayerScreenState extends ConsumerState<SurahPlayerScreen> {
                     wordIndex: _playingAyah == i ? _wordIndex : -1,
                     showReading: showReading,
                     onTap: () => _playFrom(i),
+                    onReadAloud: () {
+                      _stop();
+                      showReadAloud(
+                        context,
+                        surah: _surah,
+                        ayah: _surah.ayahs[i],
+                      );
+                    },
                   ),
               ],
             ),
@@ -335,6 +344,7 @@ class _AyahCard extends StatelessWidget {
     required this.wordIndex,
     required this.showReading,
     required this.onTap,
+    required this.onReadAloud,
   });
 
   final AyahModel ayah;
@@ -342,6 +352,7 @@ class _AyahCard extends StatelessWidget {
   final int wordIndex;
   final bool showReading;
   final VoidCallback onTap;
+  final VoidCallback onReadAloud;
 
   @override
   Widget build(BuildContext context) {
@@ -387,6 +398,47 @@ class _AyahCard extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
+                // Sesli okuma kontrolü: çocuk okur, telefon dinler.
+                Semantics(
+                  button: true,
+                  label: 'Ben okuyayım',
+                  child: GestureDetector(
+                    key: Key('read_aloud_${ayah.number}'),
+                    onTap: onReadAloud,
+                    child: Container(
+                      margin: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF34D399), Color(0xFF059669)],
+                        ),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.mic_rounded,
+                            size: 18,
+                            color: Colors.white,
+                          ),
+                          SizedBox(width: 4),
+                          Text(
+                            'Ben okuyayım',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
                 Icon(
                   active ? Icons.graphic_eq_rounded : Icons.play_arrow_rounded,
                   color: active ? AppColors.gold : AppColors.woodLight,

@@ -5,6 +5,9 @@ import 'package:elif_ba_adasi/core/services/storage_service.dart';
 import 'package:elif_ba_adasi/main.dart';
 import 'package:elif_ba_adasi/models/user_progress_model.dart';
 import 'package:elif_ba_adasi/shared/widgets/parental_gate.dart';
+
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -228,5 +231,69 @@ void main() {
     await tester.tap(find.text('✓'));
     await tester.pumpAndSettle();
     expect(result, isTrue);
+  });
+
+  testWidgets('sesli okuma: yanlış kelime kırmızı, doğrusu dinlenir', (
+    tester,
+  ) async {
+    const speech = MethodChannel('plugin.csdcorp.com/speech_to_text');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(speech, (call) async {
+      switch (call.method) {
+        case 'initialize':
+        case 'listen':
+          return true;
+        case 'locales':
+          return ['ar_SA:Arabic'];
+        default:
+          return null;
+      }
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(speech, null));
+
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.6;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({
+      'elifba.progress.v1':
+          '{"avatar":"kerem","childName":"Ali","ageMode":"big"}',
+    });
+    final container = await pumpApp(tester);
+    await settle(tester);
+    container.read(routerProvider).push('/surahs');
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('read_aloud_1')));
+    await settle(tester);
+    expect(find.byKey(const Key('read_mic')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('read_mic')));
+    await settle(tester);
+    // Sübhaneke: çocuk "Allâhümme" yerine "er-Rahmân" dedi.
+    final result = jsonEncode({
+      'alternates': [
+        {'recognizedWords': 'سبحانك الرحمن وبحمدك', 'confidence': 0.9},
+      ],
+      'resultType': 2,
+    });
+    await messenger.handlePlatformMessage(
+      speech.name,
+      const StandardMethodCodec().encodeMethodCall(
+        MethodCall('textRecognition', result),
+      ),
+      (_) {},
+    );
+    await settle(tester);
+    expect(find.text('Yanlış: 1'), findsOneWidget);
+    expect(find.text('Doğru: 2'), findsOneWidget);
+    expect(find.byKey(const Key('read_listen_correct')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('read_listen_correct')));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    // Kalan karaoke / dinleme zamanlayıcıları bitsin.
+    Navigator.of(tester.element(find.byKey(const Key('read_mic')))).pop();
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
   });
 }

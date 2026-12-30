@@ -1369,6 +1369,36 @@
   },
   {
     "category": "guide",
+    "path": "assets/audio/guide/read_intro.mp3",
+    "lang": "tr",
+    "text": "Mikrofona dokun ve ayeti yüksek sesle oku. Ben seni dinliyorum!"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/read_missing.mp3",
+    "lang": "tr",
+    "text": "Bazı kelimeleri duyamadım. Biraz daha yüksek sesle ve yavaş okur musun?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/read_nothing.mp3",
+    "lang": "tr",
+    "text": "Seni duyamadım. Telefonu biraz yaklaştırıp bir daha dener misin?"
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/read_perfect.mp3",
+    "lang": "tr",
+    "text": "Maşallah! Bütün kelimeleri doğru okudun."
+  },
+  {
+    "category": "guide",
+    "path": "assets/audio/guide/read_retry.mp3",
+    "lang": "tr",
+    "text": "Kırmızı kelimelere bir daha bakalım. Önce doğrusunu dinle, sonra tekrar oku."
+  },
+  {
+    "category": "guide",
     "path": "assets/audio/guide/welcome_back.mp3",
     "lang": "tr",
     "text": "Tekrar hoş geldin! Seninle çok iyi ilerliyoruz. Haydi kaldığımız yerden devam edelim!"

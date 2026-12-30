@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Sesli okuma kontrolü: çocuğun okuyuşunu dinlemek için mikrofon. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Elif-Ba Adası"
         android:name="${applicationName}"
@@ -37,6 +40,10 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- speech_to_text: Android 11+ cihazlarda konuşma tanıma servisini bulmak için -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
         <!-- flutter_tts: Android 11+ cihazlarda TTS motorunu bulabilmek için -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />

@@ -302,6 +302,29 @@ abstract final class VoiceLines {
   static VoiceLine wordMeaning(WordModel w) =>
       VoiceLine('word_${w.id}_meaning', '${w.reading}! Anlamı: ${w.meaning}.');
 
+  // --- Sesli okuma kontrolü --------------------------------------------------
+
+  static const readIntro = VoiceLine(
+    'read_intro',
+    'Mikrofona dokun ve ayeti yüksek sesle oku. Ben seni dinliyorum!',
+  );
+  static const readPerfect = VoiceLine(
+    'read_perfect',
+    'Maşallah! Bütün kelimeleri doğru okudun.',
+  );
+  static const readRetry = VoiceLine(
+    'read_retry',
+    'Kırmızı kelimelere bir daha bakalım. Önce doğrusunu dinle, sonra tekrar oku.',
+  );
+  static const readMissing = VoiceLine(
+    'read_missing',
+    'Bazı kelimeleri duyamadım. Biraz daha yüksek sesle ve yavaş okur musun?',
+  );
+  static const readNothing = VoiceLine(
+    'read_nothing',
+    'Seni duyamadım. Telefonu biraz yaklaştırıp bir daha dener misin?',
+  );
+
   // --- Hepsi ------------------------------------------------------------------
 
   /// Ses üretimi için tüm cümleler (anahtarlar benzersizdir).
@@ -312,6 +335,11 @@ abstract final class VoiceLines {
     welcomeFirst,
     welcomeBack,
     praiseGeneric,
+    readIntro,
+    readPerfect,
+    readRetry,
+    readMissing,
+    readNothing,
     mapIntro,
     // İlk ada hiç kilitli olmaz.
     for (final i in CurriculumRepository.islands.skip(1)) mapLocked(i),

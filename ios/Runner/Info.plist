@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Çocuğunuzun sure ve dua okuyuşunu dinleyip hatalarını göstermek için mikrofon kullanılır.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Okunan ayetleri kelime kelime kontrol etmek için konuşma tanıma kullanılır.</string>
 </dict>
 </plist>
