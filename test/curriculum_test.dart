@@ -106,8 +106,16 @@ void main() {
       expect(lengths, containsAll([2, 3, 4]));
     });
 
-    test('sureler: 7 sure/dua, ayetlerde kelime var', () {
-      expect(CurriculumRepository.surahs, hasLength(13));
+    test('sureler ve namaz duaları, ayetlerde kelime var', () {
+      expect(CurriculumRepository.surahs, hasLength(20));
+      // Adadaki sıra ile listedeki sure kimlikleri aynı.
+      expect(
+        CurriculumRepository.island('island_11').unitIds.toSet(),
+        CurriculumRepository.surahs.map((s) => s.id).toSet(),
+      );
+      expect(CurriculumRepository.surah('ettehiyyatu').ayahs, hasLength(4));
+      expect(CurriculumRepository.surah('kunut1').ayahs, hasLength(4));
+      expect(CurriculumRepository.surah('kunut2').ayahs, hasLength(3));
       for (final s in CurriculumRepository.surahs) {
         expect(s.ayahs, isNotEmpty);
         for (final a in s.ayahs) {

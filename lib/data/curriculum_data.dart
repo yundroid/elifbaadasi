@@ -734,6 +734,7 @@ class CurriculumRepository {
       color: Color(0xFFF59E0B),
       unitIds: [
         'subhaneke',
+        'euzu',
         'fatiha',
         'fil',
         'kureys',
@@ -745,7 +746,13 @@ class CurriculumRepository {
         'ihlas',
         'felak',
         'nas',
+        'tesbihat',
+        'ettehiyyatu',
+        'salli',
+        'barik',
         'rabbena',
+        'kunut1',
+        'kunut2',
       ],
     ),
     IslandModel(
@@ -1312,6 +1319,27 @@ class CurriculumRepository {
       ],
     ),
     SurahModel(
+      id: 'euzu',
+      title: 'Eûzü Besmele',
+      arabicTitle: 'اَعُوذُ بِاللّٰهِ',
+      isDua: true,
+      summary: 'Kur’an okumaya ve namazda Fâtiha’ya başlarken okuruz. Şeytandan Allah’a sığınır, Allah’ın adıyla başlarız.',
+      ayahs: [
+        AyahModel(
+          number: 1,
+          arabic: 'اَعُوذُ بِاللّٰهِ مِنَ الشَّيْطَانِ الرَّج۪يمِ',
+          transliteration: 'E‘ûzü billâhi mineş şeytânir racîm',
+          meaning: 'Kovulmuş şeytandan Allah’a sığınırım.',
+        ),
+        AyahModel(
+          number: 2,
+          arabic: 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ',
+          transliteration: 'Bismillâhirrahmânirrahîm',
+          meaning: 'Rahmân ve Rahîm olan Allah’ın adıyla.',
+        ),
+      ],
+    ),
+    SurahModel(
       id: 'fatiha',
       title: 'Fâtiha Suresi',
       arabicTitle: 'اَلْفَاتِحَة',
@@ -1733,6 +1761,128 @@ class CurriculumRepository {
       ],
     ),
     SurahModel(
+      id: 'tesbihat',
+      title: 'Rükû ve Secde Tesbihleri',
+      arabicTitle: 'سُبْحَانَ رَبِّيَ',
+      isDua: true,
+      summary: 'Namazda rükûda, rükûdan kalkarken ve secdede okuduğumuz kısa sözlerdir. Rükû ve secde tesbihleri üçer kez söylenir.',
+      ayahs: [
+        AyahModel(
+          number: 1,
+          arabic: 'سُبْحَانَ رَبِّيَ الْعَظ۪يمِ',
+          transliteration: 'Sübhâne rabbiyel azîm (rükûda)',
+          meaning: 'Yüce Rabbim her türlü eksiklikten uzaktır.',
+        ),
+        AyahModel(
+          number: 2,
+          arabic: 'سَمِعَ اللّٰهُ لِمَنْ حَمِدَهُ',
+          transliteration: 'Semi‘allâhü limen hamideh (rükûdan kalkarken)',
+          meaning: 'Allah, kendisine hamd edeni işitir.',
+        ),
+        AyahModel(
+          number: 3,
+          arabic: 'رَبَّنَا لَكَ الْحَمْدُ',
+          transliteration: 'Rabbenâ lekel hamd',
+          meaning: 'Rabbimiz! Hamd sana mahsustur.',
+        ),
+        AyahModel(
+          number: 4,
+          arabic: 'سُبْحَانَ رَبِّيَ الْاَعْلٰى',
+          transliteration: 'Sübhâne rabbiyel a‘lâ (secdede)',
+          meaning: 'En yüce Rabbim her türlü eksiklikten uzaktır.',
+        ),
+      ],
+    ),
+    SurahModel(
+      id: 'ettehiyyatu',
+      title: 'Ettehiyyâtü',
+      arabicTitle: 'اَلتَّحِيَّاتُ',
+      isDua: true,
+      summary: 'Namazda her oturuşta okuruz. Allah’ı selamlar, Peygamberimize ve iyi kullara selam verir, şehadet getiririz.',
+      ayahs: [
+        AyahModel(
+          number: 1,
+          arabic: 'اَلتَّحِيَّاتُ لِلّٰهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ',
+          transliteration: 'Ettehiyyâtü lillâhi vessalevâtü vettayyibât',
+          meaning: 'Bütün selamlar, dualar ve güzel sözler Allah içindir.',
+        ),
+        AyahModel(
+          number: 2,
+          arabic: 'اَلسَّلَامُ عَلَيْكَ اَيُّهَا النَّبِيُّ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ',
+          transliteration:
+              'Esselâmü aleyke eyyühen nebiyyü ve rahmetullâhi ve berakâtüh',
+          meaning: 'Ey Peygamber! Allah’ın selamı, rahmeti ve bereketi senin üzerine olsun.',
+        ),
+        AyahModel(
+          number: 3,
+          arabic: 'اَلسَّلَامُ عَلَيْنَا وَعَلٰى عِبَادِ اللّٰهِ الصَّالِح۪ينَ',
+          transliteration: 'Esselâmü aleynâ ve alâ ibâdillâhis sâlihîn',
+          meaning:
+              'Selam bizim üzerimize ve Allah’ın iyi kullarının üzerine olsun.',
+        ),
+        AyahModel(
+          number: 4,
+          arabic: 'اَشْهَدُ اَنْ لَٓا اِلٰهَ اِلَّا اللّٰهُ وَاَشْهَدُ اَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',
+          transliteration: 'Eşhedü en lâ ilâhe illallâh ve eşhedü enne Muhammeden abdühû ve rasûlüh',
+          meaning: 'Şahitlik ederim ki Allah’tan başka ilah yoktur. Yine şahitlik ederim ki Muhammed O’nun kulu ve elçisidir.',
+        ),
+      ],
+    ),
+    SurahModel(
+      id: 'salli',
+      title: 'Allâhümme Salli',
+      arabicTitle: 'اَللّٰهُمَّ صَلِّ',
+      isDua: true,
+      summary: 'Ettehiyyâtü’den sonra okuruz. Peygamberimiz ve ailesi için Allah’tan rahmet dileriz.',
+      ayahs: [
+        AyahModel(
+          number: 1,
+          arabic: 'اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ وَعَلٰى اٰلِ مُحَمَّدٍ',
+          transliteration: 'Allâhümme salli alâ Muhammedin ve alâ âli Muhammed',
+          meaning: 'Allah’ım! Muhammed’e ve Muhammed’in ailesine rahmet eyle,',
+        ),
+        AyahModel(
+          number: 2,
+          arabic: 'كَمَا صَلَّيْتَ عَلٰى اِبْرٰه۪يمَ وَعَلٰى اٰلِ اِبْرٰه۪يمَ',
+          transliteration: 'Kemâ salleyte alâ İbrâhîme ve alâ âli İbrâhîm',
+          meaning: 'İbrahim’e ve İbrahim’in ailesine rahmet ettiğin gibi.',
+        ),
+        AyahModel(
+          number: 3,
+          arabic: 'اِنَّكَ حَم۪يدٌ مَج۪يدٌ',
+          transliteration: 'İnneke hamîdün mecîd',
+          meaning: 'Şüphesiz sen övülmeye layıksın, şanı yücesin.',
+        ),
+      ],
+    ),
+    SurahModel(
+      id: 'barik',
+      title: 'Allâhümme Bârik',
+      arabicTitle: 'اَللّٰهُمَّ بَارِكْ',
+      isDua: true,
+      summary: 'Allâhümme Salli’den sonra okuruz. Peygamberimiz ve ailesi için Allah’tan bereket dileriz.',
+      ayahs: [
+        AyahModel(
+          number: 1,
+          arabic: 'اَللّٰهُمَّ بَارِكْ عَلٰى مُحَمَّدٍ وَعَلٰى اٰلِ مُحَمَّدٍ',
+          transliteration: 'Allâhümme bârik alâ Muhammedin ve alâ âli Muhammed',
+          meaning: 'Allah’ım! Muhammed’e ve Muhammed’in ailesine bereket ver,',
+        ),
+        AyahModel(
+          number: 2,
+          arabic: 'كَمَا بَارَكْتَ عَلٰى اِبْرٰه۪يمَ وَعَلٰى اٰلِ اِبْرٰه۪يمَ',
+          transliteration: 'Kemâ bârekte alâ İbrâhîme ve alâ âli İbrâhîm',
+          meaning: 'İbrahim’e ve İbrahim’in ailesine bereket verdiğin gibi.',
+        ),
+        AyahModel(
+          number: 3,
+          arabic: 'اِنَّكَ حَم۪يدٌ مَج۪يدٌ',
+          transliteration: 'İnneke hamîdün mecîd',
+          meaning: 'Şüphesiz sen övülmeye layıksın, şanı yücesin.',
+        ),
+      ],
+    ),
+    SurahModel(
       id: 'rabbena',
       title: 'Rabbenâ Duaları',
       arabicTitle: 'رَبَّنَا',
@@ -1750,6 +1900,72 @@ class CurriculumRepository {
           arabic: 'رَبَّنَا اغْفِرْ ل۪ي وَلِوَالِدَيَّ وَلِلْمُؤْمِن۪ينَ يَوْمَ يَقُومُ الْحِسَابُ',
           transliteration: 'Rabbenağfirlî ve li vâlideyye ve lil mü’minîne yevme yekûmül hisâb',
           meaning: 'Rabbimiz! Hesap gününde beni, annemi, babamı ve bütün müminleri bağışla.',
+        ),
+      ],
+    ),
+    SurahModel(
+      id: 'kunut1',
+      title: 'Kunut Duası 1',
+      arabicTitle: 'اَللّٰهُمَّ اِنَّا نَسْتَع۪ينُكَ',
+      isDua: true,
+      summary: 'Vitir namazının üçüncü rekâtında okunan iki kunut duasının birincisidir. Allah’tan yardım ve bağışlanma dileriz.',
+      ayahs: [
+        AyahModel(
+          number: 1,
+          arabic: 'اَللّٰهُمَّ اِنَّا نَسْتَع۪ينُكَ وَنَسْتَغْفِرُكَ وَنَسْتَهْد۪يكَ',
+          transliteration:
+              'Allâhümme innâ nesteînüke ve nestağfirüke ve nestehdîk',
+          meaning: 'Allah’ım! Senden yardım ister, bağışlanma diler ve doğru yolu göstermeni dileriz.',
+        ),
+        AyahModel(
+          number: 2,
+          arabic: 'وَنُؤْمِنُ بِكَ وَنَتُوبُ اِلَيْكَ وَنَتَوَكَّلُ عَلَيْكَ',
+          transliteration:
+              'Ve nü’minü bike ve netûbü ileyke ve netevekkelü aleyk',
+          meaning: 'Sana inanır, sana tövbe eder ve sana güveniriz.',
+        ),
+        AyahModel(
+          number: 3,
+          arabic: 'وَنُثْن۪ي عَلَيْكَ الْخَيْرَ كُلَّهُ نَشْكُرُكَ وَلَا نَكْفُرُكَ',
+          transliteration:
+              'Ve nüsnî aleykel hayra küllehû neşkürüke ve lâ nekfürük',
+          meaning: 'Bütün iyilikleri sana yakıştırarak seni överiz. Sana şükreder, nankörlük etmeyiz.',
+        ),
+        AyahModel(
+          number: 4,
+          arabic: 'وَنَخْلَعُ وَنَتْرُكُ مَنْ يَفْجُرُكَ',
+          transliteration: 'Ve nahleu ve netrükü men yefcürük',
+          meaning: 'Sana karşı geleni bırakır, ondan uzak dururuz.',
+        ),
+      ],
+    ),
+    SurahModel(
+      id: 'kunut2',
+      title: 'Kunut Duası 2',
+      arabicTitle: 'اَللّٰهُمَّ اِيَّاكَ نَعْبُدُ',
+      isDua: true,
+      summary: 'Kunut dualarının ikincisidir. Yalnız Allah’a kulluk ettiğimizi söyler, rahmetini umar, azabından korkarız.',
+      ayahs: [
+        AyahModel(
+          number: 1,
+          arabic: 'اَللّٰهُمَّ اِيَّاكَ نَعْبُدُ وَلَكَ نُصَلّ۪ي وَنَسْجُدُ',
+          transliteration:
+              'Allâhümme iyyâke na‘büdü ve leke nüsallî ve nescüdü',
+          meaning: 'Allah’ım! Yalnız sana kulluk eder, senin için namaz kılar ve secde ederiz.',
+        ),
+        AyahModel(
+          number: 2,
+          arabic: 'وَاِلَيْكَ نَسْعٰى وَنَحْفِدُ نَرْجُو رَحْمَتَكَ وَنَخْشٰى عَذَابَكَ',
+          transliteration:
+              'Ve ileyke nes‘â ve nahfidü nercû rahmeteke ve nahşâ azâbek',
+          meaning:
+              'Sana koşar, sana yöneliriz. Rahmetini umar, azabından korkarız.',
+        ),
+        AyahModel(
+          number: 3,
+          arabic: 'اِنَّ عَذَابَكَ بِالْكُفَّارِ مُلْحِقٌ',
+          transliteration: 'İnne azâbeke bil küffâri mülhık',
+          meaning: 'Şüphesiz senin azabın inkârcılara ulaşır.',
         ),
       ],
     ),

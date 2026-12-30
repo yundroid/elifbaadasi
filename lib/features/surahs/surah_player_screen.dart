@@ -30,6 +30,9 @@ class _SurahPlayerScreenState extends ConsumerState<SurahPlayerScreen> {
   int? _playingAyah;
   int _wordIndex = -1;
   bool _loopAyah = false;
+
+  /// Seçicide gösterilen grup: namaz duaları ya da sureler.
+  late bool _duaGroup = _surah.isDua;
   bool _playing = false;
   int _runToken = 0;
 
@@ -150,6 +153,65 @@ class _SurahPlayerScreenState extends ConsumerState<SurahPlayerScreen> {
       ),
       body: Column(
         children: [
+          // Grup seçici: Namaz Duaları / Sureler
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+            child: Row(
+              children: [
+                for (final (dua, label, icon) in [
+                  (true, 'Namaz Duaları', Icons.mosque_rounded),
+                  (false, 'Sureler', Icons.menu_book_rounded),
+                ])
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: GestureDetector(
+                        onTap: () => setState(() => _duaGroup = dua),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color: _duaGroup == dua
+                                ? AppColors.goldLight
+                                : const Color(0x33FFFFFF),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: _duaGroup == dua
+                                  ? AppColors.woodLight
+                                  : const Color(0x55FFFFFF),
+                              width: 2,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                icon,
+                                size: 20,
+                                color: _duaGroup == dua
+                                    ? AppColors.wood
+                                    : Colors.white,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                label,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 15,
+                                  color: _duaGroup == dua
+                                      ? AppColors.wood
+                                      : Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
           // Sure seçici
           SizedBox(
             height: 64,
@@ -157,7 +219,9 @@ class _SurahPlayerScreenState extends ConsumerState<SurahPlayerScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               children: [
-                for (final s in CurriculumRepository.surahs)
+                for (final s in CurriculumRepository.surahs.where(
+                  (s) => s.isDua == _duaGroup,
+                ))
                   Padding(
                     padding: const EdgeInsets.only(right: 8, top: 6, bottom: 6),
                     child: ChoiceChip(
