@@ -24,7 +24,6 @@ class SpeechService {
     if (_ready && _localeId != null) return true;
     try {
       _ready = await _stt.initialize(
-        onError: (e) => lastError = e.errorMsg,
         options: [SpeechToText.androidIntentLookup],
       );
       if (!_ready) {
@@ -55,35 +54,102 @@ class SpeechService {
 
   bool get isListening => _stt.isListening;
 
-  /// Dinlemeye başlar; [onText] her ara ve son sonuçta çağrılır.
+  int _session = 0;
+  bool _userStopped = false;
+
+  /// Dinlemeye başlar. [onText] duyulan metni (ara sonuçlar dahil) bildirir,
+  /// [onDone] dinleme bitince bir kez çağrılır.
+  ///
+  /// Telefonların tanıma servisi birkaç saniye ses duymazsa kendiliğinden
+  /// kapanır. Çocuk okumaya başlamadan "duyamadım" denmesin diye, henüz
+  /// hiçbir kelime duyulmadıysa dinleme [waitForSpeech] dolana kadar
+  /// sessizce yeniden başlatılır. Okuma başladıktan sonra çocuk durunca
+  /// (ya da durdur düğmesine basınca) biter.
   Future<void> listen({
     required void Function(String text, bool isFinal) onText,
     required VoidCallback onDone,
+    Duration waitForSpeech = const Duration(seconds: 30),
   }) async {
     lastError = null;
-    void status(String s) {
-      if (s == SpeechToText.doneStatus ||
-          s == SpeechToText.notListeningStatus) {
-        onDone();
+    final session = ++_session;
+    _userStopped = false;
+    final deadline = DateTime.now().add(waitForSpeech);
+    var heard = '';
+    var finished = false;
+
+    void done() {
+      if (finished || session != _session) return;
+      finished = true;
+      onDone();
+    }
+
+    Future<void> start() async {
+      if (session != _session || finished) return;
+      var sawListening = false;
+      var restarting = false;
+
+      Future<void> ended() async {
+        if (restarting || finished || session != _session) return;
+        if (_userStopped || heard.trim().isNotEmpty) {
+          done();
+          return;
+        }
+        if (DateTime.now().isBefore(deadline)) {
+          restarting = true;
+          await Future<void>.delayed(const Duration(milliseconds: 250));
+          await start();
+        } else {
+          done();
+        }
+      }
+
+      _stt.statusListener = (s) {
+        if (session != _session) return;
+        if (s == SpeechToText.listeningStatus) sawListening = true;
+        // Başlamadan gelen eski "dinlemiyor" bildirimleri yok sayılır.
+        if (sawListening &&
+            (s == SpeechToText.doneStatus ||
+                s == SpeechToText.notListeningStatus)) {
+          ended();
+        }
+      };
+      _stt.errorListener = (e) {
+        if (session != _session) return;
+        // "Ses yok / eşleşme yok" hataları: henüz konuşulmadıysa yeniden dinle.
+        sawListening = true;
+        ended();
+      };
+      try {
+        await _stt.listen(
+          onResult: (SpeechRecognitionResult r) {
+            if (session != _session || finished) return;
+            final words = r.recognizedWords.trim();
+            if (words.isNotEmpty) heard = words;
+            onText(heard, r.finalResult);
+            if (r.finalResult && heard.isNotEmpty) done();
+          },
+          listenOptions: SpeechListenOptions(
+            localeId: _localeId,
+            listenMode: ListenMode.dictation,
+            partialResults: true,
+            cancelOnError: false,
+            pauseFor: const Duration(seconds: 5),
+            listenFor: const Duration(seconds: 60),
+          ),
+        );
+      } catch (e) {
+        debugPrint('Dinleme başlatılamadı: $e');
+        lastError = 'Dinleme başlatılamadı.';
+        done();
       }
     }
 
-    _stt.statusListener = status;
-    await _stt.listen(
-      onResult: (SpeechRecognitionResult r) =>
-          onText(r.recognizedWords, r.finalResult),
-      listenOptions: SpeechListenOptions(
-        localeId: _localeId,
-        listenMode: ListenMode.dictation,
-        partialResults: true,
-        cancelOnError: true,
-        pauseFor: const Duration(seconds: 4),
-        listenFor: const Duration(seconds: 40),
-      ),
-    );
+    await start();
   }
 
+  /// Çocuk durdur düğmesine bastı: duyulanla bitir.
   Future<void> stop() async {
+    _userStopped = true;
     if (!_ready || !_stt.isListening) return;
     try {
       await _stt.stop();

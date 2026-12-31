@@ -74,10 +74,21 @@ class UserProgress {
     this.voiceGuidance = true,
     this.unlockAll = false,
     this.guide = GuideCharacter.owl,
+    this.guideNames = const {},
   });
 
   /// Rehber karakter (ayarlardan değiştirilebilir).
   final GuideCharacter guide;
+
+  /// Kullanıcının rehberlere verdiği adlar (rehber anahtarı → ad).
+  final Map<String, String> guideNames;
+
+  /// Rehberin görünen adı: kullanıcı ad verdiyse o, yoksa varsayılan ad.
+  String guideName([GuideCharacter? g]) {
+    final c = g ?? guide;
+    final custom = guideNames[c.name]?.trim() ?? '';
+    return custom.isEmpty ? c.displayName : custom;
+  }
 
   final ExplorerAvatar? avatar;
 
@@ -163,6 +174,7 @@ class UserProgress {
     bool? voiceGuidance,
     bool? unlockAll,
     GuideCharacter? guide,
+    Map<String, String>? guideNames,
   }) {
     return UserProgress(
       avatar: avatar ?? this.avatar,
@@ -184,6 +196,7 @@ class UserProgress {
       voiceGuidance: voiceGuidance ?? this.voiceGuidance,
       unlockAll: unlockAll ?? this.unlockAll,
       guide: guide ?? this.guide,
+      guideNames: guideNames ?? this.guideNames,
     );
   }
 
@@ -208,6 +221,7 @@ class UserProgress {
     'voiceGuidance': voiceGuidance,
     'unlockAll': unlockAll,
     'guide': guide.name,
+    'guideNames': guideNames,
   };
 
   factory UserProgress.fromJson(Map<String, dynamic> json) {
@@ -245,6 +259,10 @@ class UserProgress {
       voiceGuidance: json['voiceGuidance'] as bool? ?? true,
       unlockAll: json['unlockAll'] as bool? ?? false,
       guide: byName(GuideCharacter.values, json['guide']) ?? GuideCharacter.owl,
+      guideNames: {
+        for (final e in (json['guideNames'] as Map? ?? const {}).entries)
+          if (e.value is String) e.key.toString(): e.value as String,
+      },
     );
   }
 }

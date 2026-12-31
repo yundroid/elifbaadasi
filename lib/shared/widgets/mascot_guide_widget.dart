@@ -108,6 +108,7 @@ class _MascotGuideState extends ConsumerState<MascotGuide>
     );
     final mood = _talking ? MascotMood.talking : widget.mood;
     final guide = ref.watch(progressProvider.select((p) => p.guide));
+    final guideName = ref.watch(progressProvider.select((p) => p.guideName()));
 
     // Kendi katmanında: baykuş her karede kıpırdarken ekranın geri kalanı
     // yeniden çizilmez.
@@ -144,7 +145,7 @@ class _MascotGuideState extends ConsumerState<MascotGuide>
 
     return Semantics(
       button: true,
-      label: '${guide.displayName}: ${widget.message}',
+      label: '$guideName: ${widget.message}',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _speak,

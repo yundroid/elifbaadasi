@@ -16,9 +16,9 @@ bir Flutter uygulaması.
 | **Deniz Feneri** (Ada 12) | *Namaz Duaları* ve *Sureler* diye iki grup. Dualar namazdaki sırayla: Sübhaneke, Eûzü Besmele, rükû ve secde tesbihleri, Ettehiyyâtü, Allâhümme Salli, Allâhümme Bârik, Rabbenâ duaları, Kunut 1 ve Kunut 2. Sureler: Fâtiha ve Fil'den Nâs'a kısa sureler. Herhangi 7 sure/dua öğrenilince ada tamamlanır. **Sesli okuma kontrolü:** her ayette "Ben okuyayım" düğmesi; çocuk okur, telefon dinler, doğru kelimeler yeşil, yanlış okunanlar kırmızı, atlananlar gri yanar ve rehber "Doğrusunu dinle" der. Ayet ayet dinleme, ayet tekrarı (loop), kelime kelime altın karaoke vurgusu, Türkçe okunuş aç/kapa, kısa meal. |
 | **Eğlence Adası** (Ada 13) | Deniz fenerinden sonra. *Köstebek Avı* (deliklerden harf tabelasıyla çıkan köstebeklerden duyduğun harfi tutana vur; seviye arttıkça köstebekler hızlanır, delikler çoğalır, hedef yalnızca sesle verilir), *Şans Çarkı* (çarkı çevir: dinle-bul, hece, harfin adı, tenvin, şedde/cezm, uzatma ve kelime görevleri; hediye, çift puan ve tekrar çevir sürprizleri), *Büyük Yarışma* (harf, hareke, tenvin, cezm, şedde, med ve kelime soruları; üç can, usta modda süre ve seri) ile bütün müfredatı karıştıran *Harf Rallisi*, *Şeker Bahçesi*, *Ses Balonları*, *Balık Avı*, *Hareke Ustası*, *Eksik Parça* ve *Hazine Sandığı*. Oyunların hepsi baştan açıktır. Büyük Yarışma dışındaki her oyunun **100 seviyesi** vardır; oyun kaldığı seviyeden devam eder, her 10. seviye 👑 büyük seviyedir ve zorluk 100. seviyeye kadar ada oyunlarının çok üstüne çıkar. |
 | **Kişisel karşılama** | İlk açılışta çocuğun adı sorulur (eski kullanıcılara haritada bir kez). Bilge Baykuş her açılışta adıyla selamlar ("Merhaba Zeynep, nasılsın? … Kaldığımız yer: Te harfi."), bir günden uzun aradan sonra "Seni çok özledim" der ve her ders/seviye sonunda adıyla över. Ad içeren cümleler cihazın Türkçe sesiyle okunur; Türkçe ses yoksa adsız kayıtlı cümle çalınır. Ad, ebeveyn panelinden değiştirilebilir. |
-| **Yetişkin modu** | İlk açılışta "Kim öğrenecek?" sorusunda (ya da haritadaki **Ayarlar** düğmesinden) *Yetişkin* seçilince oyunsuz, elifba düzeninde bir kurs açılır. 15 bölüm, beş başlık altında: *Başlarken* (çalışma yöntemi), *Harfleri Tanıyalım* (her harfe ayrı sayfa: adı, sesi, nasıl söylendiği, üç harekeyle okunuşu, dört yazılışı, karıştırılan harfler; 5 harfte bir tekrar), *Harflerin Bitişmesi*, *Harekeler* (üstün, esre, ötre ayrı ayrı; bütün harflerle hece tabloları, ince/kalın harfler, gizli okunuşlu alıştırmalar), *Okumaya Geçiş* (hece, cezm, şedde, tenvin, med) ve *Kur'an'a Hazırlık* (kelimeler, sureler, genel sınav). Bölüm sınavları yalnızca o bölümün harf ve heceleriyle sorulur; %60 ve üstü bölümü tamamlar. |
+| **Yetişkin modu** | İlk açılışta "Kim öğrenecek?" sorusunda (ya da haritadaki **Ayarlar** düğmesinden) *Yetişkin* seçilince oyunsuz, elifba düzeninde bir kurs açılır. 15 bölüm, beş başlık altında: *Başlarken* (çalışma yöntemi), *Harfleri Tanıyalım* (her harfe ayrı sayfa: adı, sesi, nasıl söylendiği, üç harekeyle okunuşu, dört yazılışı, karıştırılan harfler; 5 harfte bir tekrar), *Harflerin Bitişmesi*, *Harekeler* (üstün, esre, ötre ayrı ayrı; bütün harflerle hece tabloları, ince/kalın harfler, gizli okunuşlu alıştırmalar), *Okumaya Geçiş* (hece, cezm, şedde, tenvin, med) ve *Kur'an'a Hazırlık* (kelimeler, genel sınav ve çocuk süsü olmayan sade bir *Kur'an-ı Kerim ve Dualar* okuma bölümü: namaz duaları, sureler ve Âyetü'l-Kürsî; okunuş ve meal aç/kapa, dinleme ve okuyuş kontrolü). Bölüm sınavları yalnızca o bölümün harf ve heceleriyle sorulur; %60 ve üstü bölümü tamamlar. |
 | **Yakında adaları** | Haritanın en üstünde sisler içinde, iskeleli "YAKINDA" adaları. Henüz adları yok; dokununca "Gizemli Ada, çok yakında açılıyor" penceresi çıkar. İçerikleri belirlenince gerçek adaya dönüşecekler. |
-| **Ayarlar ve rehber** | Haritanın üstünde belirgin **Ayarlar** düğmesi: rehber karakter seçimi (Bilge Baykuş, Meryem Öğretmen, Yusuf Hoca, Pamuk Kedi, Kitap Dostu, Gül Kız), kim öğreniyor (Minik 4–6 / Usta 7–10 / Yetişkin), ad, kaşif, sesler ve ebeveyn paneli. |
+| **Ayarlar ve rehber** | Haritanın üstünde belirgin **Ayarlar** düğmesi: rehber karakter seçimi (Bilge Baykuş, Meryem Öğretmen, Yusuf Hoca, Pamuk Kedi, Kitap Dostu, Gül Kız; her birinin adı değiştirilebilir), kim öğreniyor (Minik 4–6 / Usta 7–10 / Yetişkin), ad, kaşif, sesler ve ebeveyn paneli. |
 | **Ebeveyn paneli** | Çarpma işlemiyle korunan ebeveyn kilidinin arkasında: gelişim raporu (yıldızlar, doğruluk, süre, en çok zorlanılan harfler), harf tablosu ve ayarlar (yaş modu, kaşif, sesler, okunuş, tüm adaları aç, sıfırla). |
 
 **Yaş modları**
@@ -216,6 +216,26 @@ UPDATE_VOICE_MANIFEST=1 flutter test test/voice_manifest_test.dart
 `lib/core/config/app_config.dart` içindeki `AppConfig.unlockAllForTesting` şu an `true`:
 uygulama her açılışta tüm adaları, harfleri ve oyunları kilitsiz başlatır. Yayından önce
 `false` yapın.
+
+## Simge, açılış ekranı ve Play Store görselleri
+
+- Uygulama simgesi: Elif, Be ve Te harflerinin yüzlü karakterler olarak durduğu güneşli bir ada
+  (Android `mipmap-*`, iOS `AppIcon`). Açılış ekranı aynı simgeyi gökyüzü mavisi zeminde gösterir.
+- `store/play_icon_512.png`: Play Store simgesi (512×512).
+- `store/play_feature_graphic_1024x500.png`: Play Store öne çıkan görseli. Bütün harfler adanın
+  üstünde gökkuşağı gibi dizilir; adada Elif, Kerem, aile ve rehber baykuş vardır.
+
+## Rehber sesleri
+
+Kayıtlı ses dosyası olmayan cümleleri cihazın Türkçe sesi okur. Uygulama cihazdaki en kaliteli
+Türkçe sesi seçer ve sesi rehbere ve yaşa göre ayarlar:
+- Küçüklere yavaş ve sıcak, büyüklere doğal hızda konuşulur.
+- Kedi ince ve tatlı, Yusuf Hoca kalın, Meryem Öğretmen kadın tonundadır.
+- Yetişkin modunda ses çocuksu değil, olgun ve sohbet eder gibidir.
+
+Bilgisayar sesi gibi duyulmaması için en iyi yol, her rehber için gerçek seslendirme dosyaları
+eklemektir (bkz. "Seslendirmeyi yapay zekâ ile üretmek"). Telefonda Ayarlar → Metin okuma
+bölümünden Google'ın Türkçe "yüksek kaliteli" sesini indirmek de sesi belirgin biçimde doğallaştırır.
 
 ## İçerik notları
 

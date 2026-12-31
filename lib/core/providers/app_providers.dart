@@ -22,7 +22,10 @@ final audioServiceProvider = Provider<AudioService>((ref) {
   ref.listen<UserProgress>(progressProvider, (_, next) {
     audio
       ..soundEffects = next.soundEffects
-      ..voiceGuidance = next.voiceGuidance;
+      ..voiceGuidance = next.voiceGuidance
+      ..guide = next.guide
+      ..adult = next.adult
+      ..ageMode = next.ageMode;
   }, fireImmediately: true);
   ref.onDispose(audio.dispose);
   return audio;
@@ -90,6 +93,18 @@ class ProgressNotifier extends Notifier<UserProgress> {
   void setAgeMode(AgeMode mode) => _commit(state.copyWith(ageMode: mode));
 
   void setGuide(GuideCharacter guide) => _commit(state.copyWith(guide: guide));
+
+  /// Rehbere yeni ad verir; boş ad varsayılan ada döndürür.
+  void setGuideName(GuideCharacter g, String name) {
+    final names = Map<String, String>.of(state.guideNames);
+    final clean = name.trim();
+    if (clean.isEmpty || clean == g.displayName) {
+      names.remove(g.name);
+    } else {
+      names[g.name] = clean.length > 24 ? clean.substring(0, 24) : clean;
+    }
+    _commit(state.copyWith(guideNames: names));
+  }
 
   void setShowTransliteration(bool v) =>
       _commit(state.copyWith(showTransliteration: v));

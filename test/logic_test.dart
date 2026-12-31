@@ -197,6 +197,33 @@ void main() {
       expect(AudioService.wordIndexAt(t, 1), 3);
     });
   });
+
+  test('rehber sesi: yetişkinde doğal, küçüklerde yavaş, kedi ince', () {
+    final a = AudioService();
+    a
+      ..adult = true
+      ..guide = GuideCharacter.owl;
+    expect(a.voiceProfile(), (1.0, 0.5));
+    a
+      ..adult = false
+      ..ageMode = AgeMode.little
+      ..guide = GuideCharacter.cat;
+    final little = a.voiceProfile();
+    a.ageMode = AgeMode.big;
+    final big = a.voiceProfile();
+    expect(little.$2, lessThan(big.$2));
+    expect(big.$1, greaterThan(1.3));
+    a.guide = GuideCharacter.teacherM;
+    expect(a.voiceProfile().$1, lessThan(1.0));
+  });
+
+  test('rehber adı: özel ad kaydedilir, boş ad varsayılana döner', () {
+    var p = const UserProgress(guideNames: {'owl': 'Hüthüt'});
+    expect(p.guideName(GuideCharacter.owl), 'Hüthüt');
+    expect(p.guideName(GuideCharacter.cat), 'Pamuk Kedi');
+    p = UserProgress.fromJson(p.toJson());
+    expect(p.guideName(), 'Hüthüt');
+  });
 }
 
 /// Test için deste oluşturucuya erişim.

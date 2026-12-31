@@ -83,7 +83,7 @@ class _QuickSettingsSheet extends ConsumerWidget {
     ref
         .read(audioServiceProvider)
         .speakGuide(
-          'Merhaba $name! Ben ${g.displayName}. '
+          'Merhaba $name! Ben ${ref.read(progressProvider).guideName(g)}. '
           'Bundan sonra seninle birlikte öğreneceğim!',
           key: '',
           fallbackKey: VoiceLines.praiseGeneric.key,
@@ -110,6 +110,64 @@ class _QuickSettingsSheet extends ConsumerWidget {
       return;
     }
     n.setAgeMode(mode);
+  }
+
+  /// Seçili rehbere kullanıcının istediği adı verir.
+  Future<void> _renameGuide(
+    BuildContext context,
+    WidgetRef ref,
+    GuideCharacter g,
+  ) async {
+    final c = TextEditingController(
+      text: ref.read(progressProvider).guideName(g),
+    );
+    final result = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Rehberin adı'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GuidePortrait(guide: g, size: 90),
+            const SizedBox(height: 8),
+            TextField(
+              key: const Key('guide_name_field'),
+              controller: c,
+              autofocus: true,
+              maxLength: 24,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                hintText: g.displayName,
+                border: const OutlineInputBorder(),
+              ),
+              onSubmitted: (v) => Navigator.of(ctx).pop(v),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(''),
+            child: Text('Varsayılan: ${g.displayName}'),
+          ),
+          FilledButton(
+            key: const Key('guide_name_save'),
+            onPressed: () => Navigator.of(ctx).pop(c.text),
+            child: const Text('Kaydet'),
+          ),
+        ],
+      ),
+    );
+    c.dispose();
+    if (result == null) return;
+    ref.read(progressProvider.notifier).setGuideName(g, result);
+    final p = ref.read(progressProvider);
+    ref
+        .read(audioServiceProvider)
+        .speakGuide(
+          'Bundan sonra benim adım ${p.guideName(g)}!',
+          key: '',
+          fallbackKey: VoiceLines.praiseGeneric.key,
+        );
   }
 
   Future<void> _openParent(BuildContext context) async {
@@ -173,10 +231,18 @@ class _QuickSettingsSheet extends ConsumerWidget {
                     selected: p.guide == g,
                     color: _guideColors[g.index],
                     onTap: () => _pickGuide(ref, g),
-                    label: g.displayName,
+                    label: p.guideName(g),
                     child: GuidePortrait(guide: g, size: 76),
                   ),
               ],
+            ),
+            const SizedBox(height: 10),
+            _Row(
+              key: const Key('guide_rename'),
+              color: _guideColors[p.guide.index],
+              icon: Icons.edit_rounded,
+              text: 'Rehberin adı: ${p.guideName()}  ·  Değiştir',
+              onTap: () => _renameGuide(context, ref, p.guide),
             ),
             const _Title('Kim öğreniyor?', Icons.school_rounded),
             Row(
@@ -184,7 +250,7 @@ class _QuickSettingsSheet extends ConsumerWidget {
                 for (final (mode, label, sub, color) in [
                   (AgeMode.little, 'Minik', '4–6 yaş', const Color(0xFF22C55E)),
                   (AgeMode.big, 'Usta', '7–10 yaş', const Color(0xFF3B82F6)),
-                  (null, 'Yetişkin', 'Anne, baba', const Color(0xFFF97316)),
+                  (null, 'Yetişkin', 'Büyükler', const Color(0xFFF97316)),
                 ])
                   Expanded(
                     child: Padding(

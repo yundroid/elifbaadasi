@@ -401,7 +401,7 @@ class LetterCartoonStage extends StatelessWidget {
                       ),
                       Align(
                         alignment: Alignment(face.$1, face.$2),
-                        child: _Face(
+                        child: LetterFace(
                           size: size * 0.3 * face.$3,
                           idle: idle,
                           talking: talking,
@@ -419,8 +419,14 @@ class LetterCartoonStage extends StatelessWidget {
   }
 }
 
-class _Face extends StatelessWidget {
-  const _Face({required this.size, required this.idle, required this.talking});
+/// Harf karakterinin yüzü (gözler, yanaklar, ağız).
+class LetterFace extends StatelessWidget {
+  const LetterFace({
+    super.key,
+    required this.size,
+    required this.idle,
+    required this.talking,
+  });
   final double size;
   final double idle;
   final bool talking;

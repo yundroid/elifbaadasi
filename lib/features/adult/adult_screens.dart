@@ -349,15 +349,15 @@ class AdultHomeScreen extends ConsumerWidget {
                     index: null,
                     chapter: const AdultChapter(
                       id: 'sureler',
-                      title: 'Sureler ve Dualar',
+                      title: 'Kur’an-ı Kerim ve Dualar',
                       subtitle:
-                          'Namaz duaları, Fâtiha ve kısa sureler: dinleyin, '
-                          'okuyun',
+                          'Sübhaneke, namaz duaları, Fâtiha, kısa sureler ve '
+                          'Âyetü’l-Kürsî: sade okuma sayfası',
                       emoji: '📖',
                       color: Color(0xFF15803D),
                     ),
                     stars: 0,
-                    onTap: () => context.push(AppRoutes.surahs),
+                    onTap: () => context.push(AppRoutes.adultQuran),
                   ),
                 ),
             ],

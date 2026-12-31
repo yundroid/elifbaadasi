@@ -1972,4 +1972,72 @@ class CurriculumRepository {
   ];
 
   static SurahModel surah(String id) => surahs.firstWhere((s) => s.id == id);
+
+  /// Yetişkin okuma sayfası için seçme ayetler (adada yer almaz).
+  /// Uzun ayetler okumayı kolaylaştırmak için anlam bölümlerine ayrılmıştır.
+  static const List<SurahModel> practiceAyahs = [
+    SurahModel(
+      id: 'ayetelkursi',
+      title: 'Âyetü’l-Kürsî',
+      arabicTitle: 'اٰيَةُ الْكُرْسِيِّ',
+      summary:
+          'Bakara Suresi 255. ayet. Allah’ın birliğini, ilmini ve kudretini anlatır; '
+          'namazlardan sonra ve yatmadan önce okunması tavsiye edilir.',
+      ayahs: [
+        AyahModel(
+          number: 1,
+          arabic: 'اَللّٰهُ لَٓا اِلٰهَ اِلَّا هُوَ اَلْحَيُّ الْقَيُّومُ',
+          transliteration: 'Allâhü lâ ilâhe illâ hû, el-hayyül-kayyûm',
+          meaning: 'Allah, O’ndan başka ilah yoktur. Diridir, her şeyi ayakta tutandır.',
+        ),
+        AyahModel(
+          number: 2,
+          arabic: 'لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ',
+          transliteration: 'Lâ te’huzühû sinetün ve lâ nevm',
+          meaning: 'O’nu ne uyuklama ne de uyku tutar.',
+        ),
+        AyahModel(
+          number: 3,
+          arabic: 'لَهُ مَا فِي السَّمٰوَاتِ وَمَا فِي الْاَرْضِ',
+          transliteration: 'Lehû mâ fis-semâvâti ve mâ fil-ard',
+          meaning: 'Göklerde ve yerde ne varsa O’nundur.',
+        ),
+        AyahModel(
+          number: 4,
+          arabic: 'مَنْ ذَا الَّذ۪ي يَشْفَعُ عِنْدَهُٓ اِلَّا بِاِذْنِه۪',
+          transliteration: 'Men zellezî yeşfeu indehû illâ bi-iznih',
+          meaning: 'O’nun izni olmadan katında kim şefaat edebilir?',
+        ),
+        AyahModel(
+          number: 5,
+          arabic: 'يَعْلَمُ مَا بَيْنَ اَيْد۪يهِمْ وَمَا خَلْفَهُمْ',
+          transliteration: 'Ya‘lemü mâ beyne eydîhim ve mâ halfehüm',
+          meaning: 'O, kulların önlerindekini ve arkalarındakini bilir.',
+        ),
+        AyahModel(
+          number: 6,
+          arabic:
+              'وَلَا يُح۪يطُونَ بِشَيْءٍ مِنْ عِلْمِه۪ٓ اِلَّا بِمَا شَٓاءَ',
+          transliteration: 'Ve lâ yuhîtûne bi-şey’in min ilmihî illâ bimâ şâ’',
+          meaning: 'Onlar, O’nun dilediği kadarı dışında ilminden hiçbir şeyi kavrayamazlar.',
+        ),
+        AyahModel(
+          number: 7,
+          arabic: 'وَسِعَ كُرْسِيُّهُ السَّمٰوَاتِ وَالْاَرْضَ',
+          transliteration: 'Vesia kürsiyyühüs-semâvâti vel-ard',
+          meaning: 'O’nun kürsüsü gökleri ve yeri kaplar.',
+        ),
+        AyahModel(
+          number: 8,
+          arabic: 'وَلَا يَؤُ۫دُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظ۪يمُ',
+          transliteration: 'Ve lâ yeûdühû hıfzuhümâ, ve hüvel-aliyyül-azîm',
+          meaning: 'Gökleri ve yeri korumak O’na ağır gelmez. O çok yücedir, çok büyüktür.',
+        ),
+      ],
+    ),
+  ];
+
+  /// Sure, dua ya da seçme ayeti kimliğiyle bulur.
+  static SurahModel reading(String id) =>
+      [...surahs, ...practiceAyahs].firstWhere((s) => s.id == id);
 }

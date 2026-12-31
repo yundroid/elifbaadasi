@@ -175,6 +175,20 @@ void main() {
     await tester.tap(find.byKey(const Key('guide_cat')));
     await tester.pump(const Duration(milliseconds: 100));
     expect(container.read(progressProvider).guide, GuideCharacter.cat);
+    // Rehbere yeni ad ver.
+    await tester.ensureVisible(find.byKey(const Key('guide_rename')));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.byKey(const Key('guide_rename')));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.enterText(find.byKey(const Key('guide_name_field')), 'Minnoş');
+    await tester.tap(find.byKey(const Key('guide_name_save')));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(container.read(progressProvider).guideName(), 'Minnoş');
+    expect(
+      container.read(progressProvider).guideName(GuideCharacter.owl),
+      'Bilge Baykuş',
+    );
+    expect(find.textContaining('Minnoş'), findsWidgets);
     await tester.ensureVisible(find.byKey(const Key('parent_area')));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byKey(const Key('parent_area')));
@@ -234,10 +248,13 @@ void main() {
     const speech = MethodChannel('plugin.csdcorp.com/speech_to_text');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    var listenCalls = 0;
     messenger.setMockMethodCallHandler(speech, (call) async {
       switch (call.method) {
         case 'initialize':
+          return true;
         case 'listen':
+          listenCalls++;
           return true;
         case 'locales':
           return ['ar_SA:Arabic'];
@@ -264,6 +281,34 @@ void main() {
 
     await tester.tap(find.byKey(const Key('read_mic')));
     await settle(tester);
+    expect(listenCalls, 1);
+
+    Future<void> platform(String method, Object args) =>
+        messenger.handlePlatformMessage(
+          speech.name,
+          const StandardMethodCodec().encodeMethodCall(
+            MethodCall(method, args),
+          ),
+          (_) {},
+        );
+
+    // Telefon, çocuk daha başlamadan dinlemeyi kapattı: "duyamadım"
+    // denmemeli, dinleme kendiliğinden yeniden başlamalı.
+    await platform('notifyStatus', 'listening');
+    await platform(
+      'notifyError',
+      '{"errorMsg":"error_no_match","permanent":false}',
+    );
+    await platform('notifyStatus', 'notListening');
+    await platform('notifyStatus', 'done');
+    await settle(tester);
+    expect(find.text('Yanlış: 0'), findsNothing);
+    expect(
+      find.textContaining('Seni duyamadım'),
+      findsNothing,
+      reason: 'Konuşmaya başlamadan kapanmamalı',
+    );
+    expect(listenCalls, greaterThanOrEqualTo(2));
     // Sübhaneke: çocuk "Allâhümme" yerine "er-Rahmân" dedi.
     final result = jsonEncode({
       'alternates': [
@@ -316,6 +361,43 @@ void main() {
     await settle(tester);
     expect(find.byKey(const Key('cartoon_done')), findsNothing);
     expect(find.text('Devam'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 20));
+  });
+
+  testWidgets('yetişkin: Kur’an bölümü sade sayfa, çocuk ekranı açılmaz', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.6;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({
+      'elifba.progress.v1': '{"childName":"Ayşe","ageMode":"big","adult":true,"guide":"teacherM"}',
+    });
+    final container = await pumpApp(tester);
+    await settle(tester);
+    final router = container.read(routerProvider);
+    router.push('/adult/quran');
+    await settle(tester);
+    expect(find.text('Namaz Duaları'), findsOneWidget);
+    expect(find.text('Deniz Feneri'), findsNothing);
+    await tester.tap(find.byKey(const Key('reading_ettehiyyatu')));
+    await settle(tester);
+    expect(find.byKey(const Key('reading_mic_1')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('reading_listen_1')));
+    await settle(tester);
+    await tester.scrollUntilVisible(find.byKey(const Key('reading_done')), 300);
+    await tester.tap(find.byKey(const Key('reading_done')));
+    await settle(tester);
+    expect(container.read(progressProvider).starsFor('ettehiyyatu'), 3);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('reading_ayetelkursi')),
+      300,
+    );
+    await tester.tap(find.byKey(const Key('reading_ayetelkursi')));
+    await settle(tester);
+    expect(find.textContaining('Âyetü’l-Kürsî'), findsWidgets);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 20));

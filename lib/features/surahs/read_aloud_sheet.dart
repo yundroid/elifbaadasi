@@ -100,18 +100,19 @@ class _ReadAloudSheetState extends ConsumerState<ReadAloudSheet>
     }
     setState(() {
       _phase = _Phase.listening;
-      _message = 'Dinliyorum… Ayeti oku, bitince bekle.';
+      _message = 'Dinliyorum… Hazır olunca okumaya başla. Bitince biraz bekle ya da kırmızı düğmeye bas.';
     });
     _pulse.repeat(reverse: true);
     await _speech.listen(
       onText: (text, isFinal) {
         if (!mounted) return;
         setState(() => _heard = text);
-        if (isFinal) _finish();
+        // Boş son sonuç "duyamadım" demek değildir: dinleme sürüyor.
+        if (isFinal && text.trim().isNotEmpty) _finish();
       },
       onDone: () {
         // Bazı cihazlar son sonucu göndermeden durur.
-        Future<void>.delayed(const Duration(milliseconds: 700), () {
+        Future<void>.delayed(const Duration(milliseconds: 400), () {
           if (mounted && _phase == _Phase.listening) _finish();
         });
       },
@@ -181,6 +182,8 @@ class _ReadAloudSheetState extends ConsumerState<ReadAloudSheet>
   @override
   Widget build(BuildContext context) {
     final guide = ref.watch(progressProvider.select((p) => p.guide));
+    // Yetişkinlerde karakter yok: sade bir okuma kontrolü.
+    final adult = ref.watch(progressProvider.select((p) => p.adult));
     final r = _results;
     final perfect = r != null && r.every((x) => x == WordResult.correct);
     final mood = switch (_phase) {
@@ -219,8 +222,10 @@ class _ReadAloudSheetState extends ConsumerState<ReadAloudSheet>
               const SizedBox(height: 10),
               Row(
                 children: [
-                  GuidePortrait(guide: guide, size: 64, mood: mood),
-                  const SizedBox(width: 10),
+                  if (!adult) ...[
+                    GuidePortrait(guide: guide, size: 64, mood: mood),
+                    const SizedBox(width: 10),
+                  ],
                   Expanded(
                     child: Container(
                       padding: const EdgeInsets.all(12),

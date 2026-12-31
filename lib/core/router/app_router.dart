@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/adult/adult_quran_screen.dart';
 import '../../features/adult/adult_screens.dart';
 import '../../features/harakat_words/harakat_lesson_screen.dart';
 import '../../features/harakat_words/word_builder_screen.dart';
@@ -42,6 +43,8 @@ abstract final class AppRoutes {
   static const adult = '/adult';
   static String adultChapter(String id) => '/adult/chapter/$id';
   static String adultQuiz(String id) => '/adult/quiz/$id';
+  static const adultQuran = '/adult/quran';
+  static String adultReading(String id) => '/adult/quran/$id';
 }
 
 /// Oyun kimliğinden ekranı kurar. Seviye değişince ekran yeniden kurulsun
@@ -125,6 +128,17 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'chapter/:id',
             builder: (_, s) =>
                 AdultChapterScreen(chapterId: s.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'quran',
+            builder: (_, _) => const AdultQuranScreen(),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (_, s) =>
+                    AdultReadingScreen(id: s.pathParameters['id']!),
+              ),
+            ],
           ),
           GoRoute(
             path: 'quiz/:id',

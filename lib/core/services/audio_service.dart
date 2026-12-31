@@ -7,6 +7,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../models/lesson_unit_model.dart';
 import '../../models/surah_model.dart';
+import '../../models/user_progress_model.dart';
 import 'asset_registry.dart';
 
 /// Kısa efekt sesleri. Dosyalar: `assets/audio/sfx/<ad>.mp3`
@@ -34,6 +35,53 @@ class AudioService {
 
   bool soundEffects = true;
   bool voiceGuidance = true;
+
+  /// Seçili rehber: Türkçe cümleler onun ses tonuyla okunur.
+  GuideCharacter guide = GuideCharacter.owl;
+
+  /// Yetişkin modunda rehber çocuksu değil, olgun ve sohbet eder gibi konuşur.
+  bool adult = false;
+
+  /// Yaş modu: küçüklere daha yavaş ve sıcak konuşulur.
+  AgeMode ageMode = AgeMode.little;
+
+  /// Cihazdaki en kaliteli Türkçe sesler (varsa erkek / kadın ayrı).
+  Map<String, String>? _trVoice;
+  Map<String, String>? _trMale;
+  Map<String, String>? _trFemale;
+  String? _currentVoice;
+
+  /// Rehbere, yaşa ve moda göre ses perdesi ve hızı. Cihazın Türkçe sesi
+  /// kullanılır: kedi ince ve tatlı, hoca kalın, öğretmen kadın tonunda,
+  /// baykuş sıcak. Küçüklere yavaş, büyüklere doğal hızda konuşulur;
+  /// yetişkinlerde perdeler doğal sese yakın tutulur.
+  (double pitch, double rate) voiceProfile() {
+    final hasMale = _trMale != null;
+    if (adult) {
+      return switch (guide) {
+        GuideCharacter.teacherM => (hasMale ? 1.0 : 0.88, 0.5),
+        GuideCharacter.teacherF => (1.05, 0.5),
+        GuideCharacter.cat => (1.15, 0.5),
+        GuideCharacter.rose => (1.1, 0.5),
+        _ => (1.0, 0.5),
+      };
+    }
+    final (pitch, rate) = switch (guide) {
+      GuideCharacter.owl => (1.1, 0.47),
+      GuideCharacter.teacherF => (1.18, 0.47),
+      GuideCharacter.teacherM => (hasMale ? 0.95 : 0.8, 0.46),
+      GuideCharacter.cat => (1.5, 0.49),
+      GuideCharacter.book => (1.0, 0.46),
+      GuideCharacter.rose => (1.3, 0.48),
+    };
+    return (pitch, ageMode == AgeMode.little ? rate - 0.04 : rate);
+  }
+
+  Map<String, String>? get _voiceForGuide => switch (guide) {
+    GuideCharacter.teacherM => _trMale ?? _trVoice,
+    GuideCharacter.teacherF || GuideCharacter.rose => _trFemale ?? _trVoice,
+    _ => _trVoice,
+  };
 
   bool _arabicTts = false;
   bool _turkishTts = false;
@@ -123,12 +171,60 @@ class AudioService {
           await _isAvailable(tts, 'ar-SA') || await _isAvailable(tts, 'ar');
       _turkishTts =
           await _isAvailable(tts, 'tr-TR') || await _isAvailable(tts, 'tr');
+      if (_turkishTts) await _pickTurkishVoices(tts);
       tts.setProgressHandler((text, start, end, word) {
         _ttsProgress?.call(start, end);
       });
       _tts = tts;
     } catch (e) {
       debugPrint('TTS başlatılamadı: $e');
+    }
+  }
+
+  /// Bilgisayar gibi duyulan varsayılan ses yerine cihazdaki en kaliteli
+  /// Türkçe sesi seçer (internetsiz çalışanlar öncelikli). iPhone sesleri
+  /// cinsiyet bilgisi verir; erkek ve kadın rehberler ona göre konuşur.
+  Future<void> _pickTurkishVoices(FlutterTts tts) async {
+    try {
+      final raw = await tts.getVoices;
+      if (raw is! List) return;
+      double score(Map m) {
+        final q = '${m['quality'] ?? ''}'.toLowerCase();
+        var s = switch (q) {
+          'very high' || 'premium' => 4.0,
+          'high' || 'enhanced' => 3.0,
+          'normal' || 'default' => 2.0,
+          _ => 1.0,
+        };
+        if ('${m['network_required']}' == '1') s -= 0.5;
+        return s;
+      }
+
+      final tr = [
+        for (final v in raw)
+          if (v is Map &&
+              '${v['locale']}'
+                  .toLowerCase()
+                  .replaceAll('_', '-')
+                  .startsWith('tr'))
+            v,
+      ]..sort((a, b) => score(b).compareTo(score(a)));
+      if (tr.isEmpty) return;
+      Map<String, String> pick(Map v) => {
+        'name': '${v['name']}',
+        'locale': '${v['locale']}',
+      };
+      _trVoice = pick(tr.first);
+      for (final v in tr) {
+        final g = '${v['gender'] ?? ''}'.toLowerCase();
+        if (g.contains('female')) {
+          _trFemale ??= pick(v);
+        } else if (g.contains('male')) {
+          _trMale ??= pick(v);
+        }
+      }
+    } catch (e) {
+      debugPrint('Türkçe sesler listelenemedi: $e');
     }
   }
 
@@ -308,11 +404,31 @@ class AudioService {
   bool _ttsBusy = false;
   String? _ttsLang;
   double? _ttsRate;
+  double? _ttsPitch;
 
-  Future<void> _ttsSetup(FlutterTts tts, String lang, double rate) async {
+  Future<void> _ttsSetup(
+    FlutterTts tts,
+    String lang,
+    double rate, {
+    double pitch = 1.0,
+  }) async {
+    if (_ttsPitch != pitch) {
+      await tts.setPitch(pitch);
+      _ttsPitch = pitch;
+    }
     if (_ttsLang != lang) {
       await tts.setLanguage(lang);
       _ttsLang = lang;
+      _currentVoice = null;
+    }
+    if (lang.startsWith('tr')) {
+      final v = _voiceForGuide;
+      if (v != null && v['name'] != _currentVoice) {
+        try {
+          await tts.setVoice(v);
+          _currentVoice = v['name'];
+        } catch (_) {}
+      }
     }
     if (_ttsRate != rate) {
       await tts.setSpeechRate(rate);
@@ -401,7 +517,8 @@ class AudioService {
     final available = arabic ? _arabicTts : _turkishTts;
     if (tts == null || !available || !_alive(token)) return;
     try {
-      await _ttsSetup(tts, arabic ? 'ar-SA' : 'tr-TR', arabic ? 0.35 : 0.48);
+      final (pitch, rate) = arabic ? (1.0, 0.35) : voiceProfile();
+      await _ttsSetup(tts, arabic ? 'ar-SA' : 'tr-TR', rate, pitch: pitch);
       if (!_alive(token)) return;
       _ttsBusy = true;
       await tts.speak(text);

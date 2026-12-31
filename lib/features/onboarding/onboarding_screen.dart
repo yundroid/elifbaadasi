@@ -190,7 +190,7 @@ class _NamePage extends ConsumerWidget {
                 Semantics(
                   button: true,
                   selected: g == guide,
-                  label: g.displayName,
+                  label: ref.watch(progressProvider).guideName(g),
                   child: GestureDetector(
                     onTap: () =>
                         ref.read(progressProvider.notifier).setGuide(g),
@@ -215,7 +215,7 @@ class _NamePage extends ConsumerWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            guide.displayName,
+            ref.watch(progressProvider).guideName(),
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w900,
