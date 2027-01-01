@@ -308,13 +308,20 @@ class AudioService {
     _guideDone = done;
     try {
       await _playOrSpeak(
-        assetPath: key == null ? null : '$_guideDir/$key.mp3',
+        assetPath: key == null ? null : _guideAsset(key),
         text: text,
         arabic: false,
       );
     } finally {
       if (!done.isCompleted) done.complete();
     }
+  }
+
+  /// Önce seçili rehberin kendi sesiyle kaydı (`assets/audio/guide/<rehber>/`),
+  /// yoksa ortak kayıt, o da yoksa cihazın sesi.
+  String _guideAsset(String key) {
+    final own = '$_guideDir/${guide.name}/$key.mp3';
+    return AssetRegistry.has(own) ? own : '$_guideDir/$key.mp3';
   }
 
   Completer<void>? _guideDone;

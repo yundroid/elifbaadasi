@@ -309,20 +309,39 @@ void main() {
       reason: 'Konuşmaya başlamadan kapanmamalı',
     );
     expect(listenCalls, greaterThanOrEqualTo(2));
-    // Sübhaneke: çocuk "Allâhümme" yerine "er-Rahmân" dedi.
-    final result = jsonEncode({
-      'alternates': [
-        {'recognizedWords': 'سبحانك الرحمن وبحمدك', 'confidence': 0.9},
-      ],
-      'resultType': 2,
-    });
-    await messenger.handlePlatformMessage(
-      speech.name,
-      const StandardMethodCodec().encodeMethodCall(
-        MethodCall('textRecognition', result),
-      ),
-      (_) {},
+    Future<void> heard(String words, {bool last = false}) => platform(
+      'textRecognition',
+      jsonEncode({
+        'alternates': [
+          {'recognizedWords': words, 'confidence': 0.9},
+        ],
+        'resultType': last ? 2 : 1,
+      }),
     );
+
+    // Ses seviyesi göstergesi mikrofonun ses aldığını gösterir.
+    await platform('notifyStatus', 'listening');
+    await platform('soundLevelChange', 8.0);
+    await tester.pump();
+    expect(find.text('Sesin geliyor'), findsOneWidget);
+
+    // Sübhaneke: çocuk "Allâhümme" yerine "er-Rahmân" dedi. Okurken nefes
+    // aldı, telefon dinlemeyi kapattı: dua yarıda kesilmemeli, ikinci
+    // parça birincinin devamı sayılmalı.
+    final before = listenCalls;
+    await platform('notifyStatus', 'listening');
+    await heard('سبحانك', last: true);
+    await platform('notifyStatus', 'notListening');
+    await platform('notifyStatus', 'done');
+    await settle(tester);
+    expect(find.text('Yanlış: 0'), findsNothing, reason: 'Nefeste bitmemeli');
+    expect(listenCalls, greaterThan(before));
+    await platform('notifyStatus', 'listening');
+    await heard('الرحمن وبحمدك');
+    await tester.pump();
+    expect(find.textContaining('سبحانك الرحمن'), findsWidgets);
+    // Kırmızı düğme: duyulanla biter.
+    await tester.tap(find.byKey(const Key('read_mic')));
     await settle(tester);
     expect(find.text('Yanlış: 1'), findsOneWidget);
     expect(find.text('Doğru: 2'), findsOneWidget);

@@ -52,6 +52,7 @@ class _ReadAloudSheetState extends ConsumerState<ReadAloudSheet>
 
   _Phase _phase = _Phase.idle;
   String _heard = '';
+  final _level = ValueNotifier<double>(0);
   List<WordResult>? _results;
   String _message = VoiceLines.readIntro.text;
   int _tries = 0;
@@ -68,6 +69,7 @@ class _ReadAloudSheetState extends ConsumerState<ReadAloudSheet>
   @override
   void dispose() {
     _pulse.dispose();
+    _level.dispose();
     _speech.stop();
     _audio.stopVoice();
     super.dispose();
@@ -100,16 +102,17 @@ class _ReadAloudSheetState extends ConsumerState<ReadAloudSheet>
     }
     setState(() {
       _phase = _Phase.listening;
-      _message = 'Dinliyorum… Hazır olunca okumaya başla. Bitince biraz bekle ya da kırmızı düğmeye bas.';
+      _message =
+          'Dinliyorum… Hazır olunca okumaya başla. Duraklayabilirsin, '
+          'seni beklerim. Bitince kırmızı düğmeye bas.';
     });
     _pulse.repeat(reverse: true);
     await _speech.listen(
       onText: (text, isFinal) {
         if (!mounted) return;
         setState(() => _heard = text);
-        // Boş son sonuç "duyamadım" demek değildir: dinleme sürüyor.
-        if (isFinal && text.trim().isNotEmpty) _finish();
       },
+      onLevel: (v) => _level.value = v,
       onDone: () {
         // Bazı cihazlar son sonucu göndermeden durur.
         Future<void>.delayed(const Duration(milliseconds: 400), () {
@@ -142,7 +145,15 @@ class _ReadAloudSheetState extends ConsumerState<ReadAloudSheet>
     final missing = r.where((x) => x == WordResult.missing).length;
     if (_heard.trim().isEmpty) {
       _audio.playSfx(Sfx.wrong);
-      _say(VoiceLines.readNothing);
+      final why = _speech.lastError;
+      if (why != null) {
+        setState(() => _message = why);
+        _audio.speakGuide(why);
+      } else if (_speech.heardSound) {
+        _say(VoiceLines.readUnclear);
+      } else {
+        _say(VoiceLines.readNothing);
+      }
     } else if (wrong == 0 && missing == 0) {
       _audio.playSfx(Sfx.star);
       _say(VoiceLines.readPerfect);
@@ -335,6 +346,7 @@ class _ReadAloudSheetState extends ConsumerState<ReadAloudSheet>
               ],
               const SizedBox(height: 14),
               Center(child: _micButton()),
+              if (_phase == _Phase.listening) _levelBar(),
               const SizedBox(height: 12),
               if (_phase == _Phase.result) ...[
                 Row(
@@ -376,6 +388,37 @@ class _ReadAloudSheetState extends ConsumerState<ReadAloudSheet>
       ),
     );
   }
+
+  /// Mikrofona ses geldiğini gösteren çubuk: "telefon beni duyuyor mu?"
+  /// sorusunun cevabı.
+  Widget _levelBar() => Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: ValueListenableBuilder<double>(
+      valueListenable: _level,
+      builder: (context, v, _) => Column(
+        children: [
+          SizedBox(
+            width: 160,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                key: const Key('read_level'),
+                value: v.clamp(0.04, 1.0),
+                minHeight: 10,
+                backgroundColor: const Color(0xFFE7E5E4),
+                color: AppColors.success,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            v > 0.3 ? 'Sesin geliyor' : 'Mikrofon açık',
+            style: const TextStyle(fontSize: 12, color: Color(0xFF78716C)),
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _micButton() {
     final listening = _phase == _Phase.listening;

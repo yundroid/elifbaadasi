@@ -326,6 +326,11 @@ abstract final class VoiceLines {
     'read_missing',
     'Bazı kelimeleri duyamadım. Biraz daha yüksek sesle ve yavaş okur musun?',
   );
+  static const readUnclear = VoiceLine(
+    'read_unclear',
+    'Sesini duydum ama kelimeleri çıkaramadım. Biraz daha yavaş ve tane tane okur musun?',
+  );
+
   static const readNothing = VoiceLine(
     'read_nothing',
     'Seni duyamadım. Telefonu biraz yaklaştırıp bir daha dener misin?',
@@ -346,6 +351,7 @@ abstract final class VoiceLines {
     readRetry,
     readMissing,
     readNothing,
+    readUnclear,
     mapIntro,
     // İlk ada hiç kilitli olmaz.
     for (final i in CurriculumRepository.islands.skip(1)) mapLocked(i),

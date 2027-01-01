@@ -1579,6 +1579,12 @@
   },
   {
     "category": "guide",
+    "path": "assets/audio/guide/read_unclear.mp3",
+    "lang": "tr",
+    "text": "Sesini duydum ama kelimeleri çıkaramadım. Biraz daha yavaş ve tane tane okur musun?"
+  },
+  {
+    "category": "guide",
     "path": "assets/audio/guide/welcome_back.mp3",
     "lang": "tr",
     "text": "Tekrar hoş geldin! Seninle çok iyi ilerliyoruz. Haydi kaldığımız yerden devam edelim!"

@@ -22,6 +22,9 @@ Sureler bilerek üretilmez: Kur'an tilaveti bir hafızın gerçek kaydı olmalı
   python3 tool/voice/generate_voice.py --provider elevenlabs \\
       --voice-tr <SES_ID> --voice-ar <SES_ID> --limit 5
 
+  # Her rehber karakteri kendi sesiyle (Google Chirp 3 HD)
+  python3 tool/voice/generate_voice.py --provider google --guides owl teacherF teacherM cat book rose
+
   # Hepsini üretin (var olan dosyalar atlanır; yeniden üretmek için --force)
   python3 tool/voice/generate_voice.py --provider elevenlabs \\
       --voice-tr <SES_ID> --voice-ar <SES_ID>
@@ -52,6 +55,18 @@ GOOGLE_URL = "https://texttospeech.googleapis.com"
 
 GOOGLE_LANG = {"tr": "tr-TR", "ar": "ar-XA"}
 GOOGLE_DEFAULT_VOICE = {"tr": "tr-TR-Wavenet-A", "ar": "ar-XA-Wavenet-A"}
+
+# --guides: her rehber karakter kendi sesiyle konuşur (Google Chirp 3 HD,
+# insan sesine en yakın Google sesleri). Dosyalar
+# assets/audio/guide/<rehber>/ altına yazılır; uygulama önce oraya bakar.
+GUIDE_VOICES = {
+    "owl": "tr-TR-Chirp3-HD-Achird",        # Bilge Baykuş: güler yüzlü, sıcak erkek
+    "teacherF": "tr-TR-Chirp3-HD-Sulafat",  # Meryem Öğretmen: sıcak kadın sesi
+    "teacherM": "tr-TR-Chirp3-HD-Algieba",  # Yusuf Hoca: yumuşak, olgun erkek
+    "cat": "tr-TR-Chirp3-HD-Leda",          # Pamuk Kedi: genç, tatlı
+    "book": "tr-TR-Chirp3-HD-Umbriel",      # Kitap Dostu: rahat, samimi erkek
+    "rose": "tr-TR-Chirp3-HD-Laomedeia",    # Gül Kız: neşeli, genç kız
+}
 
 
 class ApiError(Exception):
@@ -140,6 +155,7 @@ class GoogleTts:
         self.key = os.environ.get("GOOGLE_TTS_API_KEY")
         if not self.key:
             sys.exit("GOOGLE_TTS_API_KEY ortam değişkenini ayarlayın.")
+        self.headers = {"X-Goog-Api-Key": self.key}
         self.voices = {
             "tr": args.voice_tr or GOOGLE_DEFAULT_VOICE["tr"],
             "ar": args.voice_ar or GOOGLE_DEFAULT_VOICE["ar"],
@@ -151,22 +167,25 @@ class GoogleTts:
         pass
 
     def list_voices(self, lang: str | None) -> None:
-        query = {"key": self.key}
+        query = {}
         if lang:
             query["languageCode"] = GOOGLE_LANG[lang]
-        raw = http("GET", f"{GOOGLE_URL}/v1/voices?{urllib.parse.urlencode(query)}")
+        raw = http("GET", f"{GOOGLE_URL}/v1/voices?{urllib.parse.urlencode(query)}",
+                   headers=self.headers)
         for v in json.loads(raw).get("voices", []):
             print(f"{v['name']}  {v.get('ssmlGender', '')}  {','.join(v['languageCodes'])}")
 
-    def synthesize(self, text: str, lang: str) -> bytes:
-        voice = self.voices[lang]
-        audio = {"audioEncoding": "MP3", "speakingRate": self.speed}
+    def synthesize(self, text: str, lang: str, voice: str | None = None,
+                   speed: float | None = None) -> bytes:
+        voice = voice or self.voices[lang]
+        audio = {"audioEncoding": "MP3", "speakingRate": speed or self.speed}
         # Chirp 3 HD sesleri perde (pitch) ayarını kabul etmez.
         if "Chirp" not in voice:
             audio["pitch"] = self.pitch
         raw = http(
             "POST",
-            f"{GOOGLE_URL}/v1/text:synthesize?key={urllib.parse.quote(self.key)}",
+            f"{GOOGLE_URL}/v1/text:synthesize",
+            headers=self.headers,
             body={
                 "input": {"text": text},
                 "voice": {"languageCode": GOOGLE_LANG[lang], "name": voice},
@@ -194,6 +213,23 @@ def load_items(args: argparse.Namespace) -> list[dict]:
         item["speak"] = overrides.get(item["path"], item["text"])
     only = set(args.only or CATEGORIES)
     items = [i for i in items if i["category"] in only]
+    if args.guides:
+        # Her rehber için ayrı dosya. Yetişkin cümleleri doğal hızda, çocuk
+        # cümleleri biraz yavaş ve tane tane.
+        expanded = []
+        for item in items:
+            if item["category"] != "guide":
+                continue
+            name = item["path"].rsplit("/", 1)[1]
+            adult = name.startswith("adult_")
+            for guide in args.guides:
+                expanded.append({
+                    **item,
+                    "path": f"assets/audio/guide/{guide}/{name}",
+                    "voice": GUIDE_VOICES[guide],
+                    "speed": 1.0 if adult else 0.92,
+                })
+        items = expanded
     if args.match:
         items = [i for i in items if args.match in i["path"]]
     return items
@@ -210,6 +246,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     p.add_argument("--only", nargs="+", choices=CATEGORIES,
                    help="Yalnızca bu kategoriler (varsayılan: hepsi)")
     p.add_argument("--match", help="Yalnızca yolu bu metni içerenler (ör. lesson_be_)")
+    p.add_argument("--guides", nargs="+", choices=sorted(GUIDE_VOICES),
+                   help="Rehber cümlelerini bu karakterlerin kendi sesiyle üret "
+                        "(yalnızca --provider google)")
     p.add_argument("--limit", type=int, help="En fazla bu kadar dosya üret (deneme için)")
     p.add_argument("--force", action="store_true", help="Var olan dosyaların üzerine yaz")
     p.add_argument("--dry-run", action="store_true", help="İstek atmadan ne üretileceğini göster")
@@ -268,7 +307,11 @@ def main(argv: list[str] | None = None) -> int:
         out = ROOT / item["path"]
         print(f"[{n}/{len(todo)}] {item['path']}")
         try:
-            audio = provider.synthesize(item["speak"], item["lang"])
+            if "voice" in item:
+                audio = provider.synthesize(item["speak"], item["lang"],
+                                            item["voice"], item["speed"])
+            else:
+                audio = provider.synthesize(item["speak"], item["lang"])
         except ApiError as e:
             print(f"  ✗ {e}")
             failed.append(item["path"])
